@@ -61,7 +61,8 @@
       options.body = JSON.stringify(options.body);
     }
     const headers = { 'Content-Type': 'application/json', ...options.headers };
-    if (options.method && options.method !== 'GET') {
+    const isPreAuthEndpoint = path === 'auth-login' || path === 'auth-verify';
+    if (options.method && options.method !== 'GET' && !isPreAuthEndpoint) {
       let token = getCSRFToken();
       if (!token) {
         // Attempt quick sync recovery of csrfToken from session before proceeding
@@ -181,6 +182,7 @@
 
   window.onCaptchaError = function (errorCode) {
     console.error('Turnstile CAPTCHA error:', errorCode);
+    captchaToken = '';
     showLoginError(`Cloudflare Turnstile CAPTCHA error (${errorCode || 'unknown'}). Please ensure your current domain (or localhost) is allowed in your Cloudflare Turnstile widget settings.`);
   };
 
@@ -366,6 +368,7 @@
   }
 
   function startOTPTimer() {
+    if (otpTimerInterval) clearInterval(otpTimerInterval);
     let seconds = 600; // 10 minutes
     const el = $('#otp-timer');
 
@@ -3741,13 +3744,14 @@
         <div class="admin-security-card" style="grid-column: 1 / -1">
           <h3>Required Environment Variables (Netlify)</h3>
           <div style="font-family:var(--font-mono);font-size:12px;background:rgba(0,0,0,0.4);border:1px solid var(--cin-border);border-radius:8px;padding:16px;color:var(--cin-text-secondary);line-height:1.8">
-            <div><span style="color:var(--cin-accent-bright)">ADMIN_EMAIL</span> — Administrator email for OTP delivery</div>
+            <div><span style="color:var(--cin-accent-bright)">ADMIN_EMAIL</span> — Administrator login email (and default OTP recipient)</div>
+            <div><span style="color:var(--cin-accent-bright)">ADMIN_NOTIFY_EMAIL</span> — Optional separate OTP delivery email</div>
             <div><span style="color:var(--cin-accent-bright)">ADMIN_PASSWORD_HASH</span> — Bcrypt hash of admin master password</div>
             <div><span style="color:var(--cin-accent-bright)">SUPABASE_URL</span> — Supabase project API endpoint</div>
-            <div><span style="color:var(--cin-accent-bright)">SUPABASE_SERVICE_ROLE_KEY</span> — Supabase Service Role secret key</div>
-            <div><span style="color:var(--cin-accent-bright)">JWT_SECRET</span> — High-entropy secret for admin session tokens</div>
+            <div><span style="color:var(--cin-accent-bright)">SUPABASE_SERVICE_ROLE_KEY</span> — Supabase Service Role secret key (required for admin/auth tables)</div>
             <div><span style="color:var(--cin-accent-bright)">TURNSTILE_SECRET_KEY</span> — Cloudflare Turnstile verification secret</div>
             <div><span style="color:var(--cin-accent-bright)">RESEND_API_KEY</span> — Resend transactional email API token</div>
+            <div><span style="color:var(--cin-accent-bright)">RESEND_FROM_EMAIL</span> — Optional verified sender address (defaults to onboarding@resend.dev)</div>
           </div>
         </div>
       </div>

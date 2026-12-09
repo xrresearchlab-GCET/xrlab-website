@@ -122,7 +122,7 @@ async function validateSession(event) {
     .select('*')
     .eq('session_token_hash', tokenHash)
     .gt('expires_at', now)
-    .single();
+    .maybeSingle();
 
   if (error || !session) return null;
 
@@ -205,7 +205,7 @@ async function checkRateLimit(key, action) {
     .select('*')
     .eq('key', key)
     .eq('action', action)
-    .single();
+    .maybeSingle();
 
   if (existing) {
     // Check if blocked
@@ -297,6 +297,13 @@ function validateUrl(url) {
   } catch {
     return false;
   }
+}
+
+function sanitizeUrl(url, maxLength = 2000) {
+  if (typeof url !== 'string') return null;
+  const trimmed = url.trim().slice(0, maxLength);
+  if (!trimmed) return null;
+  return validateUrl(trimmed) ? trimmed : null;
 }
 
 // ============================================
@@ -398,14 +405,39 @@ async function auditLog(action, { eventId, success = true, ip, userAgent, detail
 // Helper to get client IP
 // ============================================
 function getClientIP(event) {
-  return event.headers['x-forwarded-for']?.split(',')[0]?.trim()
+  return event.headers['x-nf-client-connection-ip']
+    || event.headers['x-forwarded-for']?.split(',')[0]?.trim()
     || event.headers['x-real-ip']
     || event.headers['client-ip']
     || 'unknown';
 }
 
+function hasServiceRoleKey() {
+  return Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
+}
+
+function formatChallengeError(error) {
+  if (!hasServiceRoleKey()) {
+    return 'Server configuration error: SUPABASE_SERVICE_ROLE_KEY is missing in environment variables (anon key cannot bypass database security).';
+  }
+  const code = error?.code || '';
+  const msg = error?.message || '';
+  if (code === '42P01' || /relation .* does not exist|schema cache/i.test(msg)) {
+    return "Database table 'auth_challenges' is missing. Run supabase-migration.sql in your Supabase SQL Editor.";
+  }
+  if (code === '42501' || /row-level security|permission denied/i.test(msg)) {
+    return 'Database permission error (RLS). Verify SUPABASE_SERVICE_ROLE_KEY is set correctly and re-run supabase-migration.sql.';
+  }
+  if (/invalid api key|jwt|unauthorized/i.test(msg)) {
+    return 'Invalid Supabase credentials: check SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in environment variables.';
+  }
+  return `Unable to process request (${code || 'DB_ERROR'}: ${msg || 'challenge insert failed'})`;
+}
+
 module.exports = {
   getSupabase,
+  hasServiceRoleKey,
+  formatChallengeError,
   respond,
   respondError,
   handleOptions,
@@ -430,6 +462,7 @@ module.exports = {
   // Input
   sanitizeText,
   validateUrl,
+  sanitizeUrl,
   generateSlug,
   // Media
   classifyMediaUrl,

@@ -10,7 +10,7 @@
 const {
   getSupabase, respond, respondError, handleOptions,
   validateSession, validateCSRF,
-  sanitizeText, validateUrl, generateSlug,
+  sanitizeText, sanitizeUrl, generateSlug,
   auditLog, getClientIP,
 } = require('./utils/shared');
 
@@ -143,13 +143,13 @@ exports.handler = async (event) => {
       expected_completion_date: body.expected_completion_date || null,
       completion_date: body.completion_date || null,
       research_stage,
-      concept_image_url: body.concept_image_url ? validateUrl(body.concept_image_url) : null,
-      related_project_url: body.related_project_url ? validateUrl(body.related_project_url) : null,
-      report_url: body.report_url ? validateUrl(body.report_url) : null,
-      demo_video_url: body.demo_video_url ? validateUrl(body.demo_video_url) : null,
-      dataset_url: body.dataset_url ? validateUrl(body.dataset_url) : null,
-      publication_url: body.publication_url ? validateUrl(body.publication_url) : null,
-      github_url: body.github_url ? validateUrl(body.github_url) : null,
+      concept_image_url: body.concept_image_url ? sanitizeUrl(body.concept_image_url) : null,
+      related_project_url: body.related_project_url ? sanitizeUrl(body.related_project_url) : null,
+      report_url: body.report_url ? sanitizeUrl(body.report_url) : null,
+      demo_video_url: body.demo_video_url ? sanitizeUrl(body.demo_video_url) : null,
+      dataset_url: body.dataset_url ? sanitizeUrl(body.dataset_url) : null,
+      publication_url: body.publication_url ? sanitizeUrl(body.publication_url) : null,
+      github_url: body.github_url ? sanitizeUrl(body.github_url) : null,
       additional_links: Array.isArray(body.additional_links) ? body.additional_links : [],
       tags: Array.isArray(body.tags) ? body.tags.map(sanitizeText).filter(Boolean) : [],
       featured: !!body.featured,
@@ -216,13 +216,13 @@ exports.handler = async (event) => {
       const validStages = ['PROPOSED', 'ONGOING', 'EXPERIMENTAL', 'VALIDATION', 'COMPLETED', 'ARCHIVED'];
       if (validStages.includes(body.research_stage)) updates.research_stage = body.research_stage;
     }
-    if (body.concept_image_url !== undefined) updates.concept_image_url = body.concept_image_url ? validateUrl(body.concept_image_url) : null;
-    if (body.related_project_url !== undefined) updates.related_project_url = body.related_project_url ? validateUrl(body.related_project_url) : null;
-    if (body.report_url !== undefined) updates.report_url = body.report_url ? validateUrl(body.report_url) : null;
-    if (body.demo_video_url !== undefined) updates.demo_video_url = body.demo_video_url ? validateUrl(body.demo_video_url) : null;
-    if (body.dataset_url !== undefined) updates.dataset_url = body.dataset_url ? validateUrl(body.dataset_url) : null;
-    if (body.publication_url !== undefined) updates.publication_url = body.publication_url ? validateUrl(body.publication_url) : null;
-    if (body.github_url !== undefined) updates.github_url = body.github_url ? validateUrl(body.github_url) : null;
+    if (body.concept_image_url !== undefined) updates.concept_image_url = body.concept_image_url ? sanitizeUrl(body.concept_image_url) : null;
+    if (body.related_project_url !== undefined) updates.related_project_url = body.related_project_url ? sanitizeUrl(body.related_project_url) : null;
+    if (body.report_url !== undefined) updates.report_url = body.report_url ? sanitizeUrl(body.report_url) : null;
+    if (body.demo_video_url !== undefined) updates.demo_video_url = body.demo_video_url ? sanitizeUrl(body.demo_video_url) : null;
+    if (body.dataset_url !== undefined) updates.dataset_url = body.dataset_url ? sanitizeUrl(body.dataset_url) : null;
+    if (body.publication_url !== undefined) updates.publication_url = body.publication_url ? sanitizeUrl(body.publication_url) : null;
+    if (body.github_url !== undefined) updates.github_url = body.github_url ? sanitizeUrl(body.github_url) : null;
     if (body.additional_links !== undefined) {
       updates.additional_links = Array.isArray(body.additional_links) ? body.additional_links : [];
     }

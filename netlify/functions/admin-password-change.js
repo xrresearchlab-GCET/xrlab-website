@@ -10,9 +10,9 @@ const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 const { Resend } = require('resend');
 const {
-  getSupabase, respond, respondError, handleOptions,
+  getSupabase, respond, respondError, handleOptions, formatChallengeError,
   validateSession, validateCSRF, checkRateLimit,
-  auditLog, getClientIP, sanitizeText,
+  auditLog, getClientIP,
 } = require('./utils/shared');
 
 exports.handler = async (event) => {
@@ -65,10 +65,11 @@ exports.handler = async (event) => {
     await auditLog('ADMIN_PASSWORD_CHANGE_REQUESTED', { success: true, ip, userAgent: ua });
 
     // Generate OTP
-    const otpCode = crypto.randomInt(100000, 999999).toString();
+    const otpCode = crypto.randomInt(100000, 1000000).toString();
     const otpHash = crypto.createHash('sha256').update(otpCode).digest('hex');
     const adminEmail = process.env.ADMIN_EMAIL;
-    const emailHash = crypto.createHash('sha256').update(adminEmail.toLowerCase()).digest('hex');
+    if (!adminEmail) return respondError(500, 'Server configuration error: ADMIN_EMAIL not set');
+    const emailHash = crypto.createHash('sha256').update(adminEmail.trim().toLowerCase()).digest('hex');
 
     const supabase = getSupabase();
 
@@ -83,40 +84,51 @@ exports.handler = async (event) => {
         email_hash: emailHash,
         code_hash: otpHash,
         expires_at: expiresAt.toISOString(),
-        ip_address: ip,
+        ip_address: ip && ip !== 'unknown' ? ip : null,
       })
       .select('id')
       .single();
 
-    if (challengeError) {
-      console.error('Challenge creation error:', challengeError.message);
-      return respondError(500, 'Unable to process request');
+    if (challengeError || !challenge) {
+      console.error('Challenge creation error:', challengeError?.message, challengeError?.code);
+      return respondError(500, formatChallengeError(challengeError));
     }
 
     // Send OTP email
-    const notifyEmail = process.env.ADMIN_NOTIFY_EMAIL;
-    if (process.env.RESEND_API_KEY && notifyEmail) {
-      try {
-        const resend = new Resend(process.env.RESEND_API_KEY);
-        await resend.emails.send({
-          from: 'XR Research Lab <onboarding@resend.dev>',
-          to: [notifyEmail],
-          subject: 'XR Research Lab — Password Change Verification',
-          html: `
-            <div style="font-family: 'Segoe UI', sans-serif; max-width: 480px; margin: 0 auto; padding: 32px; background: #0a0d14; color: #f0f0f2; border-radius: 12px; border: 1px solid rgba(239,68,68,0.3);">
-              <h2 style="color: #F87171; margin-bottom: 8px; font-size: 18px; letter-spacing: 0.05em;">⚠ PASSWORD CHANGE REQUEST</h2>
-              <p style="color: #9ca3af; font-size: 13px; margin-bottom: 24px;">A password change was requested for the XR Research Lab admin panel.</p>
-              <div style="background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); border-radius: 8px; padding: 24px; text-align: center; margin-bottom: 24px;">
-                <span style="font-family: 'Courier New', monospace; font-size: 36px; font-weight: bold; letter-spacing: 0.3em; color: #F87171;">${otpCode}</span>
-              </div>
-              <p style="color: #9ca3af; font-size: 13px; line-height: 1.6;">This code expires in <strong style="color:#f0f0f2;">10 minutes</strong>. If you did not request this change, your account may be compromised.</p>
-              <p style="color: #6b7280; font-size: 12px; margin-top: 24px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.06);">IP: ${ip}</p>
+    const notifyEmail = (process.env.ADMIN_NOTIFY_EMAIL || adminEmail).trim();
+    if (!process.env.RESEND_API_KEY || !notifyEmail) {
+      await supabase.from('auth_challenges').delete().eq('id', challenge.id);
+      return respondError(500, 'OTP email delivery is not configured (set RESEND_API_KEY in environment variables).');
+    }
+
+    try {
+      const resend = new Resend(process.env.RESEND_API_KEY);
+      const fromEmail = process.env.RESEND_FROM_EMAIL || 'XR Research Lab <onboarding@resend.dev>';
+      const { error: emailError } = await resend.emails.send({
+        from: fromEmail,
+        to: [notifyEmail],
+        subject: 'XR Research Lab — Password Change Verification',
+        html: `
+          <div style="font-family: 'Segoe UI', sans-serif; max-width: 480px; margin: 0 auto; padding: 32px; background: #0a0d14; color: #f0f0f2; border-radius: 12px; border: 1px solid rgba(239,68,68,0.3);">
+            <h2 style="color: #F87171; margin-bottom: 8px; font-size: 18px; letter-spacing: 0.05em;">⚠ PASSWORD CHANGE REQUEST</h2>
+            <p style="color: #9ca3af; font-size: 13px; margin-bottom: 24px;">A password change was requested for the XR Research Lab admin panel.</p>
+            <div style="background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); border-radius: 8px; padding: 24px; text-align: center; margin-bottom: 24px;">
+              <span style="font-family: 'Courier New', monospace; font-size: 36px; font-weight: bold; letter-spacing: 0.3em; color: #F87171;">${otpCode}</span>
             </div>
-          `,
-        });
-      } catch (emailErr) {
-        console.error('Email send error:', emailErr.message);
+            <p style="color: #9ca3af; font-size: 13px; line-height: 1.6;">This code expires in <strong style="color:#f0f0f2;">10 minutes</strong>. If you did not request this change, your account may be compromised.</p>
+            <p style="color: #6b7280; font-size: 12px; margin-top: 24px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.06);">IP: ${ip}</p>
+          </div>
+        `,
+      });
+      if (emailError) {
+        await supabase.from('auth_challenges').delete().eq('id', challenge.id);
+        console.error('Resend API error:', emailError.message || emailError);
+        return respondError(502, `Failed to send verification email: ${emailError.message || 'Resend rejected the request'}`);
       }
+    } catch (emailErr) {
+      await supabase.from('auth_challenges').delete().eq('id', challenge.id);
+      console.error('Email send error:', emailErr.message);
+      return respondError(502, `Failed to send verification email: ${emailErr.message}`);
     }
 
     await auditLog('ADMIN_PASSWORD_CHANGE_OTP_SENT', { success: true, ip, userAgent: ua });
@@ -179,10 +191,10 @@ exports.handler = async (event) => {
 
     // Verify code
     const codeHash = crypto.createHash('sha256').update(code).digest('hex');
-    const codeMatches = crypto.timingSafeEqual(
-      Buffer.from(codeHash, 'hex'),
-      Buffer.from(challenge.code_hash, 'hex')
-    );
+    const bufCode = Buffer.from(codeHash, 'hex');
+    const bufStored = Buffer.from(challenge.code_hash || '', 'hex');
+    const codeMatches = bufCode.length > 0 && bufCode.length === bufStored.length &&
+      crypto.timingSafeEqual(bufCode, bufStored);
 
     if (!codeMatches) {
       await supabase
@@ -219,8 +231,10 @@ exports.handler = async (event) => {
 
     // Invalidate outstanding OTPs
     const adminEmail = process.env.ADMIN_EMAIL;
-    const emailHash = crypto.createHash('sha256').update(adminEmail.toLowerCase()).digest('hex');
-    await supabase.from('auth_challenges').delete().eq('email_hash', emailHash);
+    if (adminEmail) {
+      const emailHash = crypto.createHash('sha256').update(adminEmail.trim().toLowerCase()).digest('hex');
+      await supabase.from('auth_challenges').delete().eq('email_hash', emailHash);
+    }
 
     await auditLog('ADMIN_PASSWORD_CHANGE_SUCCESS', { success: true, ip, userAgent: ua });
 

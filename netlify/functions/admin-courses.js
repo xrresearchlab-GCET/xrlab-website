@@ -10,7 +10,7 @@
 const {
   getSupabase, respond, respondError, handleOptions,
   validateSession, validateCSRF,
-  sanitizeText, validateUrl, generateSlug,
+  sanitizeText, sanitizeUrl, generateSlug,
   auditLog, getClientIP,
 } = require('./utils/shared');
 
@@ -83,8 +83,8 @@ exports.handler = async (event) => {
       if (!course_id || !title) return respondError(400, 'course_id and title are required');
 
       const slug = generateSlug(title) + '-' + Date.now().toString(36);
-      const cleanVideo = video_url ? validateUrl(video_url) : null;
-      const cleanResource = resource_url ? validateUrl(resource_url) : null;
+      const cleanVideo = video_url ? sanitizeUrl(video_url) : null;
+      const cleanResource = resource_url ? sanitizeUrl(resource_url) : null;
 
       const { data: lesson, error: lErr } = await supabase
         .from('course_lessons')
@@ -130,8 +130,8 @@ exports.handler = async (event) => {
       const updates = {};
       if (title !== undefined) updates.title = sanitizeText(title);
       if (description !== undefined) updates.description = sanitizeText(description);
-      if (video_url !== undefined) updates.video_url = video_url ? validateUrl(video_url) : null;
-      if (resource_url !== undefined) updates.resource_url = resource_url ? validateUrl(resource_url) : null;
+      if (video_url !== undefined) updates.video_url = video_url ? sanitizeUrl(video_url) : null;
+      if (resource_url !== undefined) updates.resource_url = resource_url ? sanitizeUrl(resource_url) : null;
       if (lesson_order !== undefined) updates.lesson_order = parseInt(lesson_order, 10) || 0;
       if (status !== undefined) updates.status = status === 'published' ? 'published' : 'draft';
 
@@ -246,17 +246,17 @@ exports.handler = async (event) => {
       difficulty: ['Beginner', 'Intermediate', 'Advanced', 'Expert'].includes(body.difficulty)
         ? body.difficulty
         : 'Beginner',
-      thumbnail_url: body.thumbnail_url ? validateUrl(body.thumbnail_url) : null,
-      video_url: body.video_url ? validateUrl(body.video_url) : null,
-      intro_video_url: body.intro_video_url ? validateUrl(body.intro_video_url) : null,
+      thumbnail_url: body.thumbnail_url ? sanitizeUrl(body.thumbnail_url) : null,
+      video_url: body.video_url ? sanitizeUrl(body.video_url) : null,
+      intro_video_url: body.intro_video_url ? sanitizeUrl(body.intro_video_url) : null,
       instructor_name: authorName,
       instructor_role: authorRole,
       author_name: authorName,
       author_role: authorRole,
       author_type: authorType,
-      author_avatar_url: body.author_avatar_url ? validateUrl(body.author_avatar_url) : null,
+      author_avatar_url: body.author_avatar_url ? sanitizeUrl(body.author_avatar_url) : null,
       content_type: contentType,
-      external_url: body.external_url ? validateUrl(body.external_url) : null,
+      external_url: body.external_url ? sanitizeUrl(body.external_url) : null,
       tutorial_body: sanitizeText(body.tutorial_body || body.description || ''),
       estimated_duration: sanitizeText(body.estimated_duration || '15 min read'),
       lesson_count: 0,
@@ -338,10 +338,10 @@ exports.handler = async (event) => {
     if (body.difficulty !== undefined && ['Beginner', 'Intermediate', 'Advanced', 'Expert'].includes(body.difficulty)) {
       updates.difficulty = body.difficulty;
     }
-    if (body.thumbnail_url !== undefined) updates.thumbnail_url = body.thumbnail_url ? validateUrl(body.thumbnail_url) : null;
-    if (body.video_url !== undefined) updates.video_url = body.video_url ? validateUrl(body.video_url) : null;
-    if (body.intro_video_url !== undefined) updates.intro_video_url = body.intro_video_url ? validateUrl(body.intro_video_url) : null;
-    if (body.external_url !== undefined) updates.external_url = body.external_url ? validateUrl(body.external_url) : null;
+    if (body.thumbnail_url !== undefined) updates.thumbnail_url = body.thumbnail_url ? sanitizeUrl(body.thumbnail_url) : null;
+    if (body.video_url !== undefined) updates.video_url = body.video_url ? sanitizeUrl(body.video_url) : null;
+    if (body.intro_video_url !== undefined) updates.intro_video_url = body.intro_video_url ? sanitizeUrl(body.intro_video_url) : null;
+    if (body.external_url !== undefined) updates.external_url = body.external_url ? sanitizeUrl(body.external_url) : null;
 
     if (body.author_name !== undefined || body.instructor_name !== undefined) {
       const name = sanitizeText(body.author_name || body.instructor_name || '');
@@ -354,7 +354,7 @@ exports.handler = async (event) => {
       updates.instructor_role = role;
     }
     if (body.author_type !== undefined) updates.author_type = sanitizeText(body.author_type);
-    if (body.author_avatar_url !== undefined) updates.author_avatar_url = body.author_avatar_url ? validateUrl(body.author_avatar_url) : null;
+    if (body.author_avatar_url !== undefined) updates.author_avatar_url = body.author_avatar_url ? sanitizeUrl(body.author_avatar_url) : null;
     if (body.estimated_duration !== undefined) updates.estimated_duration = sanitizeText(body.estimated_duration);
     if (body.learning_objectives !== undefined) {
       updates.learning_objectives = Array.isArray(body.learning_objectives) ? body.learning_objectives.map(sanitizeText).filter(Boolean) : [];

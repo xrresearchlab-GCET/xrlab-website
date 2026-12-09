@@ -329,19 +329,19 @@ CREATE POLICY "Service role full access milestones" ON milestones
 -- Internal administrative tables: Service role only
 DROP POLICY IF EXISTS "Service role access auth_challenges" ON auth_challenges;
 CREATE POLICY "Service role access auth_challenges" ON auth_challenges
-  FOR ALL USING (true) WITH CHECK (true);
+  FOR ALL TO service_role USING (true) WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Service role access admin_sessions" ON admin_sessions;
 CREATE POLICY "Service role access admin_sessions" ON admin_sessions
-  FOR ALL USING (true) WITH CHECK (true);
+  FOR ALL TO service_role USING (true) WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Service role access audit_log" ON audit_log;
 CREATE POLICY "Service role access audit_log" ON audit_log
-  FOR ALL USING (true) WITH CHECK (true);
+  FOR ALL TO service_role USING (true) WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Service role access rate_limits" ON rate_limits;
 CREATE POLICY "Service role access rate_limits" ON rate_limits
-  FOR ALL USING (true) WITH CHECK (true);
+  FOR ALL TO service_role USING (true) WITH CHECK (true);
 
 -- =============================================================================
 -- 9. AUTO-UPDATE UPDATED_AT TRIGGERS

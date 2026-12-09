@@ -5,7 +5,7 @@
 
 const crypto = require('crypto');
 const {
-  getSupabase, respond, respondError, handleOptions,
+  getSupabase, respond, respondError, handleOptions, CORS_HEADERS,
   generateSessionToken, hashToken, createSessionCookie,
   createCSRFCookie, generateCSRFToken,
   checkRateLimit, auditLog, getClientIP, SESSION_DURATION,
@@ -79,10 +79,10 @@ exports.handler = async (event) => {
 
     // Verify code hash
     const codeHash = crypto.createHash('sha256').update(code).digest('hex');
-    const codeMatches = crypto.timingSafeEqual(
-      Buffer.from(codeHash, 'hex'),
-      Buffer.from(challenge.code_hash, 'hex')
-    );
+    const bufCode = Buffer.from(codeHash, 'hex');
+    const bufStored = Buffer.from(challenge.code_hash || '', 'hex');
+    const codeMatches = bufCode.length > 0 && bufCode.length === bufStored.length &&
+      crypto.timingSafeEqual(bufCode, bufStored);
 
     if (!codeMatches) {
       // Increment attempt count
@@ -114,13 +114,18 @@ exports.handler = async (event) => {
     const sessionTokenHash = hashToken(sessionToken);
     const expiresAt = new Date(now.getTime() + SESSION_DURATION);
 
-    await supabase.from('admin_sessions').insert({
+    const { error: sessionError } = await supabase.from('admin_sessions').insert({
       session_token_hash: sessionTokenHash,
       expires_at: expiresAt.toISOString(),
       last_activity: now.toISOString(),
-      ip_address: ip,
+      ip_address: ip && ip !== 'unknown' ? ip : null,
       user_agent: ua.slice(0, 500),
     });
+
+    if (sessionError) {
+      console.error('Session creation error:', sessionError.message, sessionError.code);
+      return respondError(500, 'Unable to create admin session. Verify database permissions and schema.');
+    }
 
     // Generate CSRF token
     const csrfToken = generateCSRFToken();
@@ -134,8 +139,7 @@ exports.handler = async (event) => {
     return {
       statusCode: 200,
       headers: {
-        'Content-Type': 'application/json',
-        'Cache-Control': 'no-store',
+        ...CORS_HEADERS,
       },
       multiValueHeaders: {
         'Set-Cookie': [sessionCookie, csrfCookie],

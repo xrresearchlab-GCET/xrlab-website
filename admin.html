@@ -63,7 +63,8 @@
             <!-- Turnstile CAPTCHA -->
             <div class="turnstile-container">
               <div class="cf-turnstile" data-sitekey="0x4AAAAAAFIowGsnPaXD0QOL" data-theme="dark"
-                data-callback="onCaptchaSuccess" id="turnstile-widget"></div>
+                data-callback="onCaptchaSuccess" data-expired-callback="onCaptchaExpired"
+                data-error-callback="onCaptchaError" id="turnstile-widget"></div>
             </div>
 
             <button type="submit" class="admin-btn admin-btn-primary" id="login-submit-btn">
