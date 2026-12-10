@@ -55,6 +55,7 @@ const ProjectCreateSchema = z.object({
   scope: z.string().max(5000).optional().default(''),
   student_name: z.string().max(200).optional().default(''),
   concept_image_url: z.string().max(2000).optional().default(''),
+  concept_document_url: z.string().max(2000).optional().default(''),
   webgl_url: z.string().max(2000).optional().default(''),
   documentation_url: z.string().max(2000).optional().default(''),
   report_url: z.string().max(2000).optional().default(''),
@@ -85,7 +86,7 @@ function sanitizeProjectData(data) {
 
   // Validate URLs — reject unsafe schemes
   const urlFields = [
-    'concept_image_url', 'webgl_url', 'documentation_url',
+    'concept_image_url', 'concept_document_url', 'webgl_url', 'documentation_url',
     'report_url', 'demo_video_url', 'github_url', 'additional_resource_url'
   ];
   for (const field of urlFields) {
@@ -202,6 +203,40 @@ exports.handler = async (event) => {
 
         await auditLog('PROJECT_STATUS_UPDATED', { eventId: null, success: true, ip, userAgent: ua, details: { projectId: body.id, newStatus: body.status } });
         return respond(200, { success: true });
+      }
+
+      // Admin Approval Panel: approve & publish, approve as draft, or reject member proposals
+      if (body._action === 'review_proposal' && body.id) {
+        const decision = body.decision;
+        if (!['approve_publish', 'approve_draft', 'reject'].includes(decision)) {
+          return respondError(400, 'Invalid review decision');
+        }
+        const update = {
+          approval_status: decision === 'reject' ? 'rejected' : 'approved',
+          review_notes: sanitizeText(body.review_notes || '', 1000) || null,
+          reviewed_at: new Date().toISOString(),
+        };
+        if (decision === 'approve_publish') {
+          update.published = true;
+          update.published_at = new Date().toISOString();
+        } else if (decision === 'reject') {
+          update.published = false;
+        }
+
+        const { data: reviewed, error } = await supabase
+          .from('projects')
+          .update(update)
+          .eq('id', body.id)
+          .select('*')
+          .single();
+
+        if (error) return respondError(500, 'Unable to update project approval: ' + error.message);
+
+        await auditLog('PROJECT_PROPOSAL_REVIEWED', {
+          eventId: null, success: true, ip, userAgent: ua,
+          details: { projectId: body.id, decision },
+        });
+        return respond(200, { project: reviewed, message: `Proposal ${update.approval_status}` });
       }
 
       // Regular create

@@ -16,12 +16,13 @@ exports.handler = async (event) => {
     const { project_type, research_division, status, slug, search, limit, offset } = params;
 
     // Columns to select publicly (exclude client_name when show_client_publicly is false)
-    const publicColumns = 'id, title, slug, short_description, description, project_type, research_division, status, year, objectives, expected_outcome, technologies, tags, team_members, mentor, client_name, show_client_publicly, student_name, scope, concept_image_url, webgl_url, documentation_url, report_url, demo_video_url, github_url, additional_resource_url, featured, published_at, created_at';
+    const publicColumns = 'id, title, slug, short_description, description, project_type, research_division, status, year, objectives, expected_outcome, technologies, tags, team_members, mentor, client_name, show_client_publicly, student_name, scope, concept_image_url, concept_document_url, webgl_url, documentation_url, report_url, demo_video_url, github_url, additional_resource_url, featured, published_at, created_at';
 
     let query = supabase
       .from('projects')
       .select(publicColumns)
-      .eq('published', true);
+      .eq('published', true)
+      .or('approval_status.is.null,approval_status.eq.approved');
 
     // Single project by slug
     if (slug) {

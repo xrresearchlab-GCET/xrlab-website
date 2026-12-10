@@ -434,11 +434,13 @@
       case 'dashboard': loadDashboard(); break;
       case 'projects': loadProjects(); break;
       case 'create-project': loadCreateProject(); break;
+      case 'approvals': loadApprovals(); break;
       case 'events': loadEvents(); break;
       case 'create': loadCreateEvent(); break;
       case 'milestones': loadMilestones(); break;
       case 'create-milestone': loadCreateMilestone(); break;
       case 'members': loadMembers(); break;
+      case 'attendance': loadAttendanceAdmin(); break;
       case 'learn': loadCourses(); break;
       case 'create-course': loadCourseForm(); break;
       case 'research': loadResearch(); break;
@@ -563,6 +565,13 @@
     const presentMembers = allMembers.filter(m => m.status === 'PRESENT').length;
     const publishedCourses = allCourses.filter(c => c.status === 'published').length;
     const publishedResearch = allResearch.filter(r => r.publication_status === 'published').length;
+    const pendingApprovals = allProjects.filter(p => p.approval_status === 'pending').length;
+
+    const appBadge = $('#admin-approvals-badge');
+    if (appBadge) {
+      appBadge.textContent = pendingApprovals;
+      appBadge.style.display = pendingApprovals > 0 ? 'inline-block' : 'none';
+    }
 
     const el = $('#dash-stats');
     if (!el) return;
@@ -2029,6 +2038,10 @@
               <input type="url" class="admin-input" name="concept_image_url" value="${escapeHtml(p.concept_image_url || '')}" placeholder="https://...">
             </div>
             <div class="admin-field">
+              <label class="admin-label">Concept Document / White Paper Link</label>
+              <input type="url" class="admin-input" name="concept_document_url" value="${escapeHtml(p.concept_document_url || '')}" placeholder="https://drive.google.com/... or white paper PDF">
+            </div>
+            <div class="admin-field">
               <label class="admin-label">WebGL Build URL</label>
               <input type="url" class="admin-input" name="webgl_url" value="${escapeHtml(p.webgl_url || '')}" placeholder="https://... or relative path">
             </div>
@@ -2328,13 +2341,16 @@
           <div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
               <strong style="font-size:15px;color:var(--cin-text)">${escapeHtml(m.full_name)}</strong>
+              ${m.member_code ? `<span class="admin-status-badge" style="background:rgba(59,130,246,0.14);color:#93c5fd;border:1px solid rgba(59,130,246,0.3)">${escapeHtml(m.member_code)}</span>` : ''}
+              <span class="admin-status-badge" style="background:rgba(255,255,255,0.05);color:var(--cin-text-secondary)">${escapeHtml((m.member_type || 'student').toUpperCase())}</span>
               ${m.is_lead ? `<span class="admin-status-badge" style="background:rgba(59,130,246,0.2);color:#60a5fa;border:1px solid rgba(59,130,246,0.4)">★ LEAD</span>` : ''}
               <span class="admin-status-badge ${m.status === 'PRESENT' ? 'admin-badge-present' : 'admin-badge-past'}">${m.status === 'PRESENT' ? 'Active' : 'Alumni'}</span>
+              ${m.account_active ? `<span class="admin-status-badge" style="background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.3)">Portal Active</span>` : `<span class="admin-status-badge" style="background:rgba(245,158,11,0.12);color:#fbbf24">No Portal Login</span>`}
               ${m.model_url ? `<span class="admin-status-badge admin-badge-model">3D Model</span>` : ''}
               ${m.show_email_publicly ? `<span style="font-size:10px;color:var(--cin-accent-bright);font-family:var(--font-mono)">Public Email</span>` : ''}
             </div>
             <div style="font-size:13px;color:var(--cin-text-secondary);margin-top:2px">
-              ${escapeHtml(m.role || 'Member')} ${m.tagline ? `— <span style="color:var(--cin-text-dim)">${escapeHtml(m.tagline)}</span>` : ''}
+              ${escapeHtml(m.role || 'Member')} ${m.department ? `(${escapeHtml(m.department)})` : ''} ${m.tagline ? `— <span style="color:var(--cin-text-dim)">${escapeHtml(m.tagline)}</span>` : ''}
             </div>
             <div style="font-size:11px;color:var(--cin-text-dim);margin-top:4px">
               Order: ${m.display_order ?? 0} · Joined: ${formatDate(m.joined_at)} ${m.email ? `· ${escapeHtml(m.email)}` : ''} ${m.phone ? `· Tel: ${escapeHtml(m.phone)}` : ''}
@@ -2342,7 +2358,8 @@
           </div>
         </div>
 
-        <div style="display:flex;gap:8px;align-items:center;flex-shrink:0">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex-shrink:0">
+          <button class="admin-btn admin-btn-primary admin-btn-tiny" onclick="window.adminApp.provisionMemberLogin('${m.id}', '${escapeHtml(m.full_name)}', '${escapeHtml(m.email || '')}')">🔑 ${m.account_active ? 'Reset Pass' : 'Create Login'}</button>
           <button class="admin-btn admin-btn-ghost admin-btn-tiny" onclick="window.adminApp.editMember('${m.id}')">Edit</button>
           ${m.status === 'PRESENT' ? `
             <button class="admin-btn admin-btn-secondary admin-btn-tiny" onclick="window.adminApp.moveMemberStatus('${m.id}', 'move_to_past')">Move to Alumni</button>
@@ -2407,6 +2424,41 @@
                 <option value="PAST" ${m.status === 'PAST' ? 'selected' : ''}>PAST (Lab Alumni)</option>
               </select>
             </div>
+
+            <div class="admin-field">
+              <label for="mem-type">Member Type *</label>
+              <select id="mem-type">
+                <option value="student" ${(!m.member_type || m.member_type === 'student') ? 'selected' : ''}>Student</option>
+                <option value="faculty" ${m.member_type === 'faculty' ? 'selected' : ''}>Faculty</option>
+                <option value="incharge" ${m.member_type === 'incharge' ? 'selected' : ''}>Lab Incharge</option>
+              </select>
+            </div>
+
+            <div class="admin-field">
+              <label for="mem-dept">Department</label>
+              <input type="text" id="mem-dept" value="${escapeHtml(m.department || '')}" placeholder="e.g. CSE / ECE / AI &amp; ML">
+            </div>
+
+            <div class="admin-field">
+              <label for="mem-roll">Roll No / Employee ID</label>
+              <input type="text" id="mem-roll" value="${escapeHtml(m.roll_or_emp_id || '')}" placeholder="e.g. 23R11A05XX">
+            </div>
+
+            ${!isEdit ? `
+              <div class="admin-field full-width" style="padding:14px 16px;background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.25);border-radius:8px">
+                <label class="admin-toggle" style="display:flex;align-items:center;gap:12px;cursor:pointer;margin-bottom:10px">
+                  <input type="checkbox" id="mem-create-login" checked>
+                  <div>
+                    <strong style="color:var(--cin-text);font-size:13px">🔑 Create Portal Login Pass &amp; Email Credentials</strong>
+                    <div style="font-size:11px;color:var(--cin-text-secondary)">Generates Member ID + password and emails them to the member's shared email address.</div>
+                  </div>
+                </label>
+                <div id="mem-initial-pwd-wrap">
+                  <label for="mem-initial-pwd" style="font-size:11px;color:var(--cin-text-dim)">Initial Password (leave blank to auto-generate strong random password)</label>
+                  <input type="text" id="mem-initial-pwd" placeholder="Min 8 chars or leave blank to auto-generate">
+                </div>
+              </div>
+            ` : ''}
 
             <div class="admin-field full-width" style="padding:14px 16px;background:rgba(59,130,246,0.06);border:1px solid rgba(59,130,246,0.25);border-radius:8px">
               <label class="admin-toggle" style="display:flex;align-items:center;gap:12px;cursor:pointer">
@@ -2533,6 +2585,9 @@
       tagline: $('#mem-tagline').value.trim() || null,
       about: $('#mem-about').value.trim() || null,
       status: $('#mem-status').value,
+      member_type: $('#mem-type')?.value || 'student',
+      department: $('#mem-dept')?.value.trim() || null,
+      roll_or_emp_id: $('#mem-roll')?.value.trim() || null,
       is_lead: $('#mem-is-lead').checked,
       model_url: $('#mem-model-url').value.trim() || null,
       fallback_image_url: $('#mem-fallback-img').value.trim() || null,
@@ -2549,15 +2604,29 @@
     try {
       if (editingMember && editingMember.id) {
         await apiCall(`admin-members?id=${editingMember.id}`, 'PUT', payload);
+        msg.className = 'admin-message success';
+        msg.textContent = 'Member profile updated!';
+        msg.style.display = 'block';
+        setTimeout(() => loadMembers(payload.status), 1200);
       } else {
-        await apiCall('admin-members', 'POST', payload);
+        const createLoginChk = $('#mem-create-login');
+        if (createLoginChk && createLoginChk.checked) {
+          payload.create_login = true;
+          const initPwd = $('#mem-initial-pwd')?.value.trim();
+          if (initPwd) payload.initial_password = initPwd;
+        }
+        const res = await apiCall('admin-members', 'POST', payload);
+        msg.className = 'admin-message success';
+        if (res.provisioned) {
+          msg.innerHTML = `Member added &amp; Portal Login Created!<br>Member ID: <strong>${escapeHtml(res.provisioned.member_code)}</strong> · Temp Password: <strong>${escapeHtml(res.provisioned.temporary_password)}</strong><br>${res.provisioned.email_sent ? '✓ Credentials emailed to member.' : `⚠️ Email not sent (${escapeHtml(res.provisioned.email_error || 'check Resend')}) — share these credentials manually.`}`;
+          msg.style.display = 'block';
+          setTimeout(() => loadMembers(payload.status), 4500);
+        } else {
+          msg.textContent = res.warning || 'Member added successfully!';
+          msg.style.display = 'block';
+          setTimeout(() => loadMembers(payload.status), 1500);
+        }
       }
-
-      msg.className = 'admin-message success';
-      msg.textContent = (editingMember && editingMember.id) ? 'Member profile updated!' : 'Member added successfully!';
-      msg.style.display = 'block';
-
-      setTimeout(() => loadMembers(payload.status), 1200);
     } catch (err) {
       msg.className = 'admin-message error';
       msg.textContent = err.message || 'Failed to save member';
@@ -3672,8 +3741,289 @@
     }
   }
 
+  // =========================================================================
+  // 11. PROJECT APPROVALS PANEL (MEMBER SUBMISSIONS)
+  // =========================================================================
+  let approvalsTab = 'pending';
+
+  async function loadApprovals(tab = 'pending') {
+    approvalsTab = tab;
+    const main = $('#admin-main');
+    main.innerHTML = `
+      <div class="admin-main-header">
+        <div>
+          <h1 class="admin-main-title">Project Approvals</h1>
+          <p class="admin-main-subtitle">REVIEW &amp; VERIFY STUDENT / FACULTY SUBMITTED PROJECTS</p>
+        </div>
+      </div>
+
+      <div class="admin-tabs" id="approvals-tabs">
+        <button class="admin-tab ${approvalsTab === 'pending' ? 'active' : ''}" data-tab="pending">PENDING REVIEW</button>
+        <button class="admin-tab ${approvalsTab === 'approved' ? 'active' : ''}" data-tab="approved">APPROVED</button>
+        <button class="admin-tab ${approvalsTab === 'rejected' ? 'active' : ''}" data-tab="rejected">REJECTED</button>
+      </div>
+
+      <div id="approvals-list">
+        <div style="text-align:center;padding:40px"><div class="admin-spinner" style="margin:0 auto"></div></div>
+      </div>
+    `;
+
+    $$('#approvals-tabs .admin-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        $$('#approvals-tabs .admin-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        approvalsTab = btn.dataset.tab;
+        renderApprovalsList();
+      });
+    });
+
+    try {
+      const res = await apiCall('admin-projects');
+      allProjects = res.projects || [];
+      const pendingCount = allProjects.filter(p => p.approval_status === 'pending').length;
+      const appBadge = $('#admin-approvals-badge');
+      if (appBadge) {
+        appBadge.textContent = pendingCount;
+        appBadge.style.display = pendingCount > 0 ? 'inline-block' : 'none';
+      }
+      renderApprovalsList();
+    } catch (err) {
+      $('#approvals-list').innerHTML = `<div class="admin-message error">${escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  function renderApprovalsList() {
+    const listEl = $('#approvals-list');
+    if (!listEl) return;
+
+    const filtered = allProjects.filter(p => (p.approval_status || 'approved') === approvalsTab);
+    if (!filtered.length) {
+      listEl.innerHTML = `
+        <div class="admin-empty-state">
+          <h3>No ${escapeHtml(approvalsTab)} proposals</h3>
+          <p>Member-submitted projects awaiting verification will appear here.</p>
+        </div>
+      `;
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(p => `
+      <div class="admin-security-card" style="margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
+          <div style="flex:1;min-width:260px">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+              <strong style="font-size:17px;color:var(--cin-text)">${escapeHtml(p.title)}</strong>
+              <span class="admin-status-badge">${escapeHtml(p.project_type)}</span>
+              ${p.research_division ? `<span class="admin-status-badge">${escapeHtml(p.research_division)}</span>` : ''}
+              <span class="admin-status-badge">${escapeHtml(p.status)}</span>
+            </div>
+            <div style="font-size:12px;color:var(--cin-text-dim);margin-bottom:8px">
+              Submitted by: <strong style="color:var(--cin-accent-bright)">${escapeHtml(p.created_by || p.student_name || 'Member')}</strong> · ${formatDateTime(p.created_at)}
+            </div>
+            <p style="font-size:13px;color:var(--cin-text-secondary);line-height:1.5;margin:0 0 10px">${escapeHtml(p.short_description || p.description || 'No description provided.')}</p>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:12px">
+              ${p.concept_document_url ? `<a href="${escapeHtml(p.concept_document_url)}" target="_blank" rel="noopener" style="color:#60a5fa">📑 Concept Document / White Paper ↗</a>` : ''}
+              ${p.github_url ? `<a href="${escapeHtml(p.github_url)}" target="_blank" rel="noopener" style="color:#60a5fa">💻 GitHub ↗</a>` : ''}
+              ${p.demo_video_url ? `<a href="${escapeHtml(p.demo_video_url)}" target="_blank" rel="noopener" style="color:#60a5fa">🎬 Demo Video ↗</a>` : ''}
+              ${p.webgl_url ? `<a href="${escapeHtml(p.webgl_url)}" target="_blank" rel="noopener" style="color:#34d399">▶ WebGL Build ↗</a>` : ''}
+            </div>
+            ${p.review_notes ? `<div style="margin-top:8px;font-size:12px;color:#fcd34d">Review note: ${escapeHtml(p.review_notes)}</div>` : ''}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;flex-shrink:0">
+            <button class="admin-btn admin-btn-primary admin-btn-tiny" onclick="window.adminApp.reviewProposal('${p.id}', 'approve_publish')">✓ Approve &amp; Publish</button>
+            <button class="admin-btn admin-btn-secondary admin-btn-tiny" onclick="window.adminApp.reviewProposal('${p.id}', 'approve_draft')">Approve (Draft)</button>
+            <button class="admin-btn admin-btn-danger admin-btn-tiny" onclick="window.adminApp.reviewProposal('${p.id}', 'reject')">✕ Reject</button>
+            <button class="admin-btn admin-btn-ghost admin-btn-tiny" onclick="window.adminApp.editProject('${p.id}')">Inspect / Edit</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // =========================================================================
+  // 12. ATTENDANCE RECORDS & EXCEL EXPORT
+  // =========================================================================
+  async function loadAttendanceAdmin(filters = {}) {
+    const main = $('#admin-main');
+    main.innerHTML = `
+      <div class="admin-main-header">
+        <div>
+          <h1 class="admin-main-title">Lab Attendance &amp; Work Logs</h1>
+          <p class="admin-main-subtitle">IN/OUT RECORDS (IN COLLEGE &amp; WFH) + EXCEL (.XLSX) EXPORT</p>
+        </div>
+        <button class="admin-btn admin-btn-primary admin-btn-small" id="att-export-xlsx-btn">
+          ⬇ DOWNLOAD EXCEL (.XLSX)
+        </button>
+      </div>
+
+      <div class="admin-security-card" style="margin-bottom:20px">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));gap:12px;align-items:end">
+          <div class="admin-field" style="margin:0">
+            <label for="att-f-member">Member</label>
+            <select id="att-f-member"><option value="">All Members</option></select>
+          </div>
+          <div class="admin-field" style="margin:0">
+            <label for="att-f-mode">Work Mode</label>
+            <select id="att-f-mode">
+              <option value="">All Modes</option>
+              <option value="college" ${filters.work_mode === 'college' ? 'selected' : ''}>In College</option>
+              <option value="wfh" ${filters.work_mode === 'wfh' ? 'selected' : ''}>Work From Home</option>
+            </select>
+          </div>
+          <div class="admin-field" style="margin:0">
+            <label for="att-f-from">From Date</label>
+            <input type="date" id="att-f-from" value="${escapeHtml(filters.from || '')}">
+          </div>
+          <div class="admin-field" style="margin:0">
+            <label for="att-f-to">To Date</label>
+            <input type="date" id="att-f-to" value="${escapeHtml(filters.to || '')}">
+          </div>
+          <button class="admin-btn admin-btn-secondary admin-btn-small" id="att-apply-filters">Apply Filters</button>
+        </div>
+      </div>
+
+      <div class="admin-stats-grid" id="att-admin-stats" style="margin-bottom:20px"></div>
+
+      <div id="att-admin-list">
+        <div style="text-align:center;padding:40px"><div class="admin-spinner" style="margin:0 auto"></div></div>
+      </div>
+    `;
+
+    const buildQuery = () => {
+      const p = new URLSearchParams();
+      if (filters.member_id) p.set('member_id', filters.member_id);
+      if (filters.work_mode) p.set('work_mode', filters.work_mode);
+      if (filters.from) p.set('from', filters.from);
+      if (filters.to) p.set('to', filters.to);
+      return p.toString();
+    };
+
+    try {
+      const qs = buildQuery();
+      const data = await apiCall(`admin-attendance${qs ? '?' + qs : ''}`);
+
+      const memSel = $('#att-f-member');
+      (data.members || []).forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m.id;
+        opt.textContent = `${m.full_name}${m.member_code ? ` (${m.member_code})` : ''}`;
+        if (filters.member_id === m.id) opt.selected = true;
+        memSel.appendChild(opt);
+      });
+
+      const st = data.stats || {};
+      $('#att-admin-stats').innerHTML = `
+        <div class="admin-stat-card"><div class="admin-stat-label">TOTAL SESSIONS</div><div class="admin-stat-value accent">${st.totalRecords || 0}</div></div>
+        <div class="admin-stat-card"><div class="admin-stat-label">CHECKED IN NOW</div><div class="admin-stat-value" style="color:#34D399">${st.activeNow || 0}</div></div>
+        <div class="admin-stat-card"><div class="admin-stat-label">TOTAL HOURS</div><div class="admin-stat-value" style="color:#38BDF8">${st.totalHours || 0}h</div></div>
+        <div class="admin-stat-card"><div class="admin-stat-label">COLLEGE / WFH</div><div class="admin-stat-value" style="font-size:20px">${st.collegeCount || 0} / ${st.wfhCount || 0}</div></div>
+      `;
+
+      const records = data.records || [];
+      const listEl = $('#att-admin-list');
+      if (!records.length) {
+        listEl.innerHTML = `<div class="admin-empty-state"><h3>No attendance records found</h3><p>Member check-in and check-out logs will appear here.</p></div>`;
+      } else {
+        listEl.innerHTML = records.map(r => `
+          <div class="admin-security-card" style="margin-bottom:10px;padding:14px 18px">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+                  <strong style="color:var(--cin-text);font-size:14px">${escapeHtml(r.member_name)}</strong>
+                  <span class="admin-status-badge">${escapeHtml(r.member_code)}</span>
+                  <span class="admin-status-badge" style="background:${r.work_mode === 'wfh' ? 'rgba(16,185,129,0.15)' : 'rgba(59,130,246,0.15)'};color:${r.work_mode === 'wfh' ? '#34d399' : '#60a5fa'}">${r.work_mode === 'wfh' ? 'Work From Home' : 'In College'}</span>
+                  <span style="font-size:12px;color:var(--cin-accent-bright)">${escapeHtml(r.project_title || 'General Lab Work')}</span>
+                </div>
+                <div style="font-size:13px;color:var(--cin-text-secondary);margin-bottom:4px">${escapeHtml(r.work_summary || 'No work summary')}</div>
+                <div style="font-family:var(--font-mono);font-size:11px;color:var(--cin-text-dim)">
+                  In: ${formatDateTime(r.check_in_at)} · Out: ${r.check_out_at ? formatDateTime(r.check_out_at) : 'Still Checked In'}
+                </div>
+              </div>
+              <div style="font-family:var(--font-mono);font-size:13px;color:#34d399;font-weight:600">
+                ${r.check_out_at ? `${r.duration_minutes || 0} mins (${((r.duration_minutes || 0) / 60).toFixed(1)}h)` : 'ACTIVE'}
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+    } catch (err) {
+      $('#att-admin-list').innerHTML = `<div class="admin-message error">${escapeHtml(err.message)}</div>`;
+    }
+
+    $('#att-apply-filters').addEventListener('click', () => {
+      loadAttendanceAdmin({
+        member_id: $('#att-f-member').value,
+        work_mode: $('#att-f-mode').value,
+        from: $('#att-f-from').value,
+        to: $('#att-f-to').value,
+      });
+    });
+
+    $('#att-export-xlsx-btn').addEventListener('click', () => {
+      const p = new URLSearchParams();
+      p.set('format', 'xlsx');
+      const mId = $('#att-f-member').value;
+      const mode = $('#att-f-mode').value;
+      const from = $('#att-f-from').value;
+      const to = $('#att-f-to').value;
+      if (mId) p.set('member_id', mId);
+      if (mode) p.set('work_mode', mode);
+      if (from) p.set('from', from);
+      if (to) p.set('to', to);
+      window.location.href = `${API}/admin-attendance?${p.toString()}`;
+    });
+  }
+
   // Export methods to window.adminApp
   window.adminApp = window.adminApp || {};
+  window.adminApp.reviewProposal = async (id, decision) => {
+    let reviewNotes = '';
+    if (decision === 'reject') {
+      reviewNotes = prompt('Optional reason / feedback for the member:') || '';
+    }
+    try {
+      await apiCall('admin-projects', 'POST', {
+        _action: 'review_proposal',
+        id,
+        decision,
+        review_notes: reviewNotes,
+      });
+      loadApprovals(approvalsTab);
+    } catch (err) {
+      alert('Error: ' + err.message);
+    }
+  };
+  window.adminApp.provisionMemberLogin = async (id, name, email) => {
+    if (!email) {
+      alert(`Please edit "${name}" and add their email address first so credentials can be sent.`);
+      return;
+    }
+    const pwd = prompt(`Create / Reset portal password for ${name} (${email}).\nLeave blank to auto-generate a secure password (min 8 chars if entered):`, '');
+    if (pwd === null) return;
+    if (pwd.trim() && pwd.trim().length < 8) {
+      alert('Password must be at least 8 characters (or leave blank to auto-generate).');
+      return;
+    }
+    try {
+      const res = await apiCall('admin-members', 'POST', {
+        _action: 'provision_login',
+        id,
+        password: pwd.trim() || undefined,
+        send_email: true,
+      });
+      alert(
+        `Portal Login Ready for ${name}!\n\n` +
+        `Member ID: ${res.member_code}\n` +
+        `Temporary Password: ${res.temporary_password}\n` +
+        (res.email_sent
+          ? `✓ Credentials emailed to ${email}`
+          : `⚠️ Email could not be sent (${res.email_error || 'check Resend'}). Please share these credentials with the member.`)
+      );
+      loadMembers(membersTab);
+    } catch (err) {
+      alert('Error: ' + err.message);
+    }
+  };
   window.adminApp.loadMemberForm = loadMemberForm;
   window.adminApp.editLeadMember = editLeadMember;
   window.adminApp.editMember = async (id) => {

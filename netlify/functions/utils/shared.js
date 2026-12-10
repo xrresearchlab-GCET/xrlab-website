@@ -4,10 +4,32 @@
  */
 
 const { createClient } = require('@supabase/supabase-js');
+const dns = require('dns');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 const cookie = require('cookie');
+
+if (typeof dns.setDefaultResultOrder === 'function') {
+  try {
+    dns.setDefaultResultOrder('ipv4first');
+  } catch (_) {}
+}
+
+function cleanEnvValue(val) {
+  if (typeof val !== 'string') return '';
+  return val.trim().replace(/^["']|["']$/g, '').trim();
+}
+
+function getSupabaseHost() {
+  const rawUrl = cleanEnvValue(process.env.SUPABASE_URL);
+  if (!rawUrl) return '(not set)';
+  try {
+    return new URL(rawUrl).hostname;
+  } catch {
+    return '(invalid URL)';
+  }
+}
 
 // ============================================
 // Supabase Client (Service Role — server-side only)
@@ -15,10 +37,19 @@ const cookie = require('cookie');
 let _supabase = null;
 function getSupabase() {
   if (!_supabase) {
-    const url = process.env.SUPABASE_URL;
-    const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY;
+    const url = cleanEnvValue(process.env.SUPABASE_URL).replace(/\/+$/, '');
+    const key = cleanEnvValue(process.env.SUPABASE_SERVICE_ROLE_KEY) || cleanEnvValue(process.env.SUPABASE_ANON_KEY);
     if (!url || !key) {
-      throw new Error('Supabase environment variables missing: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY or SUPABASE_ANON_KEY must be configured');
+      throw new Error('Supabase environment variables missing: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be configured');
+    }
+    let parsed;
+    try {
+      parsed = new URL(url);
+    } catch {
+      throw new Error('Invalid SUPABASE_URL format. Expected https://<project-ref>.supabase.co');
+    }
+    if (!['https:', 'http:'].includes(parsed.protocol) || parsed.hostname.includes('your-project-id')) {
+      throw new Error(`Invalid SUPABASE_URL host (${parsed.hostname}). Set your real Supabase project URL.`);
     }
     _supabase = createClient(url, key, {
       auth: { persistSession: false },
@@ -30,29 +61,51 @@ function getSupabase() {
 // ============================================
 // CORS & Response Helpers
 // ============================================
+function getAllowedOrigins() {
+  const raw = [
+    process.env.URL,
+    process.env.DEPLOY_PRIME_URL,
+    ...(process.env.FRONTEND_URL || '').split(','),
+  ]
+    .map(v => cleanEnvValue(v).replace(/\/+$/, ''))
+    .filter(Boolean);
+  return Array.from(new Set(raw));
+}
+
+function resolveCorsOrigin(event) {
+  const reqOrigin = event?.headers?.origin || event?.headers?.Origin || '';
+  const allowed = getAllowedOrigins();
+  if (reqOrigin && allowed.includes(reqOrigin)) return reqOrigin;
+  if (reqOrigin && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(reqOrigin)) return reqOrigin;
+  return allowed[0] || '*';
+}
+
 const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': process.env.URL || '*',
+  'Access-Control-Allow-Origin': cleanEnvValue(process.env.FRONTEND_URL).split(',')[0]?.trim() || process.env.URL || '*',
   'Access-Control-Allow-Headers': 'Content-Type, X-CSRF-Token',
   'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
   'Access-Control-Allow-Credentials': 'true',
+  'Vary': 'Origin',
   'Content-Type': 'application/json',
   'Cache-Control': 'no-store',
 };
 
-function respond(statusCode, body, extraHeaders = {}) {
+function respond(statusCode, body, extraHeaders = {}, event = null) {
+  const originHeader = event ? { 'Access-Control-Allow-Origin': resolveCorsOrigin(event) } : {};
   return {
     statusCode,
-    headers: { ...CORS_HEADERS, ...extraHeaders },
+    headers: { ...CORS_HEADERS, ...originHeader, ...extraHeaders },
     body: JSON.stringify(body),
   };
 }
 
-function respondError(statusCode, message) {
-  return respond(statusCode, { error: message });
+function respondError(statusCode, message, event = null) {
+  return respond(statusCode, { error: message }, {}, event);
 }
 
-function handleOptions() {
-  return { statusCode: 204, headers: CORS_HEADERS, body: '' };
+function handleOptions(event = null) {
+  const originHeader = event ? { 'Access-Control-Allow-Origin': resolveCorsOrigin(event) } : {};
+  return { statusCode: 204, headers: { ...CORS_HEADERS, ...originHeader }, body: '' };
 }
 
 // ============================================
@@ -381,6 +434,145 @@ function generateSlug(title) {
     .slice(0, 100);
 }
 
+const MEMBER_SESSION_DURATION = 12 * 60 * 60 * 1000; // 12 hours
+const MEMBER_SESSION_IDLE_TIMEOUT = 2 * 60 * 60 * 1000; // 2 hours
+
+function createNamedSessionCookie(name, token, maxAgeMs) {
+  return cookie.serialize(name, token, {
+    httpOnly: true,
+    secure: isSecureCookie(),
+    sameSite: 'Lax',
+    path: '/',
+    maxAge: maxAgeMs / 1000,
+  });
+}
+
+function clearNamedCookie(name, httpOnly = true) {
+  return cookie.serialize(name, '', {
+    httpOnly,
+    secure: isSecureCookie(),
+    sameSite: 'Lax',
+    path: '/',
+    maxAge: 0,
+  });
+}
+
+function createMemberSessionCookie(token) {
+  return createNamedSessionCookie('xr_member_session', token, MEMBER_SESSION_DURATION);
+}
+
+function clearMemberSessionCookie() {
+  return clearNamedCookie('xr_member_session', true);
+}
+
+function createMemberCSRFCookie(token) {
+  return cookie.serialize('xr_member_csrf', token, {
+    httpOnly: false,
+    secure: isSecureCookie(),
+    sameSite: 'Lax',
+    path: '/',
+    maxAge: MEMBER_SESSION_DURATION / 1000,
+  });
+}
+
+function clearMemberCSRFCookie() {
+  return clearNamedCookie('xr_member_csrf', false);
+}
+
+function getNamedCookie(event, name) {
+  const cookieHeader = event.headers.cookie || event.headers.Cookie || '';
+  const cookies = cookie.parse(cookieHeader);
+  return cookies[name] || null;
+}
+
+async function validateMemberSession(event) {
+  const token = getNamedCookie(event, 'xr_member_session');
+  if (!token) return null;
+
+  const tokenHash = hashToken(token);
+  const supabase = getSupabase();
+  const now = new Date().toISOString();
+
+  const { data: session, error } = await supabase
+    .from('member_sessions')
+    .select('*')
+    .eq('session_token_hash', tokenHash)
+    .gt('expires_at', now)
+    .maybeSingle();
+
+  if (error || !session) return null;
+
+  const lastActivity = new Date(session.last_activity);
+  if (Date.now() - lastActivity.getTime() > MEMBER_SESSION_IDLE_TIMEOUT) {
+    await supabase.from('member_sessions').delete().eq('id', session.id);
+    return null;
+  }
+
+  const { data: member, error: memErr } = await supabase
+    .from('members')
+    .select('id, full_name, email, phone, role, tagline, about, status, is_lead, model_url, model_format, fallback_image_url, public_profile_url, show_email_publicly, display_order, joined_at, member_code, member_type, department, roll_or_emp_id, account_active, must_change_password, last_login_at')
+    .eq('id', session.member_id)
+    .maybeSingle();
+
+  if (memErr || !member || !member.account_active) return null;
+
+  await supabase
+    .from('member_sessions')
+    .update({ last_activity: now })
+    .eq('id', session.id);
+
+  return { session, member };
+}
+
+function validateMemberCSRF(event) {
+  const cookieToken = getNamedCookie(event, 'xr_member_csrf');
+  const headers = event.headers || {};
+  let headerToken = headers['x-csrf-token'] || headers['X-CSRF-Token'] || headers['X-Csrf-Token'];
+  if (!headerToken) {
+    const key = Object.keys(headers).find(k => k.toLowerCase() === 'x-csrf-token');
+    if (key) headerToken = headers[key];
+  }
+
+  if (!cookieToken || !headerToken) return false;
+  if (typeof cookieToken !== 'string' || typeof headerToken !== 'string') return false;
+
+  const bufCookie = Buffer.from(cookieToken);
+  const bufHeader = Buffer.from(headerToken);
+  if (bufCookie.length === 0 || bufCookie.length !== bufHeader.length) return false;
+  return crypto.timingSafeEqual(bufCookie, bufHeader);
+}
+
+async function memberAuditLog(memberId, action, { success = true, ip, userAgent, details = {} } = {}) {
+  try {
+    const supabase = getSupabase();
+    await supabase.from('member_activity_logs').insert({
+      member_id: memberId,
+      action,
+      success,
+      ip_address: ip && ip !== 'unknown' ? ip : null,
+      user_agent: userAgent ? userAgent.slice(0, 500) : null,
+      details,
+    });
+  } catch (err) {
+    console.error('Member audit log error:', err.message);
+  }
+}
+
+function sanitizeHtml(html, allowedTags = []) {
+  if (typeof html !== 'string') return '';
+  let clean = html.replace(/<script[\s\S]*?<\/script>/gi, '');
+  clean = clean.replace(/<style[\s\S]*?<\/style>/gi, '');
+  clean = clean.replace(/\s+on\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]*)/gi, '');
+  clean = clean.replace(/\s+(javascript|data|vbscript)\s*:/gi, ' blocked:');
+  if (allowedTags.length === 0) {
+    return clean.replace(/<[^>]*>/g, '');
+  }
+  const tagPattern = new RegExp(
+    `<(?!\/?(?:${allowedTags.join('|')})\\b)[^>]*>`, 'gi'
+  );
+  return clean.replace(tagPattern, '');
+}
+
 // ============================================
 // Audit Logging
 // ============================================
@@ -413,15 +605,24 @@ function getClientIP(event) {
 }
 
 function hasServiceRoleKey() {
-  return Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
+  return Boolean(cleanEnvValue(process.env.SUPABASE_SERVICE_ROLE_KEY));
 }
 
 function formatChallengeError(error) {
+  const code = error?.code || '';
+  const msg = error?.message || '';
+  const details = error?.details || '';
+  const combined = `${msg} ${details}`;
+
+  if (/fetch failed|ECONNREFUSED|ENOTFOUND|ETIMEDOUT|EAI_AGAIN|CERT_|UND_ERR_/i.test(combined)) {
+    const causeMatch = details.match(/Caused by:\s*([^\n]+)/);
+    const causeText = causeMatch ? causeMatch[1].trim() : msg;
+    const host = getSupabaseHost();
+    return `Cannot reach Supabase (${host}): ${causeText}. Check that SUPABASE_URL is correct, your Supabase project is not paused, and your network/ISP allows *.supabase.co.`;
+  }
   if (!hasServiceRoleKey()) {
     return 'Server configuration error: SUPABASE_SERVICE_ROLE_KEY is missing in environment variables (anon key cannot bypass database security).';
   }
-  const code = error?.code || '';
-  const msg = error?.message || '';
   if (code === '42P01' || /relation .* does not exist|schema cache/i.test(msg)) {
     return "Database table 'auth_challenges' is missing. Run supabase-migration.sql in your Supabase SQL Editor.";
   }
@@ -442,6 +643,7 @@ module.exports = {
   respondError,
   handleOptions,
   CORS_HEADERS,
+  resolveCorsOrigin,
   // Session
   generateSessionToken,
   hashToken,
@@ -468,6 +670,17 @@ module.exports = {
   classifyMediaUrl,
   isAllowedEmbedHost,
   EMBED_ALLOWLIST,
+  // Member Session & CSRF
+  MEMBER_SESSION_DURATION,
+  createMemberSessionCookie,
+  clearMemberSessionCookie,
+  createMemberCSRFCookie,
+  clearMemberCSRFCookie,
+  getNamedCookie,
+  validateMemberSession,
+  validateMemberCSRF,
+  memberAuditLog,
+  sanitizeHtml,
   // Audit
   auditLog,
   getClientIP,

@@ -56,6 +56,7 @@ CREATE TABLE IF NOT EXISTS projects (
   
   -- External Resource URLs (strict URL-only policy: no binary file storage)
   concept_image_url TEXT,
+  concept_document_url TEXT,
   webgl_url TEXT,
   documentation_url TEXT,
   report_url TEXT,
@@ -63,6 +64,13 @@ CREATE TABLE IF NOT EXISTS projects (
   github_url TEXT,
   additional_resource_url TEXT,
   
+  -- Proposal & Approval Workflow (Member Submissions)
+  approval_status TEXT NOT NULL DEFAULT 'approved'
+    CHECK (approval_status IN ('pending', 'approved', 'rejected')),
+  submitted_by_member_id UUID,
+  review_notes TEXT,
+  reviewed_at TIMESTAMPTZ,
+
   -- Publishing & Lifecycle
   featured BOOLEAN DEFAULT FALSE,
   published BOOLEAN DEFAULT FALSE,
@@ -72,8 +80,16 @@ CREATE TABLE IF NOT EXISTS projects (
   created_by TEXT DEFAULT 'admin'
 );
 
+-- Ensure project concept document and approval columns exist on existing databases
+ALTER TABLE projects ADD COLUMN IF NOT EXISTS concept_document_url TEXT;
+ALTER TABLE projects ADD COLUMN IF NOT EXISTS approval_status TEXT NOT NULL DEFAULT 'approved';
+ALTER TABLE projects ADD COLUMN IF NOT EXISTS submitted_by_member_id UUID;
+ALTER TABLE projects ADD COLUMN IF NOT EXISTS review_notes TEXT;
+ALTER TABLE projects ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMPTZ;
+
 -- Projects Indexes
 CREATE INDEX IF NOT EXISTS idx_projects_slug ON projects(slug);
+CREATE INDEX IF NOT EXISTS idx_projects_approval ON projects(approval_status);
 CREATE INDEX IF NOT EXISTS idx_projects_status ON projects(status);
 CREATE INDEX IF NOT EXISTS idx_projects_type ON projects(project_type);
 CREATE INDEX IF NOT EXISTS idx_projects_division ON projects(research_division);
@@ -763,6 +779,17 @@ CREATE TABLE IF NOT EXISTS members (
 -- Add columns if table already existed prior to migration
 ALTER TABLE members ADD COLUMN IF NOT EXISTS is_lead BOOLEAN DEFAULT FALSE;
 ALTER TABLE members ADD COLUMN IF NOT EXISTS phone TEXT;
+ALTER TABLE members ADD COLUMN IF NOT EXISTS member_code TEXT UNIQUE;
+ALTER TABLE members ADD COLUMN IF NOT EXISTS member_type TEXT NOT NULL DEFAULT 'student';
+ALTER TABLE members ADD COLUMN IF NOT EXISTS department TEXT;
+ALTER TABLE members ADD COLUMN IF NOT EXISTS roll_or_emp_id TEXT;
+ALTER TABLE members ADD COLUMN IF NOT EXISTS password_hash TEXT;
+ALTER TABLE members ADD COLUMN IF NOT EXISTS account_active BOOLEAN DEFAULT FALSE;
+ALTER TABLE members ADD COLUMN IF NOT EXISTS must_change_password BOOLEAN DEFAULT TRUE;
+ALTER TABLE members ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMPTZ;
+
+CREATE INDEX IF NOT EXISTS idx_members_code ON members(member_code);
+CREATE INDEX IF NOT EXISTS idx_members_email ON members(LOWER(email));
 
 CREATE INDEX IF NOT EXISTS idx_members_status ON members(status);
 CREATE INDEX IF NOT EXISTS idx_members_display_order ON members(display_order);
@@ -1115,4 +1142,157 @@ SELECT
 WHERE NOT EXISTS (
   SELECT 1 FROM members WHERE is_lead = TRUE
 );
+
+-- =============================================================================
+-- 20. MEMBER PORTAL: SESSIONS, OTP CHALLENGES, ATTENDANCE, DEADLINES & COLLAB
+-- =============================================================================
+
+-- Member Sessions
+CREATE TABLE IF NOT EXISTS member_sessions (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  member_id UUID NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  session_token_hash TEXT NOT NULL UNIQUE,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  expires_at TIMESTAMPTZ NOT NULL,
+  last_activity TIMESTAMPTZ DEFAULT NOW(),
+  ip_address TEXT,
+  user_agent TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_member_sessions_token ON member_sessions(session_token_hash);
+CREATE INDEX IF NOT EXISTS idx_member_sessions_member ON member_sessions(member_id);
+CREATE INDEX IF NOT EXISTS idx_member_sessions_expires ON member_sessions(expires_at);
+
+-- Member Password-Change OTP Challenges
+CREATE TABLE IF NOT EXISTS member_auth_challenges (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  member_id UUID NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  email_hash TEXT NOT NULL,
+  code_hash TEXT NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  expires_at TIMESTAMPTZ NOT NULL,
+  attempt_count INTEGER DEFAULT 0,
+  max_attempts INTEGER DEFAULT 5,
+  used_at TIMESTAMPTZ,
+  ip_address TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_member_auth_challenges_member ON member_auth_challenges(member_id);
+CREATE INDEX IF NOT EXISTS idx_member_auth_challenges_expires ON member_auth_challenges(expires_at);
+
+-- Member Attendance & Work Sessions (In/Out Time, College vs WFH, Work Details)
+CREATE TABLE IF NOT EXISTS member_attendance (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  member_id UUID NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  work_mode TEXT NOT NULL DEFAULT 'college'
+    CHECK (work_mode IN ('college', 'wfh')),
+  check_in_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  check_out_at TIMESTAMPTZ,
+  duration_minutes INTEGER DEFAULT 0,
+  work_summary TEXT,
+  project_id UUID REFERENCES projects(id) ON DELETE SET NULL,
+  project_title TEXT,
+  notes TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_member_attendance_member ON member_attendance(member_id);
+CREATE INDEX IF NOT EXISTS idx_member_attendance_checkin ON member_attendance(check_in_at DESC);
+
+DROP TRIGGER IF EXISTS trigger_member_attendance_updated_at ON member_attendance;
+CREATE TRIGGER trigger_member_attendance_updated_at
+  BEFORE UPDATE ON member_attendance
+  FOR EACH ROW
+  EXECUTE FUNCTION update_updated_at();
+
+-- Project Deadlines Calendar
+CREATE TABLE IF NOT EXISTS member_project_deadlines (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  project_id UUID REFERENCES projects(id) ON DELETE CASCADE,
+  project_title TEXT NOT NULL,
+  owner_member_id UUID NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  description TEXT,
+  deadline_date DATE NOT NULL,
+  status TEXT NOT NULL DEFAULT 'upcoming'
+    CHECK (status IN ('upcoming', 'in_progress', 'completed', 'missed')),
+  priority TEXT NOT NULL DEFAULT 'medium'
+    CHECK (priority IN ('low', 'medium', 'high', 'critical')),
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_deadlines_owner ON member_project_deadlines(owner_member_id);
+CREATE INDEX IF NOT EXISTS idx_deadlines_date ON member_project_deadlines(deadline_date);
+
+DROP TRIGGER IF EXISTS trigger_member_deadlines_updated_at ON member_project_deadlines;
+CREATE TRIGGER trigger_member_deadlines_updated_at
+  BEFORE UPDATE ON member_project_deadlines
+  FOR EACH ROW
+  EXECUTE FUNCTION update_updated_at();
+
+-- Collaborator Request-Accept System for Project Deadlines
+CREATE TABLE IF NOT EXISTS deadline_collaborators (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  deadline_id UUID NOT NULL REFERENCES member_project_deadlines(id) ON DELETE CASCADE,
+  requester_member_id UUID NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  target_member_id UUID NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  status TEXT NOT NULL DEFAULT 'pending'
+    CHECK (status IN ('pending', 'accepted', 'declined')),
+  proposed_deadline_date DATE,
+  message TEXT,
+  responded_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE (deadline_id, target_member_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_deadline_collab_target ON deadline_collaborators(target_member_id);
+CREATE INDEX IF NOT EXISTS idx_deadline_collab_deadline ON deadline_collaborators(deadline_id);
+
+-- Member Security & Activity Logs (Login/Logout, Password Changes, Attendance)
+CREATE TABLE IF NOT EXISTS member_activity_logs (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  member_id UUID NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  action TEXT NOT NULL,
+  success BOOLEAN DEFAULT TRUE,
+  ip_address TEXT,
+  user_agent TEXT,
+  details JSONB DEFAULT '{}'::jsonb,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_member_activity_member ON member_activity_logs(member_id, created_at DESC);
+
+-- RLS Policies (Service role only — server-side Netlify Functions)
+ALTER TABLE member_sessions ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Service role access member_sessions" ON member_sessions;
+CREATE POLICY "Service role access member_sessions" ON member_sessions
+  FOR ALL TO service_role USING (true) WITH CHECK (true);
+
+ALTER TABLE member_auth_challenges ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Service role access member_auth_challenges" ON member_auth_challenges;
+CREATE POLICY "Service role access member_auth_challenges" ON member_auth_challenges
+  FOR ALL TO service_role USING (true) WITH CHECK (true);
+
+ALTER TABLE member_attendance ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Service role access member_attendance" ON member_attendance;
+CREATE POLICY "Service role access member_attendance" ON member_attendance
+  FOR ALL TO service_role USING (true) WITH CHECK (true);
+
+ALTER TABLE member_project_deadlines ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Service role access member_project_deadlines" ON member_project_deadlines;
+CREATE POLICY "Service role access member_project_deadlines" ON member_project_deadlines
+  FOR ALL TO service_role USING (true) WITH CHECK (true);
+
+ALTER TABLE deadline_collaborators ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Service role access deadline_collaborators" ON deadline_collaborators;
+CREATE POLICY "Service role access deadline_collaborators" ON deadline_collaborators
+  FOR ALL TO service_role USING (true) WITH CHECK (true);
+
+ALTER TABLE member_activity_logs ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Service role access member_activity_logs" ON member_activity_logs;
+CREATE POLICY "Service role access member_activity_logs" ON member_activity_logs
+  FOR ALL TO service_role USING (true) WITH CHECK (true);
+
 

@@ -1,5 +1,9 @@
 # Dependencies
 node_modules/
+.venv/
+
+# Local Agent Config
+.agents/
 
 # Environment variables
 .env

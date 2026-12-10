@@ -20,9 +20,15 @@
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
     Strict-Transport-Security = "max-age=63072000; includeSubDomains; preload"
 
-# Prevent admin page caching
+# Prevent admin & portal page caching
 [[headers]]
   for = "/admin.html"
+  [headers.values]
+    Cache-Control = "no-store, no-cache, must-revalidate, proxy-revalidate"
+    Pragma = "no-cache"
+
+[[headers]]
+  for = "/portal.html"
   [headers.values]
     Cache-Control = "no-store, no-cache, must-revalidate, proxy-revalidate"
     Pragma = "no-cache"
@@ -37,6 +43,12 @@
 [[redirects]]
   from = "/admin"
   to = "/admin.html"
+  status = 200
+
+# SPA-style redirect for /portal to portal.html
+[[redirects]]
+  from = "/portal"
+  to = "/portal.html"
   status = 200
 
 # SPA-style redirect for event detail pages

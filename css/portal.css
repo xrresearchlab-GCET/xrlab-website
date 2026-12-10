@@ -1,0 +1,572 @@
+/* ==========================================================================
+   XR RESEARCH LAB — MEMBER PORTAL STYLES
+   Digital Wellbeing Chart, Editable Calendar, Attendance & Collaboration UI
+   ========================================================================== */
+
+.portal-login-card {
+  max-width: 450px;
+}
+
+.portal-login-footer {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--cin-text-dim);
+}
+
+.portal-login-footer a {
+  color: var(--cin-accent-bright);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.portal-login-footer a:hover {
+  text-decoration: underline;
+}
+
+/* --- PRNG Alphanumerical CAPTCHA --- */
+.portal-captcha-box {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 14px;
+  margin: 18px 0;
+}
+
+.portal-captcha-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--cin-text-dim);
+  margin-bottom: 10px;
+}
+
+.portal-captcha-refresh {
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  color: var(--cin-accent-bright);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 11px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+}
+
+.portal-captcha-refresh:hover {
+  background: rgba(59, 130, 246, 0.25);
+}
+
+.portal-captcha-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+#captcha-canvas {
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #070b14;
+  flex-shrink: 0;
+}
+
+.portal-captcha-input-wrap {
+  flex: 1;
+  min-width: 130px;
+}
+
+.portal-captcha-input-wrap input {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  padding: 12px 14px;
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  outline: none;
+}
+
+.portal-captcha-input-wrap input:focus {
+  border-color: var(--cin-accent-bright);
+}
+
+.portal-captcha-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--cin-text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.portal-captcha-check.verified {
+  color: #34d399;
+}
+
+/* --- Sidebar Member Chip --- */
+.portal-member-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin: 0 12px 14px;
+  border-radius: 10px;
+  background: rgba(59, 130, 246, 0.08);
+  border: 1px solid rgba(59, 130, 246, 0.2);
+}
+
+.portal-member-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: rgba(59, 130, 246, 0.2);
+  color: var(--cin-accent-bright);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.portal-member-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.portal-member-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cin-text);
+  line-height: 1.25;
+}
+
+.portal-member-id {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--cin-accent-bright);
+  margin-top: 2px;
+}
+
+.portal-nav-badge {
+  margin-left: auto;
+  background: #ef4444;
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.portal-leaving-nav {
+  color: #fca5a5 !important;
+}
+
+/* --- Welcome / Leaving So Soon Hero Banner --- */
+.portal-welcome-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 22px 24px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.14) 0%, rgba(12, 16, 28, 0.9) 100%);
+  border: 1px solid rgba(59, 130, 246, 0.28);
+  margin-bottom: 24px;
+}
+
+.portal-welcome-banner.checked-in {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.14) 0%, rgba(12, 16, 28, 0.9) 100%);
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.portal-action-cluster {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.portal-btn-welcome {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 12px 22px;
+  border-radius: 10px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(37, 99, 235, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.portal-btn-welcome:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(37, 99, 235, 0.5);
+}
+
+.portal-btn-leaving {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(185, 28, 28, 0.3));
+  color: #fecaca;
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.portal-btn-leaving:hover {
+  background: rgba(239, 68, 68, 0.35);
+  color: #fff;
+}
+
+/* --- Digital Wellbeing Style Chart Card --- */
+.wellbeing-card {
+  background: rgba(14, 18, 30, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.wellbeing-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.wellbeing-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--cin-text-dim);
+  margin-bottom: 4px;
+}
+
+.wellbeing-total {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 3.2vw, 36px);
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.15;
+}
+
+.wellbeing-sub {
+  font-size: 13px;
+  color: var(--cin-text-secondary);
+  margin-top: 6px;
+}
+
+.wellbeing-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wellbeing-pill-group {
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  padding: 3px;
+}
+
+.wellbeing-pill {
+  background: transparent;
+  border: none;
+  color: var(--cin-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.wellbeing-pill.active {
+  background: #2563eb;
+  color: #fff;
+}
+
+.wellbeing-nav-btn {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--cin-text);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wellbeing-nav-btn:hover {
+  border-color: var(--cin-accent-bright);
+}
+
+.wellbeing-chart-wrap {
+  position: relative;
+  width: 100%;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+
+.wellbeing-legend {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 12px;
+  color: var(--cin-text-secondary);
+}
+
+.wellbeing-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+.wellbeing-day-list {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wellbeing-day-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.wellbeing-day-row.selected {
+  border-color: rgba(59, 130, 246, 0.5);
+  background: rgba(59, 130, 246, 0.08);
+}
+
+/* --- Editable Project Deadlines Calendar --- */
+.portal-cal-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 1020px) {
+  .portal-cal-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.portal-cal-card {
+  background: rgba(14, 18, 30, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.portal-cal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.portal-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.portal-cal-weekday {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--cin-text-dim);
+  padding: 6px 0;
+}
+
+.portal-cal-day {
+  min-height: 86px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  padding: 6px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.portal-cal-day:hover {
+  border-color: rgba(59, 130, 246, 0.45);
+  background: rgba(59, 130, 246, 0.06);
+}
+
+.portal-cal-day.empty {
+  background: transparent;
+  border-color: transparent;
+  cursor: default;
+}
+
+.portal-cal-day.today {
+  border-color: rgba(56, 189, 248, 0.6);
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.2);
+}
+
+.portal-cal-day-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--cin-text-secondary);
+}
+
+.portal-cal-pill {
+  font-size: 10px;
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: rgba(59, 130, 246, 0.22);
+  border-left: 3px solid #60a5fa;
+  color: #e2e8f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.portal-cal-pill.high,
+.portal-cal-pill.critical {
+  background: rgba(239, 68, 68, 0.22);
+  border-left-color: #f87171;
+}
+
+.portal-cal-pill.completed {
+  background: rgba(16, 185, 129, 0.2);
+  border-left-color: #34d399;
+  text-decoration: line-through;
+  opacity: 0.75;
+}
+
+/* --- Modals --- */
+.portal-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 6, 12, 0.78);
+  backdrop-filter: blur(8px);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.portal-modal {
+  width: 100%;
+  max-width: 540px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #0d1220;
+  border: 1px solid rgba(59, 130, 246, 0.28);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+}
+
+.portal-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.portal-modal-close {
+  background: transparent;
+  border: none;
+  color: var(--cin-text-dim);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.portal-mode-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.portal-mode-option {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.02);
+  cursor: pointer;
+  color: var(--cin-text);
+  text-align: left;
+}
+
+.portal-mode-option.selected {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.portal-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.portal-badge.college { background: rgba(59, 130, 246, 0.16); color: #60a5fa; }
+.portal-badge.wfh { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+.portal-badge.pending { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+.portal-badge.approved { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+.portal-badge.rejected { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Member Portal — XR Research Lab</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Student & Faculty Dashboard — XR Research Lab">
+
+  <link rel="icon" type="image/png" href="images/collegelogo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- 3D Model Viewer and Media Utilities -->
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+  <script src="js/media-utils.js"></script>
+
+  <link rel="stylesheet" href="css/homepage.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/portal.css">
+</head>
+
+<body>
+  <div class="admin-wrapper" id="portal-app">
+
+    <!-- ===== MEMBER LOGIN SCREEN ===== -->
+    <div class="admin-login-screen" id="portal-login-screen">
+      <div class="admin-login-bg"></div>
+      <div class="admin-login-card portal-login-card">
+        <div class="admin-login-brand">
+          <span class="brand-xr">XR</span>
+          <span class="brand-label">RESEARCH LAB — MEMBER PORTAL</span>
+        </div>
+
+        <h2 class="admin-login-title">Student &amp; Faculty Sign In</h2>
+        <p class="admin-login-subtitle">Use the Member ID or Email and password issued by the XR Lab Admin</p>
+
+        <div id="portal-login-error" class="admin-message"></div>
+
+        <form id="portal-login-form" autocomplete="off">
+          <div class="admin-field">
+            <label for="portal-identifier">Member ID or Email</label>
+            <input type="text" id="portal-identifier" placeholder="XRL-STU26-101 or name@gcet.edu.in" required autocomplete="username">
+          </div>
+
+          <div class="admin-field">
+            <label for="portal-password">Password</label>
+            <input type="password" id="portal-password" placeholder="••••••••••" required autocomplete="current-password">
+          </div>
+
+          <!-- Alphanumerical PRNG CAPTCHA -->
+          <div class="portal-captcha-box">
+            <div class="portal-captcha-header">
+              <span>SECURITY CAPTCHA</span>
+              <button type="button" class="portal-captcha-refresh" id="captcha-refresh-btn" title="Generate new code">↻ New Code</button>
+            </div>
+            <div class="portal-captcha-row">
+              <canvas id="captcha-canvas" width="210" height="54" aria-label="Security code"></canvas>
+              <div class="portal-captcha-input-wrap">
+                <input type="text" id="portal-captcha-input" maxlength="8" placeholder="Enter code" required autocomplete="off" spellcheck="false">
+              </div>
+            </div>
+            <label class="portal-captcha-check" id="captcha-check-label">
+              <input type="checkbox" id="portal-captcha-checkbox" required>
+              <span id="captcha-check-text">Verify alphanumerical security code</span>
+            </label>
+          </div>
+
+          <button type="submit" class="admin-btn admin-btn-primary" id="portal-login-btn">
+            <span id="portal-login-btn-text">WELCOME — SIGN IN</span>
+            <div class="admin-spinner" id="portal-login-spinner" style="display:none"></div>
+          </button>
+        </form>
+
+        <div class="portal-login-footer">
+          <span>No self-registration. Credentials are provisioned by XR Lab Admin.</span>
+          <a href="index.html">← Back to XR Research Lab Website</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MEMBER DASHBOARD ===== -->
+    <div class="admin-dashboard" id="portal-dashboard" style="display:none">
+      <button class="admin-sidebar-toggle" id="portal-sidebar-toggle" aria-label="Toggle Sidebar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 12h18M3 6h18M3 18h18" />
+        </svg>
+      </button>
+
+      <aside class="admin-sidebar" id="portal-sidebar">
+        <div class="admin-sidebar-brand">
+          <span class="brand-xr">XR</span>
+          <span class="brand-sub">MEMBER PORTAL</span>
+        </div>
+
+        <div class="portal-member-chip" id="portal-member-chip">
+          <div class="portal-member-avatar" id="portal-chip-avatar">XR</div>
+          <div class="portal-member-meta">
+            <div class="portal-member-name" id="portal-chip-name">Member</div>
+            <div class="portal-member-id" id="portal-chip-code">XRL-000</div>
+          </div>
+        </div>
+
+        <nav class="admin-nav">
+          <button class="admin-nav-item active" data-section="dashboard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+              <rect x="14" y="14" width="7" height="7" rx="1" />
+            </svg>
+            Dashboard
+          </button>
+
+          <button class="admin-nav-item" data-section="attendance">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 6v6l4 2" />
+            </svg>
+            Attendance &amp; Logs
+          </button>
+
+          <button class="admin-nav-item" data-section="projects">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <path d="M16 2v4M8 2v4M3 10h18" />
+            </svg>
+            Projects &amp; Deadlines
+            <span class="portal-nav-badge" id="portal-collab-badge" style="display:none">0</span>
+          </button>
+
+          <button class="admin-nav-item" data-section="propose-project">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="3" width="20" height="14" rx="2" />
+              <path d="M12 7v6M9 10h6" />
+            </svg>
+            Upload Project
+          </button>
+
+          <button class="admin-nav-item" data-section="learning">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z" />
+              <path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z" />
+            </svg>
+            Learning Hub
+          </button>
+
+          <div class="admin-nav-divider"></div>
+
+          <button class="admin-nav-item" data-section="profile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+            Profile Editor
+          </button>
+
+          <button class="admin-nav-item" data-section="security">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+            Security
+          </button>
+
+          <div class="admin-nav-spacer"></div>
+
+          <a class="admin-nav-item" href="index.html" style="text-decoration:none">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+            </svg>
+            Public Site
+          </a>
+
+          <button class="admin-nav-item portal-leaving-nav" id="portal-logout-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" />
+            </svg>
+            Leaving So Soon
+          </button>
+        </nav>
+      </aside>
+
+      <main class="admin-main" id="portal-main">
+        <!-- Injected by js/portal.js -->
+      </main>
+    </div>
+
+    <!-- Modal Root -->
+    <div id="portal-modal-root"></div>
+  </div>
+
+  <script src="js/portal.js"></script>
+</body>
+
+</html>

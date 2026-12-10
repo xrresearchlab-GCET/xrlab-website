@@ -39,6 +39,10 @@ exports.handler = async (event) => {
     }
     delete member.show_email_publicly;
     delete member.created_by;
+    delete member.password_hash;
+    delete member.must_change_password;
+    delete member.account_active;
+    delete member.last_login_at;
     return member;
   });
 

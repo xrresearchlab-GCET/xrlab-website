@@ -104,7 +104,7 @@ exports.handler = async (event) => {
       .single();
 
     if (challengeError || !challenge) {
-      console.error('Challenge creation error:', challengeError?.message, challengeError?.code);
+      console.error('Challenge creation error:', challengeError?.message, challengeError?.code, challengeError?.details);
       return respondError(500, formatChallengeError(challengeError));
     }
 
@@ -155,6 +155,9 @@ exports.handler = async (event) => {
     });
   } catch (err) {
     console.error('Login error:', err.message);
+    if (/SUPABASE_|Invalid SUPABASE_URL/i.test(err.message || '')) {
+      return respondError(500, err.message);
+    }
     return respondError(500, 'An error occurred');
   }
 };

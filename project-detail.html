@@ -257,6 +257,7 @@
             <a href="projects.html" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Ongoing Projects</a>
             <a href="events.html" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Upcoming Events</a>
             <a href="research.html" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Research</a>
+            <a href="portal.html" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Member Portal</a>
           </div>
         </div>
       </div>
@@ -284,6 +285,7 @@
           <a href="projects.html" class="cin-mobile-sub">Ongoing Projects</a>
           <a href="events.html" class="cin-mobile-sub">Upcoming Events</a>
           <a href="research.html" class="cin-mobile-sub">Research</a>
+          <a href="portal.html" class="cin-mobile-sub">Member Portal</a>
         </div>
       </div>
     </div>
@@ -419,6 +421,7 @@
 
           // Project Resources
           const resources = [];
+          if (p.concept_document_url) resources.push({ label: 'Concept Document / White Paper', url: p.concept_document_url, icon: '📑' });
           if (p.documentation_url) resources.push({ label: 'Documentation', url: p.documentation_url, icon: '📄' });
           if (p.report_url) resources.push({ label: 'Project Report', url: p.report_url, icon: '📋' });
           if (p.demo_video_url) resources.push({ label: 'Demo Video', url: p.demo_video_url, icon: '🎬' });
