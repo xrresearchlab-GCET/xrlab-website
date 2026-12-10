@@ -435,8 +435,8 @@ button {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  padding: 120px clamp(24px, 5vw, 72px) 44px;
+  justify-content: center;
+  padding: 110px clamp(24px, 5vw, 72px) 60px;
   background: radial-gradient(circle at 72% 42%, transparent 0%, rgba(7, 8, 10, 0.35) 55%, rgba(7, 8, 10, 0.86) 100%);
   overflow: hidden;
   text-align: left;
@@ -447,7 +447,7 @@ button {
   z-index: 5;
   max-width: 1320px;
   width: 100%;
-  margin: auto auto 48px auto;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
   align-items: flex-start;

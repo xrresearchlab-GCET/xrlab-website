@@ -515,9 +515,6 @@
 
     <!-- Top Hero Header -->
     <section class="ps-header-hero">
-      <div class="ps-header-badge">
-        <span>ARCHIVE</span>
-      </div>
       <h1>Project <span>Space</span></h1>
       <p class="ps-header-lead">
         Experiential, student, and industry builds.
@@ -529,7 +526,6 @@
          ======================================================================= -->
     <div class="ps-sim-wrapper">
       <div class="ps-section-header" style="margin-bottom: 24px;">
-        <span class="ps-section-badge">01 · SIMULATION</span>
         <h2 class="ps-section-title">Experiential Learning</h2>
       </div>
 
@@ -569,7 +565,6 @@
          ======================================================================= -->
     <section class="ps-section" id="sec-individual">
       <div class="ps-section-header">
-        <span class="ps-section-badge">02 · INDIVIDUAL</span>
         <h2 class="ps-section-title">Individual Projects</h2>
       </div>
       <div class="ps-grid" id="grid-individual">
@@ -582,7 +577,6 @@
          ======================================================================= -->
     <section class="ps-section" id="sec-outsourcing">
       <div class="ps-section-header">
-        <span class="ps-section-badge">03 · OUTSOURCING</span>
         <h2 class="ps-section-title">Industry &amp; Outsourcing</h2>
       </div>
       <div class="ps-grid" id="grid-outsourcing">
@@ -595,7 +589,6 @@
          ======================================================================= -->
     <section class="ps-section" id="sec-group">
       <div class="ps-section-header">
-        <span class="ps-section-badge">04 · GROUP</span>
         <h2 class="ps-section-title">Group Projects</h2>
       </div>
       <div class="ps-grid" id="grid-group">
@@ -618,7 +611,6 @@
     </button>
 
     <div class="ps-clean-header">
-      <div class="ps-clean-badge" id="clean-view-badge">SIMULATION // DIVISION SHOWCASE</div>
       <h1 class="ps-clean-title" id="clean-view-title">ENGINEERING</h1>
       <p class="ps-clean-desc" id="clean-view-desc">
         Mechanical simulations, CAD model visualization, and structural digital twins built for real-time 3D engineering analysis.
@@ -910,7 +902,8 @@
         divisionView.style.display = 'block';
 
         // Update clean view header
-        document.getElementById('clean-view-badge').textContent = `SIMULATION // ${divObj.title}`;
+        const cleanBadge = document.getElementById('clean-view-badge');
+        if (cleanBadge) cleanBadge.textContent = divObj.title;
         document.getElementById('clean-view-title').textContent = `${divObj.title}`;
         document.getElementById('clean-view-desc').textContent = divObj.description;
 
