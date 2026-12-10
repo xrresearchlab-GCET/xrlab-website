@@ -61,51 +61,29 @@ function getSupabase() {
 // ============================================
 // CORS & Response Helpers
 // ============================================
-function getAllowedOrigins() {
-  const raw = [
-    process.env.URL,
-    process.env.DEPLOY_PRIME_URL,
-    ...(process.env.FRONTEND_URL || '').split(','),
-  ]
-    .map(v => cleanEnvValue(v).replace(/\/+$/, ''))
-    .filter(Boolean);
-  return Array.from(new Set(raw));
-}
-
-function resolveCorsOrigin(event) {
-  const reqOrigin = event?.headers?.origin || event?.headers?.Origin || '';
-  const allowed = getAllowedOrigins();
-  if (reqOrigin && allowed.includes(reqOrigin)) return reqOrigin;
-  if (reqOrigin && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(reqOrigin)) return reqOrigin;
-  return allowed[0] || '*';
-}
-
 const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': cleanEnvValue(process.env.FRONTEND_URL).split(',')[0]?.trim() || process.env.URL || '*',
+  'Access-Control-Allow-Origin': process.env.URL || '*',
   'Access-Control-Allow-Headers': 'Content-Type, X-CSRF-Token',
   'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
   'Access-Control-Allow-Credentials': 'true',
-  'Vary': 'Origin',
   'Content-Type': 'application/json',
   'Cache-Control': 'no-store',
 };
 
-function respond(statusCode, body, extraHeaders = {}, event = null) {
-  const originHeader = event ? { 'Access-Control-Allow-Origin': resolveCorsOrigin(event) } : {};
+function respond(statusCode, body, extraHeaders = {}) {
   return {
     statusCode,
-    headers: { ...CORS_HEADERS, ...originHeader, ...extraHeaders },
+    headers: { ...CORS_HEADERS, ...extraHeaders },
     body: JSON.stringify(body),
   };
 }
 
-function respondError(statusCode, message, event = null) {
-  return respond(statusCode, { error: message }, {}, event);
+function respondError(statusCode, message) {
+  return respond(statusCode, { error: message });
 }
 
-function handleOptions(event = null) {
-  const originHeader = event ? { 'Access-Control-Allow-Origin': resolveCorsOrigin(event) } : {};
-  return { statusCode: 204, headers: { ...CORS_HEADERS, ...originHeader }, body: '' };
+function handleOptions() {
+  return { statusCode: 204, headers: CORS_HEADERS, body: '' };
 }
 
 // ============================================
@@ -643,7 +621,6 @@ module.exports = {
   respondError,
   handleOptions,
   CORS_HEADERS,
-  resolveCorsOrigin,
   // Session
   generateSessionToken,
   hashToken,
