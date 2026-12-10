@@ -12,7 +12,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="css/homepage.css">
   <link rel="stylesheet" href="css/subpages.css">
@@ -443,7 +443,7 @@
           if (p.webgl_url && p.webgl_url.trim()) {
             html += `<a href="${escapeHtml(p.webgl_url)}" target="_blank" rel="noopener noreferrer" class="pd-launch-btn">▶ LAUNCH EXPERIENCE</a>`;
           } else if (['concept', 'ongoing'].includes(p.status)) {
-            html += `<div class="pd-dev-badge">🔧 PROJECT IN DEVELOPMENT</div>`;
+            html += `<div class="pd-dev-badge">IN DEVELOPMENT</div>`;
           } else {
             html += `<div class="pd-dev-badge" style="color:var(--cin-text-dim);border-color:rgba(255,255,255,0.08);background:rgba(255,255,255,0.02);">VIEW PROJECT DETAILS</div>`;
           }

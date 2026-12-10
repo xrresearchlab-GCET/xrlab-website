@@ -14,7 +14,7 @@
   <!-- Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="css/homepage.css">
@@ -28,64 +28,44 @@
     /* Hero Header */
     .ps-header-hero {
       position: relative;
-      padding: 140px 24px 40px;
-      text-align: center;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 132px 24px 28px;
+      text-align: left;
       overflow: hidden;
-    }
-    .ps-header-hero::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(ellipse 60% 40% at 50% 20%, rgba(59,130,246,0.08) 0%, transparent 70%);
-      pointer-events: none;
     }
     .ps-header-badge {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
       font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 600;
+      font-size: 11px;
+      font-weight: 500;
       letter-spacing: 0.2em;
-      color: var(--cin-accent-bright);
-      background: rgba(59,130,246,0.08);
-      border: 1px solid rgba(59,130,246,0.18);
-      padding: 6px 16px;
-      border-radius: 24px;
-      margin-bottom: 24px;
-    }
-    .ps-header-badge-dot {
-      width: 6px; height: 6px;
-      background: var(--cin-accent-bright);
-      border-radius: 50%;
-      animation: psPulse 2s infinite;
-    }
-    @keyframes psPulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.3; transform: scale(0.85); }
+      color: var(--cin-accent);
+      margin-bottom: 12px;
     }
     .ps-header-hero h1 {
       font-family: var(--font-display);
-      font-weight: 700;
-      font-size: clamp(34px, 5.5vw, 54px);
+      font-weight: 500;
+      font-size: clamp(34px, 5vw, 56px);
       color: var(--cin-text);
-      letter-spacing: -0.02em;
-      margin-bottom: 16px;
-      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+      line-height: 1.05;
     }
     .ps-header-hero h1 span {
-      background: linear-gradient(135deg, #60A5FA 0%, #818CF8 50%, #A78BFA 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 400;
+      color: var(--cin-accent-bright);
     }
     .ps-header-lead {
       font-family: var(--font-body);
       font-size: 15px;
       color: var(--cin-text-secondary);
-      max-width: 640px;
-      margin: 0 auto;
-      line-height: 1.7;
+      max-width: 520px;
+      margin: 0;
+      line-height: 1.6;
     }
 
     /* Simulation Showcase Section (Unreal-style Hero) */
@@ -536,23 +516,21 @@
     <!-- Top Hero Header -->
     <section class="ps-header-hero">
       <div class="ps-header-badge">
-        <span class="ps-header-badge-dot"></span>
-        <span>XR RESEARCH LAB // PROJECT SPACE</span>
+        <span>ARCHIVE</span>
       </div>
-      <h1>EXPLORE OUR <span>PROJECT DOMAINS</span></h1>
+      <h1>Project <span>Space</span></h1>
       <p class="ps-header-lead">
-        Interactive spatial computing, engineering digital twins, and immersive virtual environments developed across academic, industrial, and experimental tracks.
+        Experiential, student, and industry builds.
       </p>
     </section>
 
     <!-- =======================================================================
-         1. EXPERIENTIAL / SIMULATION-BASED LEARNING (Unreal-Style Hero Component)
+         1. EXPERIENTIAL / SIMULATION-BASED LEARNING
          ======================================================================= -->
     <div class="ps-sim-wrapper">
       <div class="ps-section-header" style="margin-bottom: 24px;">
-        <span class="ps-section-badge">PROJECT DOMAIN // 01</span>
-        <h2 class="ps-section-title">Experiential &amp; Simulation-Based Learning</h2>
-        <p class="ps-section-desc">Six core research divisions engineering advanced spatial simulations, interactive CAD digital twins, and clinical VR environments.</p>
+        <span class="ps-section-badge">01 · SIMULATION</span>
+        <h2 class="ps-section-title">Experiential Learning</h2>
       </div>
 
       <!-- Unreal-style interactive hero component -->
@@ -591,9 +569,8 @@
          ======================================================================= -->
     <section class="ps-section" id="sec-individual">
       <div class="ps-section-header">
-        <span class="ps-section-badge">PROJECT DOMAIN // 02</span>
+        <span class="ps-section-badge">02 · INDIVIDUAL</span>
         <h2 class="ps-section-title">Individual Projects</h2>
-        <p class="ps-section-desc">Independent student research, experimental prototypes, and specialized honors investigations.</p>
       </div>
       <div class="ps-grid" id="grid-individual">
         <div class="ps-loading"><div class="ps-loading-spinner"></div>Loading individual projects...</div>
@@ -605,9 +582,8 @@
          ======================================================================= -->
     <section class="ps-section" id="sec-outsourcing">
       <div class="ps-section-header">
-        <span class="ps-section-badge">PROJECT DOMAIN // 03</span>
-        <h2 class="ps-section-title">Outsourcing &amp; Industry Projects</h2>
-        <p class="ps-section-desc">Commercial client engagements, spatial consultancy, and proprietary industry solutions.</p>
+        <span class="ps-section-badge">03 · OUTSOURCING</span>
+        <h2 class="ps-section-title">Industry &amp; Outsourcing</h2>
       </div>
       <div class="ps-grid" id="grid-outsourcing">
         <div class="ps-loading"><div class="ps-loading-spinner"></div>Loading outsourcing projects...</div>
@@ -619,9 +595,8 @@
          ======================================================================= -->
     <section class="ps-section" id="sec-group">
       <div class="ps-section-header">
-        <span class="ps-section-badge">PROJECT DOMAIN // 04</span>
-        <h2 class="ps-section-title">Group Projects &amp; Hackathons</h2>
-        <p class="ps-section-desc">Cross-disciplinary cohort developments, student hackathon builds, and multi-team research.</p>
+        <span class="ps-section-badge">04 · GROUP</span>
+        <h2 class="ps-section-title">Group Projects</h2>
       </div>
       <div class="ps-grid" id="grid-group">
         <div class="ps-loading"><div class="ps-loading-spinner"></div>Loading group projects...</div>

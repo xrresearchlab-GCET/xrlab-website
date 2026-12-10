@@ -4,53 +4,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>About Us — AR/VR Research Lab</title>
-  <meta name="description" content="About the AR/VR Research Lab at Geethanjali College of Engineering &amp; Technology. Pioneering multidisciplinary research in spatial computing, immersive simulation, and human-centered 3D technology.">
+  <title>About — XR Research Lab</title>
+  <meta name="description" content="XR Research Lab at GCET. Multidisciplinary center for spatial computing, simulation, and 3D interfaces.">
 
-  <!-- Browser Tab Icon (Favicon) -->
   <link rel="icon" type="image/png" href="images/collegelogo.png">
   <link rel="apple-touch-icon" href="images/collegelogo.png">
 
-  <!-- Typography: Space Grotesk (Display) + Inter (Body) + JetBrains Mono (Technical) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Three.js 3D WebGL Spatial Canvas Engine -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-
-  <!-- Google Model Viewer for 3D Member Avatars -->
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
-
-  <!-- XR Media Utilities (Google Drive, 3D Models, Video) -->
   <script src="js/media-utils.js"></script>
 
-  <!-- Global Styles & Glossy Theme -->
   <link rel="stylesheet" href="css/homepage.css">
   <link rel="stylesheet" href="css/about.css">
 </head>
 
 <body class="about-page dark-mode">
 
-  <!-- =========================================================================
-       1. CINEMATIC TRANSPARENT NAVIGATION
-       ========================================================================= -->
+  <!-- Navigation -->
   <header class="cin-header" id="cin-header">
     <nav class="cin-nav">
-      <!-- Logo / Brand -->
       <a href="index.html" class="cin-brand" aria-label="XR Research Lab Home">
         <span class="brand-xr">XR</span>
         <span class="brand-sep"></span>
         <span class="brand-text">RESEARCH LAB</span>
       </a>
 
-      <!-- Desktop Navigation Links -->
       <div class="cin-nav-links" id="cin-nav-links">
         <a href="index.html" class="cin-nav-link">Home</a>
-        <a href="about.html" class="cin-nav-link active" aria-current="page">About Us</a>
+        <a href="about.html" class="cin-nav-link active" aria-current="page">About</a>
         <a href="project-space.html" class="cin-nav-link">Project Space</a>
 
-        <!-- EXPLORE with dropdown -->
         <div class="cin-nav-dropdown" id="cin-explore">
           <button class="cin-nav-link cin-dropdown-trigger" aria-expanded="false" aria-haspopup="true" id="explore-trigger">
             Explore
@@ -59,22 +46,12 @@
             </svg>
           </button>
           <div class="cin-dropdown" id="cin-explore-dropdown" role="menu" aria-label="Explore submenu">
-            <a href="learn.html" class="cin-dropdown-item" role="menuitem">
-              <span class="dropdown-indicator"></span>
-              Learn
-            </a>
-            <a href="milestones.html" class="cin-dropdown-item" role="menuitem">
-              <span class="dropdown-indicator"></span>
-              Milestones
-            </a>
-            <a href="#team" class="cin-dropdown-item" role="menuitem">
-              <span class="dropdown-indicator"></span>
-              Lab Members &amp; Researchers
-            </a>
+            <a href="learn.html" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Learn</a>
+            <a href="milestones.html" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Milestones</a>
+            <a href="#team" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Team</a>
           </div>
         </div>
 
-        <!-- CONNECT with dropdown -->
         <div class="cin-nav-dropdown cin-nav-connect" id="cin-connect">
           <button class="cin-nav-link cin-dropdown-trigger cin-connect-trigger" aria-expanded="false" aria-haspopup="true" id="connect-trigger">
             Connect
@@ -83,41 +60,27 @@
             </svg>
           </button>
           <div class="cin-dropdown" id="cin-dropdown" role="menu" aria-label="Connect submenu">
-            <a href="projects.html" class="cin-dropdown-item" role="menuitem">
-              <span class="dropdown-indicator"></span>
-              Ongoing Projects
-            </a>
-            <a href="events.html" class="cin-dropdown-item" role="menuitem">
-              <span class="dropdown-indicator"></span>
-              Upcoming Events
-            </a>
-            <a href="research.html" class="cin-dropdown-item" role="menuitem">
-              <span class="dropdown-indicator"></span>
-              Research
-            </a>
-            <a href="portal.html" class="cin-dropdown-item" role="menuitem">
-              <span class="dropdown-indicator"></span>
-              Member Portal
-            </a>
+            <a href="projects.html" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Ongoing Projects</a>
+            <a href="events.html" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Events</a>
+            <a href="research.html" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Research</a>
+            <a href="portal.html" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Member Portal</a>
           </div>
         </div>
       </div>
 
-      <!-- Mobile Hamburger -->
       <button class="cin-hamburger" id="cin-hamburger" aria-label="Toggle Navigation" aria-expanded="false">
         <span></span><span></span><span></span>
       </button>
     </nav>
   </header>
 
-  <!-- Mobile Navigation Overlay -->
+  <!-- Mobile Navigation -->
   <div class="cin-mobile-overlay" id="cin-mobile-overlay" aria-hidden="true">
     <div class="cin-mobile-menu">
       <a href="index.html" class="cin-mobile-link">Home</a>
-      <a href="about.html" class="cin-mobile-link active">About Us</a>
+      <a href="about.html" class="cin-mobile-link active">About</a>
       <a href="project-space.html" class="cin-mobile-link">Project Space</a>
 
-      <!-- Mobile Explore Accordion -->
       <div class="cin-mobile-accordion" id="cin-mobile-explore-wrap">
         <button class="cin-mobile-link cin-mobile-accordion-trigger" id="mobile-explore-trigger" aria-expanded="false">
           Explore
@@ -128,11 +91,10 @@
         <div class="cin-mobile-dropdown" id="cin-mobile-explore-dropdown">
           <a href="learn.html" class="cin-mobile-sub">Learn</a>
           <a href="milestones.html" class="cin-mobile-sub">Milestones</a>
-          <a href="#team" class="cin-mobile-sub">Lab Members &amp; Researchers</a>
+          <a href="#team" class="cin-mobile-sub">Team</a>
         </div>
       </div>
 
-      <!-- Mobile Connect Accordion -->
       <div class="cin-mobile-accordion" id="cin-mobile-connect-wrap">
         <button class="cin-mobile-link cin-mobile-accordion-trigger cin-mobile-connect-trigger" id="mobile-connect-trigger" aria-expanded="false">
           Connect
@@ -142,7 +104,7 @@
         </button>
         <div class="cin-mobile-dropdown" id="cin-mobile-dropdown">
           <a href="projects.html" class="cin-mobile-sub">Ongoing Projects</a>
-          <a href="events.html" class="cin-mobile-sub">Upcoming Events</a>
+          <a href="events.html" class="cin-mobile-sub">Events</a>
           <a href="research.html" class="cin-mobile-sub">Research</a>
           <a href="portal.html" class="cin-mobile-sub">Member Portal</a>
         </div>
@@ -150,265 +112,60 @@
     </div>
   </div>
 
-  <!-- =========================================================================
-       2. 3D BACKGROUND CANVAS MOUNT POINT
-       ========================================================================= -->
+  <!-- Architectural 3D Background -->
   <div id="canvas-container"></div>
-
-  <!-- Subtle ambient vignette allowing center 3D world to shine through -->
   <div class="about-ambient-vignette" aria-hidden="true"></div>
 
-  <!-- =========================================================================
-       3. ABOUT CONTENT LAYER (GLOSSY GLASSMORPHISM PANELS)
-       ========================================================================= -->
+  <!-- Minimalist Editorial Content -->
   <main class="about-content-layer">
 
-    <!-- Hero Section: Who We Are -->
     <header class="about-hero reveal in">
-      <div class="about-hero-badge">
-        <span>MULTIDISCIPLINARY CENTER</span>
+      <div class="section-eyebrow">
+        <span class="line"></span>
+        <span>ABOUT THE LAB</span>
       </div>
-      <h1 class="about-hero-title">WHO <span class="accent-text">WE ARE</span></h1>
+      <h1 class="about-hero-title">Who <span class="accent-text">We Are</span></h1>
       <p class="about-hero-tag">
-        The <strong>AR/VR Research Lab</strong> at <strong>GCET</strong> is a multidisciplinary research center advancing spatial computing, immersive simulation, and human-centered 3D technology.
+        An interdisciplinary spatial computing group at GCET building real-time 3D simulations, digital twins, and human-centered XR systems.
       </p>
     </header>
 
-    <!-- Lab Purpose & Overview -->
-    <section class="about-section reveal">
-      <div class="section-eyebrow">
-        <span class="line"></span>
-        <span>OUR PURPOSE</span>
+    <section class="about-index-grid reveal in" aria-label="Lab Overview">
+      <div class="about-index-cell">
+        <div class="about-index-label">Disciplines</div>
+        <div class="about-index-value">VR · AR · Digital Twins · Spatial HCI</div>
       </div>
-      <h2 class="section-title">What <span class="accent-text">We Do</span></h2>
-
-      <div class="hero-statement-card">
-        <p style="margin-bottom: 16px;"><strong>Technology is no longer confined to screens.</strong></p>
-        <p style="margin-bottom: 16px;">
-          The future belongs to immersive environments where humans interact naturally with digital spaces. At the AR/VR Research Lab, we prepare students to lead that transformation by providing an ecosystem for experimentation, collaboration, and research.
-        </p>
-        <p>
-          From virtual simulations and interactive experiences to spatial interfaces and intelligent digital environments, we encourage students to think beyond conventional software and engineer the next generation of immersive computing.
-        </p>
+      <div class="about-index-cell">
+        <div class="about-index-label">Focus</div>
+        <div class="about-index-value">Simulations · Prototypes · Publications</div>
       </div>
-    </section>
-
-    <!-- Platform for Growth: 10 Key Research Pillars -->
-    <section class="about-section reveal">
-      <div class="section-eyebrow">
-        <span class="line"></span>
-        <span>PLATFORM FOR GROWTH</span>
+      <div class="about-index-cell">
+        <div class="about-index-label">Campus</div>
+        <div class="about-index-value">Geethanjali College, Hyderabad</div>
       </div>
-      <h2 class="section-title">What You'll <span class="accent-text">Discover</span></h2>
-      <p class="section-intro-text">
-        Instead of simply learning technology, you'll experience how it's imagined, designed, engineered, and refined. Our lab serves as a platform for:
-      </p>
-
-      <div class="grid-cards">
-        <div class="glass-card">
-          <div class="card-num">01</div>
-          <div class="card-title">Emerging Tech Research</div>
-          <div class="card-desc">Scientific exploration and investigation into state-of-the-art immersive technologies.</div>
-        </div>
-        <div class="glass-card">
-          <div class="card-num">02</div>
-          <div class="card-title">VR &amp; AR Development</div>
-          <div class="card-desc">Engineering interactive Virtual and Augmented Reality solutions for real-world use cases.</div>
-        </div>
-        <div class="glass-card">
-          <div class="card-num">03</div>
-          <div class="card-title">Interactive App Design</div>
-          <div class="card-desc">Crafting human-centered, responsive spatial software applications.</div>
-        </div>
-        <div class="glass-card">
-          <div class="card-num">04</div>
-          <div class="card-title">XR Game Development</div>
-          <div class="card-desc">Building immersive 3D games using Unreal Engine, Unity, and modern spatial APIs.</div>
-        </div>
-        <div class="glass-card">
-          <div class="card-num">05</div>
-          <div class="card-title">Human-Centered Computing</div>
-          <div class="card-desc">Studying natural user interfaces, gesture control, and spatial cognitive ergonomics.</div>
-        </div>
-        <div class="glass-card">
-          <div class="card-num">06</div>
-          <div class="card-title">3D Content Creation</div>
-          <div class="card-desc">Modeling, texturing, animating, and rendering photorealistic assets and digital twin environments.</div>
-        </div>
-        <div class="glass-card">
-          <div class="card-num">07</div>
-          <div class="card-title">Spatial UI Design</div>
-          <div class="card-desc">Designing invisible, intuitive user interfaces tailored for 3D spatial computing.</div>
-        </div>
-        <div class="glass-card">
-          <div class="card-num">08</div>
-          <div class="card-title">Conference Publications</div>
-          <div class="card-desc">Authoring research papers, poster sessions, and presenting at national &amp; international venues.</div>
-        </div>
-        <div class="glass-card">
-          <div class="card-num">09</div>
-          <div class="card-title">Industry Collaborations</div>
-          <div class="card-desc">Partnering with technology organizations, research institutions, and academic experts.</div>
-        </div>
-        <div class="glass-card">
-          <div class="card-num">10</div>
-          <div class="card-title">Innovation Student Projects</div>
-          <div class="card-desc">Empowering student teams to transform creative concepts into functional prototypes.</div>
-        </div>
+      <div class="about-index-cell">
+        <div class="about-index-label">Contact</div>
+        <div class="about-index-value"><a href="mailto:xrresearchlab@gcet.edu.in">xrresearchlab@gcet.edu.in</a></div>
       </div>
     </section>
 
-    <!-- Featured Domains of Excellence -->
-    <section class="about-section reveal">
+    <!-- Leadership -->
+    <section class="about-section reveal in">
       <div class="section-eyebrow">
         <span class="line"></span>
-        <span>DOMAINS OF EXCELLENCE</span>
-      </div>
-      <h2 class="section-title">Featured <span class="accent-text">Areas</span></h2>
-
-      <div class="featured-grid">
-        <div class="area-pill">Virtual Reality</div>
-        <div class="area-pill">Augmented Reality</div>
-        <div class="area-pill">Extended Reality (XR)</div>
-        <div class="area-pill">Human-Computer Interaction</div>
-        <div class="area-pill">Immersive Games</div>
-        <div class="area-pill">Digital Heritage</div>
-        <div class="area-pill">Healthcare Simulation</div>
-        <div class="area-pill">Engineering Visualization</div>
-        <div class="area-pill">AI + XR</div>
-        <div class="area-pill">Metaverse Experiences</div>
-      </div>
-    </section>
-
-    <!-- Center Overview & Origin Story -->
-    <section class="about-section reveal">
-      <div class="section-eyebrow">
-        <span class="line"></span>
-        <span>CENTER OVERVIEW</span>
-      </div>
-      <h2 class="story-heading">
-        Established with the vision of preparing students for the next generation of computing, the lab brings together researchers, developers, designers, and innovators to explore how immersive technologies can solve real-world problems and redefine digital interaction.
-      </h2>
-      <p class="story-text">
-        The lab serves as an environment where theoretical concepts evolve into practical solutions through hands-on development, scientific inquiry, and interdisciplinary collaboration.
-      </p>
-    </section>
-
-    <section class="about-section reveal">
-      <div class="section-eyebrow">
-        <span class="line"></span>
-        <span>OUR STORY</span>
-      </div>
-      <h2 class="story-heading">
-        Immersive technologies are rapidly transforming industries across healthcare, education, manufacturing, architecture, entertainment, and communication.
-      </h2>
-      <p class="story-text">
-        Recognizing this shift, the AR/VR Research Lab was established to create an environment where students could explore these emerging technologies beyond the classroom. Today, the lab has grown into a collaborative space where research meets creativity and ideas become impactful experiences.
-      </p>
-    </section>
-
-    <!-- Our Philosophy: 3 Core Guiding Principles -->
-    <section class="about-section reveal">
-      <div class="section-eyebrow">
-        <span class="line"></span>
-        <span>OUR PHILOSOPHY</span>
-      </div>
-      <p class="section-intro-text">
-        We believe innovation is driven by curiosity. Rather than focusing solely on learning software or programming languages, we encourage students to understand people, interactions, and experiences.
-      </p>
-
-      <div class="philosophy-grid">
-        <div class="philo-card">
-          <h3>Technology should feel natural.</h3>
-          <p style="color:var(--cin-text-secondary); font-size:14.5px;">Seamless digital integration into human life and physical spaces.</p>
-        </div>
-        <div class="philo-card">
-          <h3>Design should feel invisible.</h3>
-          <p style="color:var(--cin-text-secondary); font-size:14.5px;">Interfaces that get out of the way to let user intent flow freely.</p>
-        </div>
-        <div class="philo-card">
-          <h3>Research should create impact.</h3>
-          <p style="color:var(--cin-text-secondary); font-size:14.5px;">Solving real-world problems and advancing societal capabilities.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Vision & Mission -->
-    <section class="about-section reveal">
-      <div class="vm-grid">
-        <div class="vm-card">
-          <div class="vm-title">Vision</div>
-          <p style="color: var(--cin-text-secondary); font-size: 15.5px; line-height: 1.75;">
-            To become a leading academic center for immersive technology research, innovation, and experiential learning while contributing meaningful solutions to society through Extended Reality.
-          </p>
-        </div>
-
-        <div class="vm-card">
-          <div class="vm-title">Mission</div>
-          <ul class="mission-list">
-            <li><span class="mission-bullet">✓</span> Advance research in immersive technologies.</li>
-            <li><span class="mission-bullet">✓</span> Encourage interdisciplinary innovation across departments.</li>
-            <li><span class="mission-bullet">✓</span> Promote experiential and project-based learning.</li>
-            <li><span class="mission-bullet">✓</span> Foster global academic engagement through conferences and publications.</li>
-            <li><span class="mission-bullet">✓</span> Build solutions that positively impact society and industry.</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- Our Culture -->
-    <section class="about-section reveal">
-      <div class="section-eyebrow">
-        <span class="line"></span>
-        <span>OUR CULTURE</span>
-      </div>
-      <h2 class="story-heading">
-        We believe the best ideas emerge when diverse perspectives come together.
-      </h2>
-      <p class="story-text">
-        Our lab promotes openness, collaboration, experimentation, continuous learning, and responsible innovation. Every project is viewed as an opportunity to discover something new.
-      </p>
-    </section>
-
-    <!-- Facilities & Infrastructure -->
-    <section class="about-section reveal">
-      <div class="section-eyebrow">
-        <span class="line"></span>
-        <span>RESEARCH ENVIRONMENT</span>
-      </div>
-      <h2 class="section-title">Facilities &amp; Infrastructure</h2>
-
-      <div class="grid5">
-        <div class="cell"><div class="num">01</div><h3>AR &amp; VR Development</h3></div>
-        <div class="cell"><div class="num">02</div><h3>XR Application Design</h3></div>
-        <div class="cell"><div class="num">03</div><h3>Game Development</h3></div>
-        <div class="cell"><div class="num">04</div><h3>3D Modeling &amp; Animation</h3></div>
-        <div class="cell"><div class="num">05</div><h3>Spatial Interface Design</h3></div>
-        <div class="cell"><div class="num">06</div><h3>Research &amp; Publications</h3></div>
-        <div class="cell"><div class="num">07</div><h3>Prototype Development</h3></div>
-        <div class="cell"><div class="num">08</div><h3>Technical Workshops</h3></div>
-        <div class="cell"><div class="num">09</div><h3>Collaborative Research</h3></div>
-      </div>
-    </section>
-
-    <!-- Lab Leadership & Research Head -->
-    <section class="about-section reveal">
-      <div class="section-eyebrow">
-        <span class="line"></span>
-        <span>LAB LEADERSHIP &amp; MENTORSHIP</span>
+        <span>LEADERSHIP</span>
       </div>
 
       <div class="member-grid" id="about-lead-grid">
-        <!-- Lead Researcher & Lab Head Card (MD Akif) -->
         <div class="member-card head-card" id="lead-card-static">
           <div class="member-name">MD Akif</div>
           <div class="member-role">AR/VR Research Lab Lead Researcher &amp; Head</div>
           <div class="member-meta">
             <span class="meta-badge">Head of Lab</span>
-            <span class="meta-badge">Immersive Tech &amp; HCI Research</span>
+            <span class="meta-badge">Immersive Tech &amp; HCI</span>
           </div>
           <p class="member-desc">
-            Oversees overall lab direction, strategic research initiatives, interdisciplinary project teams, and global academic collaborations.
+            Directs lab research tracks, interdisciplinary teams, and industry collaborations.
           </p>
           <div class="member-contact-row">
             <span>EMAIL: <a href="mailto:xrresearchlab@gcet.edu.in">xrresearchlab@gcet.edu.in</a></span>
@@ -418,57 +175,41 @@
       </div>
     </section>
 
-    <!-- Student Researchers & Team Members (Connected to Admin Panel) -->
-    <section class="about-section reveal" id="team">
+    <!-- Researchers & Team (Synced with Admin & Member Portal) -->
+    <section class="about-section reveal in" id="team">
       <div class="section-eyebrow">
         <span class="line"></span>
-        <span>STUDENT RESEARCHERS &amp; TEAM MEMBERS</span>
+        <span>TEAM &amp; RESEARCHERS</span>
       </div>
-      <p class="section-intro-text">
-        Coordinating lab activities, research initiatives, workshops, 3D design, and development projects.
-      </p>
 
-      <!-- Status Filter Tabs (Connected to Admin Panel) -->
       <div class="about-team-filter-bar" role="tablist" aria-label="Filter Team Members">
-        <button class="about-team-filter-btn active" data-filter="PRESENT" role="tab" aria-selected="true">Active Researchers</button>
-        <button class="about-team-filter-btn" data-filter="PAST" role="tab" aria-selected="false">Lab Alumni &amp; Fellows</button>
-        <button class="about-team-filter-btn" data-filter="ALL" role="tab" aria-selected="false">All Members</button>
+        <button class="about-team-filter-btn active" data-filter="PRESENT" role="tab" aria-selected="true">Active</button>
+        <button class="about-team-filter-btn" data-filter="PAST" role="tab" aria-selected="false">Alumni</button>
+        <button class="about-team-filter-btn" data-filter="ALL" role="tab" aria-selected="false">All</button>
       </div>
 
       <div class="member-grid" id="about-member-grid">
         <div style="grid-column: 1 / -1; text-align: center; padding: 48px 24px; color: var(--cin-text-secondary);">
-          <div style="display:inline-block;width:32px;height:32px;border:2px solid rgba(56,189,248,0.2);border-top-color:#38bdf8;border-radius:50%;animation:spin 0.8s linear infinite"></div>
-          <p style="font-family:var(--font-mono);font-size:12px;color:var(--cin-text-dim);margin-top:12px">LOADING RESEARCHERS...</p>
+          <div style="display:inline-block;width:28px;height:28px;border:2px solid rgba(200,169,126,0.2);border-top-color:var(--cin-accent);border-radius:50%;animation:spin 0.8s linear infinite"></div>
         </div>
       </div>
     </section>
 
   </main>
 
-  <!-- =========================================================================
-       4. SITE FOOTER
-       ========================================================================= -->
   <footer class="cin-footer">
     <div class="cin-footer-inner">
-      <div class="cin-footer-brand">
-        <span class="footer-xr">XR</span> RESEARCH LAB
-      </div>
-      <div class="cin-footer-info">
-        © 2026 AR/VR RESEARCH LAB — GEETHANJALI COLLEGE OF ENGINEERING &amp; TECHNOLOGY
-      </div>
-      <div class="cin-footer-contact">
-        <a href="mailto:xrresearchlab@gcet.edu.in">xrresearchlab@gcet.edu.in</a>
-      </div>
+      <div class="cin-footer-brand"><span class="footer-xr">XR</span> RESEARCH LAB</div>
+      <div class="cin-footer-info">© 2026 GCET</div>
+      <div class="cin-footer-contact"><a href="mailto:xrresearchlab@gcet.edu.in">xrresearchlab@gcet.edu.in</a></div>
       <div class="cin-footer-social">
-        <a href="https://www.instagram.com/ar.vr.researchlab?igsh=MWM5bzhsd2VkNGFuag==" target="_blank" rel="noopener" aria-label="Instagram">Instagram</a>
-        <a href="https://github.com" target="_blank" rel="noopener" aria-label="GitHub">GitHub</a>
-        <a href="https://youtube.com" target="_blank" rel="noopener" aria-label="YouTube">YouTube</a>
-        <a href="https://discord.com" target="_blank" rel="noopener" aria-label="Discord">Discord</a>
+        <a href="https://www.instagram.com/ar.vr.researchlab?igsh=MWM5bzhsd2VkNGFuag==" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://github.com/xrresearchlab-GCET" target="_blank" rel="noopener">GitHub</a>
+        <a href="portal.html">Member Portal</a>
       </div>
     </div>
   </footer>
 
-  <!-- Page Scripts -->
   <script src="js/homepage.js"></script>
   <script src="js/about-scene.js"></script>
   <script src="js/about-members.js"></script>

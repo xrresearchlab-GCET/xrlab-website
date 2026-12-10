@@ -4,43 +4,42 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>XR Research Lab — Exploring the Future of Immersive Technologies</title>
-  <meta name="description" content="XR Research Lab at Geethanjali College of Engineering & Technology. Pioneering research in AR/VR, spatial computing, and immersive technologies across engineering, healthcare, entertainment, and more.">
+  <title>XR Research Lab — GCET</title>
+  <meta name="description" content="XR Research Lab at Geethanjali College of Engineering & Technology. Applied research in spatial computing, digital twins, and virtual reality.">
 
-  <!-- Browser Tab Icon (Favicon) -->
   <link rel="icon" type="image/png" href="images/collegelogo.png">
   <link rel="apple-touch-icon" href="images/collegelogo.png">
 
-  <!-- Typography: Space Grotesk (Display) + Inter (Body) + JetBrains Mono (Technical) -->
+  <!-- Typography: Plus Jakarta Sans + Instrument Serif + IBM Plex Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Homepage Cinematic Styles -->
+  <!-- Three.js for GLSL Spatial Manifold -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
   <link rel="stylesheet" href="css/homepage.css">
 </head>
 
 <body>
 
-  <!-- =========================================================================
-       1. CINEMATIC TRANSPARENT NAVIGATION
-       ========================================================================= -->
+  <!-- 3D WebGL / GLSL Background -->
+  <div class="spatial-canvas-wrap" id="spatial-canvas-wrap" aria-hidden="true"></div>
+
+  <!-- Navigation -->
   <header class="cin-header" id="cin-header">
     <nav class="cin-nav">
-      <!-- Logo / Brand -->
       <a href="index.html" class="cin-brand" aria-label="XR Research Lab Home">
         <span class="brand-xr">XR</span>
         <span class="brand-sep"></span>
         <span class="brand-text">RESEARCH LAB</span>
       </a>
 
-      <!-- Desktop Navigation Links -->
       <div class="cin-nav-links" id="cin-nav-links">
         <a href="index.html" class="cin-nav-link active" aria-current="page">Home</a>
-        <a href="about.html" class="cin-nav-link">About Us</a>
+        <a href="about.html" class="cin-nav-link">About</a>
         <a href="project-space.html" class="cin-nav-link">Project Space</a>
 
-        <!-- EXPLORE with dropdown -->
         <div class="cin-nav-dropdown" id="cin-explore">
           <button class="cin-nav-link cin-dropdown-trigger" aria-expanded="false" aria-haspopup="true" id="explore-trigger">
             Explore
@@ -49,22 +48,12 @@
             </svg>
           </button>
           <div class="cin-dropdown" id="cin-explore-dropdown" role="menu" aria-label="Explore submenu">
-            <a href="learn.html" class="cin-dropdown-item" role="menuitem">
-              <span class="dropdown-indicator"></span>
-              Learn
-            </a>
-            <a href="milestones.html" class="cin-dropdown-item" role="menuitem">
-              <span class="dropdown-indicator"></span>
-              Milestones
-            </a>
-            <a href="about.html#team" class="cin-dropdown-item" role="menuitem">
-              <span class="dropdown-indicator"></span>
-              Lab Members &amp; Researchers
-            </a>
+            <a href="learn.html" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Learn</a>
+            <a href="milestones.html" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Milestones</a>
+            <a href="about.html#team" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Team</a>
           </div>
         </div>
 
-        <!-- CONNECT with dropdown -->
         <div class="cin-nav-dropdown cin-nav-connect" id="cin-connect">
           <button class="cin-nav-link cin-dropdown-trigger cin-connect-trigger" aria-expanded="false" aria-haspopup="true" id="connect-trigger">
             Connect
@@ -73,43 +62,27 @@
             </svg>
           </button>
           <div class="cin-dropdown" id="cin-dropdown" role="menu" aria-label="Connect submenu">
-            <a href="projects.html" class="cin-dropdown-item" role="menuitem">
-              <span class="dropdown-indicator"></span>
-              Ongoing Projects
-            </a>
-            <a href="events.html" class="cin-dropdown-item" role="menuitem">
-              <span class="dropdown-indicator"></span>
-              Upcoming Events
-            </a>
-            <a href="research.html" class="cin-dropdown-item" role="menuitem">
-              <span class="dropdown-indicator"></span>
-              Research
-            </a>
-            <a href="portal.html" class="cin-dropdown-item" role="menuitem">
-              <span class="dropdown-indicator"></span>
-              Member Portal
-            </a>
+            <a href="projects.html" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Ongoing Projects</a>
+            <a href="events.html" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Events</a>
+            <a href="research.html" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Research</a>
+            <a href="portal.html" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Member Portal</a>
           </div>
         </div>
       </div>
 
-      <!-- Mobile Hamburger -->
       <button class="cin-hamburger" id="cin-hamburger" aria-label="Toggle Navigation" aria-expanded="false">
-        <span></span>
-        <span></span>
-        <span></span>
+        <span></span><span></span><span></span>
       </button>
     </nav>
   </header>
 
-  <!-- Mobile Navigation Overlay -->
+  <!-- Mobile Navigation -->
   <div class="cin-mobile-overlay" id="cin-mobile-overlay" aria-hidden="true">
     <div class="cin-mobile-menu">
       <a href="index.html" class="cin-mobile-link active">Home</a>
-      <a href="about.html" class="cin-mobile-link">About Us</a>
+      <a href="about.html" class="cin-mobile-link">About</a>
       <a href="project-space.html" class="cin-mobile-link">Project Space</a>
 
-      <!-- Mobile Explore Accordion -->
       <div class="cin-mobile-accordion" id="cin-mobile-explore-wrap">
         <button class="cin-mobile-link cin-mobile-accordion-trigger" id="mobile-explore-trigger" aria-expanded="false">
           Explore
@@ -120,11 +93,10 @@
         <div class="cin-mobile-dropdown" id="cin-mobile-explore-dropdown">
           <a href="learn.html" class="cin-mobile-sub">Learn</a>
           <a href="milestones.html" class="cin-mobile-sub">Milestones</a>
-          <a href="about.html#team" class="cin-mobile-sub">Lab Members &amp; Researchers</a>
+          <a href="about.html#team" class="cin-mobile-sub">Team</a>
         </div>
       </div>
 
-      <!-- Mobile Connect Accordion -->
       <div class="cin-mobile-accordion" id="cin-mobile-connect-wrap">
         <button class="cin-mobile-link cin-mobile-accordion-trigger cin-mobile-connect-trigger" id="mobile-connect-trigger" aria-expanded="false">
           Connect
@@ -134,7 +106,7 @@
         </button>
         <div class="cin-mobile-dropdown" id="cin-mobile-dropdown">
           <a href="projects.html" class="cin-mobile-sub">Ongoing Projects</a>
-          <a href="events.html" class="cin-mobile-sub">Upcoming Events</a>
+          <a href="events.html" class="cin-mobile-sub">Events</a>
           <a href="research.html" class="cin-mobile-sub">Research</a>
           <a href="portal.html" class="cin-mobile-sub">Member Portal</a>
         </div>
@@ -142,76 +114,71 @@
     </div>
   </div>
 
-  <!-- =========================================================================
-       2. SEXY & DASHING INTRODUCTION SECTION (BEFORE DIVISIONS)
-       ========================================================================= -->
+  <!-- Minimalist Spatial Hero -->
   <main class="cin-intro-section" id="cin-intro">
-    <div class="intro-bg-glow" aria-hidden="true"></div>
-    <div class="intro-grid-pattern" aria-hidden="true"></div>
-
     <div class="intro-container">
-      <!-- High-tech Lab Badge -->
-      <div class="intro-badge">
-        <span class="intro-badge-pulse"></span>
-        <span class="intro-badge-text">GCET AR/VR RESEARCH LAB // NEXT-GEN SPATIAL COMPUTING</span>
-      </div>
+      <div class="intro-kicker">GCET · HYDERABAD</div>
 
-      <!-- Main Headline with Electric Gradient -->
       <h1 class="intro-headline">
-        PIONEERING THE <span class="intro-gradient">NEXT DIMENSION</span> OF COMPUTING
+        Spatial <em class="intro-serif">Computing</em> Lab
       </h1>
 
-      <!-- Seductive & Dashing Lead Paragraph -->
       <p class="intro-lead">
-        Step beyond physical screens. The GCET XR Research Lab engineers real-time 3D simulations, structural digital twins, and natural spatial human-computer interfaces across six pioneering scientific disciplines.
+        Applied research in virtual reality, digital twins, and human interfaces.
       </p>
 
-      <!-- Action Buttons -->
       <div class="intro-actions">
         <a href="project-space.html" class="intro-btn-primary" id="btn-enter-divisions">
-          <span class="btn-text">EXPLORE PROJECT SPACE</span>
-          <svg class="btn-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <span class="btn-text">Project Space</span>
+          <svg class="btn-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M5 12h14M12 5l7 7-7 7"/>
           </svg>
         </a>
 
         <a href="about.html" class="intro-btn-secondary">
-          <span>ABOUT OUR LAB</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M5 12h14M12 5l7 7-7 7"/>
-          </svg>
+          <span>About</span>
         </a>
       </div>
     </div>
+
+    <nav class="intro-disciplines" aria-label="Research Disciplines">
+      <a href="project-space.html?type=experiential&division=Engineering" class="intro-disc-link">
+        <span>01</span><span>Engineering</span>
+      </a>
+      <a href="project-space.html?type=experiential&division=Placements" class="intro-disc-link">
+        <span>02</span><span>Placements</span>
+      </a>
+      <a href="project-space.html?type=experiential&division=Healthcare" class="intro-disc-link">
+        <span>03</span><span>Healthcare</span>
+      </a>
+      <a href="project-space.html?type=experiential&division=Tourism%20%26%20Culture" class="intro-disc-link">
+        <span>04</span><span>Tourism &amp; Culture</span>
+      </a>
+      <a href="project-space.html?type=experiential&division=Entertainment" class="intro-disc-link">
+        <span>05</span><span>Entertainment</span>
+      </a>
+      <a href="project-space.html?type=experiential&division=Building%20%26%20Infrastructure" class="intro-disc-link">
+        <span>06</span><span>Infrastructure</span>
+      </a>
+    </nav>
   </main>
 
-  <!-- =========================================================================
-       3. SITE FOOTER
-       ========================================================================= -->
+  <!-- Minimal Footer -->
   <footer class="cin-footer">
     <div class="cin-footer-inner">
-      <div class="cin-footer-brand">
-        <span class="footer-xr">XR</span> RESEARCH LAB
-      </div>
-      <div class="cin-footer-info">
-        © 2026 AR/VR RESEARCH LAB — GEETHANJALI COLLEGE OF ENGINEERING &amp; TECHNOLOGY
-      </div>
-      <div class="cin-footer-contact">
-        <a href="mailto:xrresearchlab@gcet.edu.in">xrresearchlab@gcet.edu.in</a>
-      </div>
+      <div class="cin-footer-brand"><span class="footer-xr">XR</span> RESEARCH LAB</div>
+      <div class="cin-footer-info">© 2026 GCET</div>
+      <div class="cin-footer-contact"><a href="mailto:xrresearchlab@gcet.edu.in">xrresearchlab@gcet.edu.in</a></div>
       <div class="cin-footer-social">
-        <a href="https://www.instagram.com/ar.vr.researchlab?igsh=MWM5bzhsd2VkNGFuag==" target="_blank" rel="noopener" aria-label="Instagram">Instagram</a>
-        <a href="https://github.com" target="_blank" rel="noopener" aria-label="GitHub">GitHub</a>
-        <a href="https://youtube.com" target="_blank" rel="noopener" aria-label="YouTube">YouTube</a>
-        <a href="https://discord.com" target="_blank" rel="noopener" aria-label="Discord">Discord</a>
+        <a href="https://www.instagram.com/ar.vr.researchlab?igsh=MWM5bzhsd2VkNGFuag==" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://github.com/xrresearchlab-GCET" target="_blank" rel="noopener">GitHub</a>
+        <a href="portal.html">Member Portal</a>
       </div>
     </div>
   </footer>
 
-  <!-- =========================================================================
-       4. RESEARCH DIVISION DATA & HOMEPAGE ENGINE
-       ========================================================================= -->
+  <script src="js/spatial-hero.js"></script>
   <script src="js/homepage.js"></script>
-
 </body>
+
 </html>

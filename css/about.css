@@ -6,7 +6,7 @@
 
 /* Page Base */
 body.about-page {
-  background: #08090D !important;
+  background: #07080A !important;
   color: var(--cin-text);
   font-family: var(--font-body);
   overflow-x: hidden;
@@ -61,47 +61,17 @@ body.about-page {
    ========================================================================== */
 
 .glossy-glass {
-  background: rgba(10, 14, 24, 0.38) !important;
-  backdrop-filter: blur(18px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  border-radius: 16px;
-  box-shadow:
-    0 16px 40px -10px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.3) !important;
+  background: rgba(12, 14, 18, 0.62) !important;
+  backdrop-filter: blur(18px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+  border: 1px solid rgba(244, 241, 234, 0.09) !important;
+  border-radius: 12px;
+  box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.55) !important;
   position: relative;
   overflow: hidden;
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Specular Light Sheen Reflection across top of glass cards */
-.glossy-glass::before,
-.hero-statement-card::before,
-.glass-card::before,
-.philo-card::before,
-.vm-card::before,
-.member-card::before,
-.grid5 .cell::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 48%;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.09) 0%,
-    rgba(255, 255, 255, 0.01) 60%,
-    transparent 100%
-  );
-  border-top-left-radius: inherit;
-  border-top-right-radius: inherit;
-  pointer-events: none;
-  z-index: 1;
-}
-
-/* Glossy Glass Hover State */
 .glossy-glass:hover,
 .glass-card:hover,
 .hero-statement-card:hover,
@@ -109,13 +79,10 @@ body.about-page {
 .vm-card:hover,
 .member-card:hover,
 .grid5 .cell:hover {
-  background: rgba(14, 20, 36, 0.55) !important;
-  border-color: rgba(96, 165, 250, 0.45) !important;
-  box-shadow:
-    0 24px 50px -10px rgba(0, 0, 0, 0.65),
-    0 0 30px rgba(59, 130, 246, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
-  transform: translateY(-4px);
+  background: rgba(18, 21, 28, 0.78) !important;
+  border-color: rgba(200, 169, 126, 0.38) !important;
+  box-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.7) !important;
+  transform: translateY(-2px);
 }
 
 /* ==========================================================================
@@ -123,53 +90,85 @@ body.about-page {
    ========================================================================== */
 
 .about-hero {
-  text-align: center;
-  max-width: 860px;
-  margin: 0 auto 72px auto;
-  padding: 20px 0;
-}
-
-.about-hero-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 18px;
-  background: rgba(59, 130, 246, 0.12);
-  border: 1px solid rgba(59, 130, 246, 0.3);
-  border-radius: 9999px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  color: var(--cin-accent-bright);
-  text-transform: uppercase;
-  margin-bottom: 24px;
+  text-align: left;
+  max-width: 820px;
+  margin: 0 0 64px 0;
+  padding: 12px 0;
 }
 
 .about-hero-title {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(38px, 6.5vw, 76px);
-  letter-spacing: -0.02em;
-  line-height: 1.05;
+  font-weight: 500;
+  font-size: clamp(40px, 6vw, 72px);
+  letter-spacing: -0.03em;
+  line-height: 1.03;
   color: var(--cin-text);
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .about-hero-title .accent-text {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
   color: var(--cin-accent-bright);
-  background: linear-gradient(135deg, #93C5FD 0%, #3B82F6 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  -webkit-text-fill-color: initial;
+  background: none;
 }
 
 .about-hero-tag {
   font-family: var(--font-body);
-  font-size: clamp(16px, 1.5vw, 19px);
-  line-height: 1.7;
+  font-size: clamp(16px, 1.4vw, 18px);
+  line-height: 1.65;
   color: var(--cin-text-secondary);
-  max-width: 760px;
-  margin: 0 auto;
+  max-width: 620px;
+  margin: 0;
+}
+
+.about-index-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--cin-border);
+  border: 1px solid var(--cin-border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 72px;
+}
+
+.about-index-cell {
+  background: rgba(12, 14, 18, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  padding: 22px 24px;
+}
+
+.about-index-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cin-accent);
+  margin-bottom: 8px;
+}
+
+.about-index-value {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--cin-text);
+}
+
+@media (max-width: 860px) {
+  .about-index-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .about-index-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .about-hero-tag strong {
