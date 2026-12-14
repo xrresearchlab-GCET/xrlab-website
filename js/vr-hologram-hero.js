@@ -98,67 +98,6 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     return combined;
   }
 
-  /**
-   * Procedural fallback point cloud shaped like a stylized VR headset visor & strap
-   * used ONLY if the loaded .glb file contains zero vertices (e.g., empty node export).
-   */
-  function createFallbackVrHeadsetGeometry() {
-    const pts = [];
-    const pushPoint = (x, y, z) => pts.push(x, y, z);
-
-    // Front visor shell & dense sharp visor rim
-    const w = 1.15;
-    const h = 0.52;
-    const d = 0.55;
-
-    // Dense sharp perimeter contour (front bezel + back visor edge)
-    for (let i = 0; i < 1800; i++) {
-      const t = (i / 1800) * Math.PI * 2;
-      const cosT = Math.cos(t);
-      const sinT = Math.sin(t);
-      // Superellipse visor front contour
-      const rx = Math.sign(cosT) * Math.pow(Math.abs(cosT), 0.45) * w;
-      const ry = Math.sign(sinT) * Math.pow(Math.abs(sinT), 0.55) * h;
-      const curveZ = d - (rx * rx) * 0.22;
-      pushPoint(rx, ry, curveZ);
-      pushPoint(rx * 0.94, ry * 0.9, curveZ - 0.36);
-    }
-
-    // Sparse surface points across front visor face
-    for (let i = 0; i < 2200; i++) {
-      const u = (Math.random() * 2 - 1) * w * 0.92;
-      const v = (Math.random() * 2 - 1) * h * 0.88;
-      if (Math.pow(Math.abs(u / w), 2.2) + Math.pow(Math.abs(v / h), 2.2) <= 1.0) {
-        const z = d - (u * u) * 0.22 + (Math.random() - 0.5) * 0.02;
-        pushPoint(u, v, z);
-      }
-    }
-
-    // Nose bridge notch & side temples + headband ring
-    for (let i = 0; i < 900; i++) {
-      const a = -0.35 + (i / 900) * (Math.PI + 0.7);
-      const rx = Math.cos(a) * 1.18;
-      const rz = -0.45 - Math.sin(a) * 1.12;
-      const ry = 0.06 + Math.sin(a * 2.0) * 0.05;
-      pushPoint(rx, ry, rz);
-      pushPoint(rx, ry + 0.08, rz);
-    }
-
-    // Top halo strap
-    for (let i = 0; i < 450; i++) {
-      const s = i / 450;
-      const z = THREE.MathUtils.lerp(0.25, -1.48, s);
-      const y = 0.48 + Math.sin(s * Math.PI) * 0.42;
-      pushPoint((Math.random() - 0.5) * 0.14, y, z);
-    }
-
-    const geom = new THREE.BufferGeometry();
-    geom.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-    geom.center();
-    geom.computeBoundingSphere();
-    return geom;
-  }
-
   function initVrHologramHero() {
     const container = document.getElementById('vr-hero-canvas-wrap');
     if (!container) return;
@@ -171,7 +110,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     const height = container.clientHeight || window.innerHeight;
 
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
-    camera.position.set(0.35, 0.25, 4.4);
+    camera.position.set(0, 0.25, 4.6);
 
     const renderer = new THREE.WebGLRenderer({
       alpha: true,
@@ -220,15 +159,15 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
       geometry.center();
       geometry.computeBoundingSphere();
       const radius = geometry.boundingSphere ? geometry.boundingSphere.radius : 1;
-      const targetRadius = 1.65;
+      const isWide = (container.clientWidth || window.innerWidth) >= 960;
+      const targetRadius = isWide ? 1.45 : 1.35;
       const normScale = radius > 0 ? targetRadius / radius : 1;
 
       const points = new THREE.Points(geometry, hologramMaterial);
       points.scale.setScalar(normScale);
 
       // Offset right on wide viewports so the hero typography stays crisp on the left
-      const isWide = (container.clientWidth || window.innerWidth) >= 960;
-      hologramGroup.position.set(isWide ? 1.05 : 0, isWide ? 0.05 : 0.15, 0);
+      hologramGroup.position.set(isWide ? 1.45 : 0, isWide ? 0.04 : 0.12, 0);
       controls.target.copy(hologramGroup.position);
 
       hologramGroup.add(points);
@@ -239,12 +178,11 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
     function tryLoadModel(index) {
       if (index >= MODEL_CANDIDATES.length) {
-        console.warn(
-          '[VR Hologram Hero] No non-empty GLB vertex geometry found in candidate paths; ' +
-          'rendering fallback procedural VR headset point cloud. Please re-export vr headset.glb ' +
-          'from Blender with your point-cloud object selected and Loose Points enabled.'
+        console.error(
+          '[VR Hologram Hero] No mesh/point vertex geometry found in vr headset.glb. ' +
+          'The file currently contains only empty scene nodes (0 meshes, 0 vertices). ' +
+          'Re-export from Blender with Apply Modifiers + Data -> Mesh -> Loose Points enabled.'
         );
-        mountPointsGeometry(createFallbackVrHeadsetGeometry());
         return;
       }
 
@@ -302,7 +240,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
       uniforms.uPixelRatio.value = dpr;
 
       const isWide = w >= 960;
-      hologramGroup.position.set(isWide ? 1.05 : 0, isWide ? 0.05 : 0.15, 0);
+      hologramGroup.position.set(isWide ? 1.45 : 0, isWide ? 0.04 : 0.12, 0);
       controls.target.copy(hologramGroup.position);
     }
 
