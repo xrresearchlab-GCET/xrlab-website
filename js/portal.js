@@ -1654,7 +1654,7 @@
           <h1 class="admin-main-title">My Public Lab Profile</h1>
           <p class="admin-main-subtitle">EDITS SYNC DIRECTLY TO "WHO WE ARE → LAB MEMBERS &amp; RESEARCHERS"</p>
         </div>
-        <a href="about.html#team" target="_blank" class="admin-btn admin-btn-secondary admin-btn-small">Preview on About Page ↗</a>
+        <a href="index.html#team" target="_blank" class="admin-btn admin-btn-secondary admin-btn-small">Preview on Team Section ↗</a>
       </div>
 
       <div id="prof-msg" class="admin-message" style="display:none"></div>

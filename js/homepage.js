@@ -1,321 +1,59 @@
 /**
- * XR Research Lab — Cinematic Homepage Engine
- * Research division selector with video backgrounds, navigation, and transitions
+ * XR Research Lab — Navigation, Smooth Scroll & Active Section Engine
+ * Shared across the single-page site (index.html) and standalone pages (learn.html, detail pages).
  */
 
 (function () {
   'use strict';
 
-  // =========================================================================
-  // 1. RESEARCH DIVISIONS DATA
-  //    Each division supports: title, description, video, poster, gradient
-  //    Video fields are placeholders — swap with real 3D-rendered videos later.
-  // =========================================================================
-  const researchDivisions = [
-    {
-      key: 'engineering',
-      title: 'ENGINEERING',
-      description: 'Mechanical simulations, CAD model visualization, and structural digital twins built for real-time 3D engineering analysis.',
-      video: null,       // Future: 'videos/engineering.mp4'
-      poster: null,      // Future: 'images/posters/engineering.jpg'
-      gradient: 'linear-gradient(135deg, #0a1628 0%, #0f1f3d 30%, #0b1223 60%, #060a12 100%)',
-      projects: [],
-      ctaLink: '#'
-    },
-    {
-      key: 'placements',
-      title: 'PLACEMENTS',
-      description: 'Industry-ready training, technical skill showcases, and career placement portfolios in spatial technology.',
-      video: null,
-      poster: null,
-      gradient: 'linear-gradient(135deg, #0d1117 0%, #161b22 30%, #0f1318 60%, #080a0e 100%)',
-      projects: [],
-      ctaLink: '#'
-    },
-    {
-      key: 'healthcare',
-      title: 'HEALTHCARE',
-      description: 'Surgical VR training, medical anatomy visualization, and AR-assisted clinical simulations for next-generation healthcare.',
-      video: null,
-      poster: null,
-      gradient: 'linear-gradient(135deg, #0a1220 0%, #0d1a2d 30%, #091018 60%, #060910 100%)',
-      projects: [],
-      ctaLink: '#'
-    },
-    {
-      key: 'tourism',
-      title: 'TOURISM & CULTURE',
-      description: 'Heritage site preservation, virtual museum walkthroughs, and interactive cultural spatial experiences.',
-      video: null,
-      poster: null,
-      gradient: 'linear-gradient(135deg, #120e0a 0%, #1a150d 30%, #0f0c08 60%, #0a0806 100%)',
-      projects: [],
-      ctaLink: '#'
-    },
-    {
-      key: 'entertainment',
-      title: 'ENTERTAINMENT',
-      description: 'Interactive 3D spatial gaming, Holo-Stage performance simulators, and live WebGL audio-visual experiences.',
-      video: null,
-      poster: null,
-      gradient: 'linear-gradient(135deg, #12081a 0%, #1a0d24 30%, #0f0814 60%, #08050a 100%)',
-      projects: [
-        {
-          title: 'Entertainment 3D Interactive WebGL Demo Game',
-          desc: 'Interactive WebGL 3D game experience built with Unity & WebGL, featuring real-time spatial graphics and controls.',
-          tags: ['Unity 3D', 'WebGL Game', 'Spatial Computing'],
-          status: 'Completed',
-          isLiveDemo: true,
-          actionKey: 'entertainment_demo',
-          demoUrl: 'projects/entertainment/demo game/index.html'
-        }
-      ],
-      ctaLink: '#'
-    },
-    {
-      key: 'building',
-      title: 'BUILDING & INFRASTRUCTURE',
-      description: 'BIM architecture walkthroughs, civil engineering visualization, and smart city digital twins.',
-      video: null,
-      poster: null,
-      gradient: 'linear-gradient(135deg, #0e0f12 0%, #14161c 30%, #0b0c0f 60%, #07080a 100%)',
-      projects: [],
-      ctaLink: '#'
-    }
-  ];
-
-
-  // =========================================================================
-  // 2. STATE
-  // =========================================================================
-  let activeDivisionIndex = 0;
-  let isTransitioning = false;
-
-
-  // =========================================================================
-  // 3. DOM REFERENCES
-  // =========================================================================
-  let heroTitle, heroDesc, heroCta, heroBg, divisionTrack;
-
-
-  // =========================================================================
-  // 4. INITIALIZATION
-  // =========================================================================
   function init() {
-    heroTitle = document.getElementById('hero-title');
-    heroDesc = document.getElementById('hero-desc');
-    heroCta = document.getElementById('hero-cta');
-    heroBg = document.getElementById('cin-hero-bg');
-    divisionTrack = document.getElementById('cin-division-track');
-
-    if (heroTitle && divisionTrack) {
-      buildBackgrounds();
-      buildDivisionSelector();
-      selectDivision(0, true);
-    }
-
     initNavigation();
     initHeaderScroll();
     initSmoothScroll();
-    initGlowSystem();
+    initSectionScrollSpy();
   }
 
+  // =========================================================================
+  // 1. SMOOTH ANCHOR SCROLLING
+  // =========================================================================
   function initSmoothScroll() {
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
       anchor.addEventListener('click', function (e) {
         const href = this.getAttribute('href');
-        if (href === '#' || href === '') return;
+        if (!href || href === '#') return;
         const target = document.querySelector(href);
         if (target) {
           e.preventDefault();
-          target.scrollIntoView({ behavior: 'smooth' });
+          // Ensure vertical project space view is visible if navigating to a sub-section inside it
+          if (href === '#project-space' || href.startsWith('#sec-')) {
+            const verticalView = document.getElementById('ps-vertical-view');
+            const divisionView = document.getElementById('ps-division-view');
+            if (verticalView && divisionView && divisionView.style.display !== 'none') {
+              divisionView.style.display = 'none';
+              verticalView.style.display = 'block';
+            }
+          }
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, '', href);
+          }
         }
       });
     });
   }
 
-
   // =========================================================================
-  // 5. BUILD BACKGROUND ELEMENTS
-  //    Creates one background element per division (video or placeholder gradient)
+  // 2. NAVIGATION — Desktop dropdowns + Mobile menu
   // =========================================================================
-  function buildBackgrounds() {
-    researchDivisions.forEach((div, index) => {
-      if (div.video) {
-        // Video background
-        const video = document.createElement('video');
-        video.className = 'bg-video';
-        video.setAttribute('muted', '');
-        video.setAttribute('loop', '');
-        video.setAttribute('playsinline', '');
-        video.setAttribute('preload', 'metadata');
-        video.setAttribute('aria-hidden', 'true');
-        if (div.poster) {
-          video.setAttribute('poster', div.poster);
-        }
-        video.dataset.divIndex = index;
-
-        const source = document.createElement('source');
-        source.src = div.video;
-        source.type = 'video/mp4';
-        video.appendChild(source);
-
-        heroBg.appendChild(video);
-      } else {
-        // Gradient placeholder
-        const placeholder = document.createElement('div');
-        placeholder.className = 'bg-placeholder';
-        placeholder.style.background = div.gradient;
-        placeholder.dataset.divIndex = index;
-        heroBg.appendChild(placeholder);
-      }
+  function closeAllDesktopDropdowns(dropdownWraps) {
+    dropdownWraps.forEach(wrap => {
+      wrap.classList.remove('open');
+      const trigger = wrap.querySelector('.cin-dropdown-trigger');
+      if (trigger) trigger.setAttribute('aria-expanded', 'false');
     });
   }
 
-
-  // =========================================================================
-  // 6. BUILD DIVISION SELECTOR (Bottom navigation)
-  // =========================================================================
-  function buildDivisionSelector() {
-    researchDivisions.forEach((div, index) => {
-      const item = document.createElement('button');
-      item.className = 'cin-division-item';
-      item.setAttribute('aria-label', `View ${div.title} division`);
-      item.setAttribute('role', 'tab');
-      item.setAttribute('aria-selected', index === 0 ? 'true' : 'false');
-      item.dataset.index = index;
-
-      const number = String(index + 1).padStart(2, '0');
-
-      item.innerHTML = `
-        <span class="division-number">${number}</span>
-        <span class="division-name">${div.title}</span>
-      `;
-
-      item.addEventListener('click', () => {
-        if (!isTransitioning && activeDivisionIndex !== index) {
-          selectDivision(index, false);
-        }
-      });
-
-      divisionTrack.appendChild(item);
-    });
-  }
-
-
-  // =========================================================================
-  // 7. SELECT DIVISION — Core transition logic
-  // =========================================================================
-  function selectDivision(index, instant) {
-    if (index < 0 || index >= researchDivisions.length) return;
-
-    const division = researchDivisions[index];
-    const prevIndex = activeDivisionIndex;
-    activeDivisionIndex = index;
-
-    // Update selector active state
-    const items = divisionTrack.querySelectorAll('.cin-division-item');
-    items.forEach((item, i) => {
-      item.classList.toggle('active', i === index);
-      item.setAttribute('aria-selected', i === index ? 'true' : 'false');
-    });
-
-    // Scroll active item into view on mobile
-    const activeItem = items[index];
-    if (activeItem) {
-      activeItem.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-    }
-
-    if (instant) {
-      // Instant update (initial load)
-      updateContent(division);
-      updateBackground(index, prevIndex, true);
-    } else {
-      // Animated transition
-      isTransitioning = true;
-
-      // Exit animation for content
-      heroTitle.classList.add('cin-content-exit');
-      heroDesc.classList.add('cin-content-exit');
-      heroCta.classList.add('cin-content-exit');
-
-      // Crossfade background
-      updateBackground(index, prevIndex, false);
-
-      setTimeout(() => {
-        updateContent(division);
-
-        // Remove exit, add enter
-        heroTitle.classList.remove('cin-content-exit');
-        heroDesc.classList.remove('cin-content-exit');
-        heroCta.classList.remove('cin-content-exit');
-
-        heroTitle.classList.add('cin-content-enter');
-        heroDesc.classList.add('cin-content-enter');
-        heroCta.classList.add('cin-content-enter');
-
-        setTimeout(() => {
-          heroTitle.classList.remove('cin-content-enter');
-          heroDesc.classList.remove('cin-content-enter');
-          heroCta.classList.remove('cin-content-enter');
-          isTransitioning = false;
-        }, 500);
-      }, 300);
-    }
-  }
-
-
-  // =========================================================================
-  // 8. UPDATE HERO CONTENT TEXT
-  // =========================================================================
-  function updateContent(division) {
-    heroTitle.textContent = division.title;
-    heroDesc.textContent = division.description;
-
-    // Update CTA link to Project Space filtered by division
-    heroCta.href = `project-space.html?type=experiential&division=${encodeURIComponent(division.title)}`;
-    heroCta.querySelector('.cta-text').textContent = 'EXPLORE IN PROJECT SPACE';
-  }
-
-
-  // =========================================================================
-  // 9. UPDATE BACKGROUND — Crossfade between divisions
-  //    Only the active video plays; all others are paused.
-  // =========================================================================
-  function updateBackground(newIndex, oldIndex, instant) {
-    const bgs = heroBg.children;
-
-    for (let i = 0; i < bgs.length; i++) {
-      const bg = bgs[i];
-      const bgIndex = parseInt(bg.dataset.divIndex);
-
-      if (bgIndex === newIndex) {
-        bg.classList.add('active');
-        // Play video if applicable
-        if (bg.tagName === 'VIDEO') {
-          bg.play().catch(() => {});
-        }
-      } else {
-        if (instant) {
-          bg.classList.remove('active');
-        } else {
-          // Delayed removal for crossfade
-          bg.classList.remove('active');
-        }
-        // Pause inactive videos
-        if (bg.tagName === 'VIDEO') {
-          bg.pause();
-        }
-      }
-    }
-  }
-
-
-  // =========================================================================
-  // 10. NAVIGATION — Desktop dropdowns + Mobile menu
-  // =========================================================================
   function initNavigation() {
-    // Desktop Dropdowns (Explore & Connect)
     const dropdownWraps = document.querySelectorAll('.cin-nav-dropdown');
 
     dropdownWraps.forEach(wrap => {
@@ -327,7 +65,6 @@
           e.stopPropagation();
           const wasOpen = wrap.classList.contains('open');
 
-          // Close all other dropdowns
           dropdownWraps.forEach(w => {
             if (w !== wrap) {
               w.classList.remove('open');
@@ -336,12 +73,17 @@
             }
           });
 
-          // Toggle current
           wrap.classList.toggle('open', !wasOpen);
-          trigger.setAttribute('aria-expanded', !wasOpen);
+          trigger.setAttribute('aria-expanded', String(!wasOpen));
         });
 
-        // Keyboard: Escape to close
+        // Close dropdown when an in-page link inside it is clicked
+        dropdown.querySelectorAll('.cin-dropdown-item').forEach(item => {
+          item.addEventListener('click', () => {
+            closeAllDesktopDropdowns(dropdownWraps);
+          });
+        });
+
         wrap.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
             wrap.classList.remove('open');
@@ -352,7 +94,6 @@
       }
     });
 
-    // Close desktop dropdowns on outside click
     document.addEventListener('click', (e) => {
       dropdownWraps.forEach(wrap => {
         if (!wrap.contains(e.target)) {
@@ -367,35 +108,32 @@
     const hamburger = document.getElementById('cin-hamburger');
     const mobileOverlay = document.getElementById('cin-mobile-overlay');
 
+    function closeMobileMenu() {
+      if (!hamburger || !mobileOverlay) return;
+      hamburger.classList.remove('open');
+      mobileOverlay.classList.remove('open');
+      hamburger.setAttribute('aria-expanded', 'false');
+      mobileOverlay.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+
     if (hamburger && mobileOverlay) {
       hamburger.addEventListener('click', () => {
         const isOpen = hamburger.classList.toggle('open');
         mobileOverlay.classList.toggle('open', isOpen);
-        hamburger.setAttribute('aria-expanded', isOpen);
-        mobileOverlay.setAttribute('aria-hidden', !isOpen);
+        hamburger.setAttribute('aria-expanded', String(isOpen));
+        mobileOverlay.setAttribute('aria-hidden', String(!isOpen));
         document.body.style.overflow = isOpen ? 'hidden' : '';
       });
 
-      // Close on overlay click outside menu
       mobileOverlay.addEventListener('click', (e) => {
         if (e.target === mobileOverlay) {
-          hamburger.classList.remove('open');
-          mobileOverlay.classList.remove('open');
-          hamburger.setAttribute('aria-expanded', 'false');
-          mobileOverlay.setAttribute('aria-hidden', 'true');
-          document.body.style.overflow = '';
+          closeMobileMenu();
         }
       });
 
-      // Close on regular link click
       mobileOverlay.querySelectorAll('.cin-mobile-link:not(.cin-mobile-accordion-trigger), .cin-mobile-sub').forEach(link => {
-        link.addEventListener('click', () => {
-          hamburger.classList.remove('open');
-          mobileOverlay.classList.remove('open');
-          hamburger.setAttribute('aria-expanded', 'false');
-          mobileOverlay.setAttribute('aria-hidden', 'true');
-          document.body.style.overflow = '';
-        });
+        link.addEventListener('click', closeMobileMenu);
       });
     }
 
@@ -408,7 +146,7 @@
       if (trigger && dropdown) {
         trigger.addEventListener('click', () => {
           const isOpen = dropdown.classList.toggle('open');
-          trigger.setAttribute('aria-expanded', isOpen);
+          trigger.setAttribute('aria-expanded', String(isOpen));
           const chevron = trigger.querySelector('.mobile-chevron');
           if (chevron) chevron.style.transform = isOpen ? 'rotate(180deg)' : '';
         });
@@ -416,9 +154,8 @@
     });
   }
 
-
   // =========================================================================
-  // 11. HEADER SCROLL BEHAVIOR
+  // 3. HEADER SCROLL BEHAVIOR
   // =========================================================================
   function initHeaderScroll() {
     const header = document.getElementById('cin-header');
@@ -426,59 +163,119 @@
 
     let ticking = false;
 
+    function updateHeader() {
+      if (window.scrollY > 40) {
+        header.classList.add('scrolled');
+      } else {
+        header.classList.remove('scrolled');
+      }
+      ticking = false;
+    }
+
+    updateHeader();
     window.addEventListener('scroll', () => {
       if (!ticking) {
-        window.requestAnimationFrame(() => {
-          if (window.scrollY > 40) {
-            header.classList.add('scrolled');
-          } else {
-            header.classList.remove('scrolled');
-          }
-          ticking = false;
-        });
+        window.requestAnimationFrame(updateHeader);
         ticking = true;
       }
     }, { passive: true });
   }
 
-
   // =========================================================================
-  // 12. KEYBOARD NAVIGATION FOR DIVISION SELECTOR
+  // 4. SINGLE-PAGE SCROLLSPY (Active nav link tracking on index.html)
   // =========================================================================
-  document.addEventListener('keydown', (e) => {
-    // Only when focus is on division items or hero area
-    const hero = document.getElementById('cin-hero');
-    if (!hero) return;
+  function initSectionScrollSpy() {
+    const sectionIds = [
+      'home',
+      'about',
+      'team',
+      'project-space',
+      'ongoing-projects',
+      'milestones',
+      'events',
+      'research'
+    ];
 
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-      const next = (activeDivisionIndex + 1) % researchDivisions.length;
-      selectDivision(next, false);
-      const items = divisionTrack?.querySelectorAll('.cin-division-item');
-      if (items && items[next]) items[next].focus();
-    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-      const prev = (activeDivisionIndex - 1 + researchDivisions.length) % researchDivisions.length;
-      selectDivision(prev, false);
-      const items = divisionTrack?.querySelectorAll('.cin-division-item');
-      if (items && items[prev]) items[prev].focus();
+    const sections = sectionIds
+      .map(id => document.getElementById(id))
+      .filter(Boolean);
+
+    // Only activate on the merged single-page index
+    if (sections.length < 3) return;
+
+    const exploreIds = new Set(['milestones', 'team']);
+    const connectIds = new Set(['ongoing-projects', 'events', 'research']);
+
+    function setActiveNav(activeId) {
+      const desktopLinks = document.querySelectorAll('#cin-nav-links a.cin-nav-link, #cin-nav-links .cin-dropdown-item');
+      const mobileLinks = document.querySelectorAll('#cin-mobile-overlay a.cin-mobile-link, #cin-mobile-overlay a.cin-mobile-sub');
+      const exploreTrigger = document.getElementById('explore-trigger');
+      const connectTrigger = document.getElementById('connect-trigger');
+
+      desktopLinks.forEach(el => {
+        const href = el.getAttribute('href') || '';
+        const isMatch = href === `#${activeId}`;
+        el.classList.toggle('active', isMatch);
+        if (el.classList.contains('cin-nav-link')) {
+          if (isMatch) el.setAttribute('aria-current', 'page');
+          else el.removeAttribute('aria-current');
+        }
+      });
+
+      mobileLinks.forEach(el => {
+        const href = el.getAttribute('href') || '';
+        el.classList.toggle('active', href === `#${activeId}`);
+      });
+
+      if (exploreTrigger) {
+        exploreTrigger.classList.toggle('active', exploreIds.has(activeId));
+      }
+      if (connectTrigger) {
+        connectTrigger.classList.toggle('active', connectIds.has(activeId));
+      }
     }
-  });
 
+    const visibleSections = new Map();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          visibleSections.set(entry.target.id, entry.intersectionRatio);
+        } else {
+          visibleSections.delete(entry.target.id);
+        }
+      });
 
-  // =========================================================================
-  // 14. SUBTLE SURFACE INTERACTION (Restrained architectural polish)
-  // =========================================================================
-  function initGlowSystem() {
-    // Intentionally minimal — avoids distracting cursor waves or neon ripples.
+      if (visibleSections.size > 0) {
+        // Prefer deeper/more specific sections (like #team inside #about) or highest intersection
+        let bestId = null;
+        let bestScore = -1;
+        visibleSections.forEach((ratio, id) => {
+          const specificityBonus = id === 'team' ? 0.25 : 0;
+          const score = ratio + specificityBonus;
+          if (score > bestScore) {
+            bestScore = score;
+            bestId = id;
+          }
+        });
+        if (bestId) setActiveNav(bestId);
+      }
+    }, {
+      rootMargin: '-20% 0px -45% 0px',
+      threshold: [0.05, 0.2, 0.5]
+    });
+
+    sections.forEach(sec => observer.observe(sec));
+
+    // Sync initial hash if present
+    const initialHash = window.location.hash.replace('#', '');
+    if (initialHash && sectionIds.includes(initialHash)) {
+      setActiveNav(initialHash);
+    }
   }
 
-
-  // =========================================================================
-  // 13. INIT ON DOM READY
-  // =========================================================================
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {
     init();
   }
-
 })();

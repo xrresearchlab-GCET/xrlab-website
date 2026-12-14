@@ -63,15 +63,75 @@
   to = "/project-detail.html"
   status = 200
 
-# Redirect for team to the in-page team section in about.html
+# Redirect for team and merged section pages to index.html sections
 [[redirects]]
   from = "/team"
-  to = "/about.html#team"
+  to = "/index.html#team"
   status = 301
 
 [[redirects]]
   from = "/team.html"
-  to = "/about.html#team"
+  to = "/index.html#team"
+  status = 301
+
+[[redirects]]
+  from = "/about"
+  to = "/index.html#about"
+  status = 301
+
+[[redirects]]
+  from = "/about.html"
+  to = "/index.html#about"
+  status = 301
+
+[[redirects]]
+  from = "/project-space"
+  to = "/index.html#project-space"
+  status = 301
+
+[[redirects]]
+  from = "/project-space.html"
+  to = "/index.html#project-space"
+  status = 301
+
+[[redirects]]
+  from = "/milestones"
+  to = "/index.html#milestones"
+  status = 301
+
+[[redirects]]
+  from = "/milestones.html"
+  to = "/index.html#milestones"
+  status = 301
+
+[[redirects]]
+  from = "/projects"
+  to = "/index.html#ongoing-projects"
+  status = 301
+
+[[redirects]]
+  from = "/projects.html"
+  to = "/index.html#ongoing-projects"
+  status = 301
+
+[[redirects]]
+  from = "/events"
+  to = "/index.html#events"
+  status = 301
+
+[[redirects]]
+  from = "/events.html"
+  to = "/index.html#events"
+  status = 301
+
+[[redirects]]
+  from = "/research"
+  to = "/index.html#research"
+  status = 301
+
+[[redirects]]
+  from = "/research.html"
+  to = "/index.html#research"
   status = 301
 
 # SPA-style redirect for course detail pages

@@ -140,9 +140,9 @@
       </a>
 
       <div class="cin-nav-links" id="cin-nav-links">
-        <a href="index.html" class="cin-nav-link">Home</a>
-        <a href="about.html" class="cin-nav-link">About Us</a>
-        <a href="project-space.html" class="cin-nav-link">Project Space</a>
+        <a href="index.html#home" class="cin-nav-link">Home</a>
+        <a href="index.html#about" class="cin-nav-link">About</a>
+        <a href="index.html#project-space" class="cin-nav-link">Project Space</a>
 
         <div class="cin-nav-dropdown" id="cin-explore">
           <button class="cin-nav-link cin-dropdown-trigger" aria-expanded="false" aria-haspopup="true" id="explore-trigger">
@@ -155,11 +155,11 @@
             <a href="learn.html" class="cin-dropdown-item" role="menuitem">
               <span class="dropdown-indicator"></span> Learn
             </a>
-            <a href="milestones.html" class="cin-dropdown-item" role="menuitem">
+            <a href="index.html#milestones" class="cin-dropdown-item" role="menuitem">
               <span class="dropdown-indicator"></span> Milestones
             </a>
-            <a href="about.html#team" class="cin-dropdown-item" role="menuitem">
-              <span class="dropdown-indicator"></span> Lab Members &amp; Researchers
+            <a href="index.html#team" class="cin-dropdown-item" role="menuitem">
+              <span class="dropdown-indicator"></span> Team
             </a>
           </div>
         </div>
@@ -172,13 +172,13 @@
             </svg>
           </button>
           <div class="cin-dropdown" id="cin-dropdown" role="menu">
-            <a href="projects.html" class="cin-dropdown-item" role="menuitem">
+            <a href="index.html#ongoing-projects" class="cin-dropdown-item" role="menuitem">
               <span class="dropdown-indicator"></span> Ongoing Projects
             </a>
-            <a href="events.html" class="cin-dropdown-item" role="menuitem">
-              <span class="dropdown-indicator"></span> Upcoming Events
+            <a href="index.html#events" class="cin-dropdown-item" role="menuitem">
+              <span class="dropdown-indicator"></span> Events
             </a>
-            <a href="research.html" class="cin-dropdown-item active" role="menuitem">
+            <a href="index.html#research" class="cin-dropdown-item active" role="menuitem">
               <span class="dropdown-indicator"></span> Research
             </a>
             <a href="portal.html" class="cin-dropdown-item" role="menuitem">
@@ -197,22 +197,22 @@
   <!-- Mobile Navigation Overlay -->
   <div class="cin-mobile-overlay" id="cin-mobile-overlay" aria-hidden="true">
     <div class="cin-mobile-menu">
-      <a href="index.html" class="cin-mobile-link">Home</a>
-      <a href="about.html" class="cin-mobile-link">About Us</a>
-      <a href="project-space.html" class="cin-mobile-link">Project Space</a>
+      <a href="index.html#home" class="cin-mobile-link">Home</a>
+      <a href="index.html#about" class="cin-mobile-link">About</a>
+      <a href="index.html#project-space" class="cin-mobile-link">Project Space</a>
       <a href="learn.html" class="cin-mobile-link">Learn</a>
-      <a href="milestones.html" class="cin-mobile-link">Milestones</a>
-      <a href="about.html#team" class="cin-mobile-link">Lab Members &amp; Researchers</a>
-      <a href="projects.html" class="cin-mobile-link">Ongoing Projects</a>
-      <a href="events.html" class="cin-mobile-link">Upcoming Events</a>
-      <a href="research.html" class="cin-mobile-link active">Research</a>
+      <a href="index.html#milestones" class="cin-mobile-link">Milestones</a>
+      <a href="index.html#team" class="cin-mobile-link">Team</a>
+      <a href="index.html#ongoing-projects" class="cin-mobile-link">Ongoing Projects</a>
+      <a href="index.html#events" class="cin-mobile-link">Events</a>
+      <a href="index.html#research" class="cin-mobile-link active">Research</a>
       <a href="portal.html" class="cin-mobile-link">Member Portal</a>
     </div>
   </div>
 
   <div class="research-dossier-wrapper">
     <div style="margin-bottom:24px">
-      <a href="research.html" style="font-family:var(--font-mono);font-size:12px;color:var(--cin-text-secondary);text-decoration:none">
+      <a href="index.html#research" style="font-family:var(--font-mono);font-size:12px;color:var(--cin-text-secondary);text-decoration:none">
         ← BACK TO RESEARCH ARCHIVE
       </a>
     </div>
@@ -311,7 +311,7 @@
 
         if (!slug) {
           loader.innerHTML = `
-            <div style="color:var(--cin-error)">No research paper specified. <a href="research.html" style="color:#fff">Return to Research</a></div>
+            <div style="color:var(--cin-error)">No research paper specified. <a href="index.html#research" style="color:#fff">Return to Research</a></div>
           `;
           return;
         }
@@ -331,7 +331,7 @@
             <div style="padding:40px;color:var(--cin-text-secondary)">
               <h3>Research Record Not Found</h3>
               <p style="margin-top:8px">${err.message}</p>
-              <div style="margin-top:20px"><a href="research.html" class="admin-btn admin-btn-primary admin-btn-small" style="text-decoration:none">View Research Archive</a></div>
+              <div style="margin-top:20px"><a href="index.html#research" class="admin-btn admin-btn-primary admin-btn-small" style="text-decoration:none">View Research Archive</a></div>
             </div>
           `;
         }

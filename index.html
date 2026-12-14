@@ -15,10 +15,756 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Three.js for GLSL Spatial Manifold -->
+  <!-- Three.js for GLSL Spatial Manifold & Model Viewer for Team 3D Avatars -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
+  <script src="js/media-utils.js"></script>
 
   <link rel="stylesheet" href="css/homepage.css">
+  <link rel="stylesheet" href="css/about.css">
+  <link rel="stylesheet" href="css/subpages.css">
+
+  <style>
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes adminSpin { to { transform: rotate(360deg); } }
+    @keyframes cin-spin { to { transform: rotate(360deg); } }
+    @keyframes fadeInView {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Unified Single-Page Section Flow */
+    #home {
+      scroll-margin-top: 0;
+    }
+
+    .sp-content-sections {
+      position: relative;
+      z-index: 2;
+      background: linear-gradient(
+        180deg,
+        rgba(7, 8, 10, 0.45) 0%,
+        rgba(7, 8, 10, 0.8) 120px,
+        rgba(7, 8, 10, 0.88) 100%
+      );
+    }
+
+    .sp-section {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 96px clamp(20px, 4vw, 48px) 84px;
+      border-top: 1px solid var(--cin-border);
+      scroll-margin-top: var(--cin-nav-height);
+    }
+
+    #team {
+      scroll-margin-top: calc(var(--cin-nav-height) + 16px);
+    }
+
+    .sp-section .about-section:last-child,
+    .sp-section .subpage-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .sp-section .subpage-hero {
+      margin-bottom: 40px;
+    }
+
+    @media (max-width: 768px) {
+      .sp-section {
+        padding: 72px 18px 64px;
+      }
+    }
+
+    /* =========================================================================
+       PROJECT SPACE STYLES
+       ========================================================================= */
+    .ps-header-hero {
+      position: relative;
+      padding: 0 0 28px;
+      text-align: left;
+      overflow: hidden;
+    }
+    .ps-header-hero h2 {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: clamp(34px, 5vw, 56px);
+      color: var(--cin-text);
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+      line-height: 1.05;
+    }
+    .ps-header-hero h2 span {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 400;
+      color: var(--cin-accent-bright);
+    }
+    .ps-header-lead {
+      font-family: var(--font-body);
+      font-size: 15px;
+      color: var(--cin-text-secondary);
+      max-width: 520px;
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    .ps-sim-wrapper {
+      margin: 24px 0 72px;
+    }
+    .ps-sim-hero {
+      position: relative;
+      height: 70vh;
+      min-height: 500px;
+      max-height: 680px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 24px 64px rgba(0,0,0,0.6), 0 0 32px rgba(59,130,246,0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .ps-sim-hero .cin-hero-content {
+      position: relative;
+      z-index: 10;
+      padding: 0 48px 140px;
+      max-width: 800px;
+    }
+    @media (max-width: 768px) {
+      .ps-sim-hero .cin-hero-content {
+        padding: 0 24px 120px;
+      }
+    }
+    .ps-sim-hero .cin-division-selector {
+      position: absolute;
+      bottom: 24px;
+      left: 0;
+      right: 0;
+      z-index: 15;
+    }
+
+    .ps-section {
+      margin: 0 0 72px;
+      scroll-margin-top: calc(var(--cin-nav-height) + 16px);
+    }
+    .ps-section:last-child {
+      margin-bottom: 0;
+    }
+    .ps-section-header {
+      margin-bottom: 32px;
+      position: relative;
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .ps-section-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(24px, 3.5vw, 32px);
+      color: var(--cin-text);
+      letter-spacing: -0.01em;
+      margin-bottom: 8px;
+    }
+
+    .ps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 26px;
+    }
+    @media (max-width: 520px) {
+      .ps-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .ps-loading {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--cin-text-dim);
+      font-size: 14px;
+    }
+    .ps-loading-spinner {
+      width: 28px;
+      height: 28px;
+      border: 2px solid rgba(255,255,255,0.08);
+      border-top-color: var(--cin-accent-bright);
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      margin: 0 auto 14px;
+    }
+
+    .ps-card {
+      background: rgba(14, 18, 28, 0.6);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+      text-decoration: none;
+      color: inherit;
+    }
+    .ps-card:hover {
+      background: rgba(20, 26, 42, 0.75);
+      border-color: rgba(96, 165, 250, 0.4);
+      transform: translateY(-4px);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5), 0 0 24px rgba(59, 130, 246, 0.14);
+    }
+    .ps-card-media {
+      width: 100%;
+      height: 200px;
+      position: relative;
+      background: #090D16;
+      overflow: hidden;
+    }
+    .ps-card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+    .ps-card:hover .ps-card-img {
+      transform: scale(1.04);
+    }
+    .ps-card-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 50%, rgba(59,130,246,0.12) 0%, rgba(10,13,20,0.95) 75%);
+    }
+    .ps-card-placeholder svg {
+      opacity: 0.22;
+      color: var(--cin-accent-bright);
+    }
+    .ps-card-body {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .ps-card-tags-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .ps-tag-type {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(59, 130, 246, 0.12);
+      color: var(--cin-accent-bright);
+      border: 1px solid rgba(59, 130, 246, 0.2);
+    }
+    .ps-tag-div {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 500;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(167, 139, 250, 0.1);
+      color: #A78BFA;
+      border: 1px solid rgba(167, 139, 250, 0.2);
+    }
+    .ps-tag-status {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-left: auto;
+    }
+    .ps-tag-status.concept { color: #FCD34D; background: rgba(252,211,77,0.1); border: 1px solid rgba(252,211,77,0.25); }
+    .ps-tag-status.ongoing { color: #34D399; background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.25); }
+    .ps-tag-status.prototype { color: #60A5FA; background: rgba(96,165,250,0.1); border: 1px solid rgba(96,165,250,0.25); }
+    .ps-tag-status.completed { color: #A78BFA; background: rgba(167,139,250,0.1); border: 1px solid rgba(167,139,250,0.25); }
+    .ps-tag-status.archived { color: var(--cin-text-dim); background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); }
+
+    .ps-card-title {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 18px;
+      color: var(--cin-text);
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+    .ps-card-desc {
+      font-family: var(--font-body);
+      font-size: 13px;
+      color: var(--cin-text-secondary);
+      line-height: 1.6;
+      margin-bottom: 16px;
+      flex: 1;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .ps-card-techs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 16px;
+    }
+    .ps-card-tech {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      padding: 2px 7px;
+      border-radius: 3px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+      color: var(--cin-text-dim);
+    }
+    .ps-card-footer {
+      padding-top: 14px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .ps-card-year {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--cin-text-dim);
+    }
+    .ps-btn-launch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 5px;
+      color: #34D399;
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .ps-btn-launch:hover {
+      background: rgba(52, 211, 153, 0.22);
+      border-color: rgba(52, 211, 153, 0.5);
+      color: #6EE7B7;
+    }
+    .ps-btn-view {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--cin-accent-bright);
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    .ps-card:hover .ps-btn-view {
+      color: #93C5FD;
+    }
+
+    .ps-division-view {
+      padding: 12px 0 24px;
+      animation: fadeInView 0.35s ease-out;
+    }
+    .ps-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cin-accent-bright);
+      background: rgba(59,130,246,0.08);
+      border: 1px solid rgba(59,130,246,0.2);
+      padding: 8px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 32px;
+      transition: all 0.2s ease;
+    }
+    .ps-back-btn:hover {
+      background: rgba(59,130,246,0.18);
+      border-color: rgba(59,130,246,0.4);
+      transform: translateX(-2px);
+    }
+    .ps-clean-header {
+      margin-bottom: 40px;
+    }
+    .ps-clean-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(32px, 5vw, 48px);
+      color: var(--cin-text);
+      letter-spacing: -0.01em;
+      margin-bottom: 12px;
+    }
+    .ps-clean-desc {
+      font-family: var(--font-body);
+      font-size: 16px;
+      color: var(--cin-text-secondary);
+      max-width: 720px;
+      line-height: 1.7;
+    }
+
+    .ps-empty-box {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 60px 24px;
+      background: rgba(255,255,255,0.015);
+      border: 1px dashed rgba(255,255,255,0.08);
+      border-radius: 12px;
+    }
+    .ps-empty-box h4 {
+      font-family: var(--font-display);
+      font-size: 16px;
+      color: var(--cin-text-secondary);
+      margin-bottom: 6px;
+    }
+    .ps-empty-box p {
+      font-size: 13px;
+      color: var(--cin-text-dim);
+    }
+
+    /* =========================================================================
+       ONGOING PROJECTS STYLES
+       ========================================================================= */
+    .op-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 28px;
+    }
+    @media (max-width: 480px) {
+      .op-grid { grid-template-columns: 1fr; }
+    }
+    .op-card {
+      background: rgba(14, 18, 28, 0.55);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+    .op-card:hover {
+      background: rgba(20, 26, 42, 0.7);
+      border-color: rgba(96, 165, 250, 0.35);
+      transform: translateY(-4px);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45), 0 0 20px rgba(59, 130, 246, 0.12);
+    }
+    .op-card-img-wrap {
+      position: relative;
+      width: 100%;
+      height: 210px;
+      overflow: hidden;
+      background: #090d16;
+    }
+    .op-card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    .op-card:hover .op-card-img {
+      transform: scale(1.04);
+    }
+    .op-card-img-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(59,130,246,0.08) 0%, rgba(139,92,246,0.06) 100%);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: rgba(255,255,255,0.25);
+    }
+    .op-card-body {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .op-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .op-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 4px;
+    }
+    .op-badge-division {
+      color: #A78BFA;
+      background: rgba(139, 92, 246, 0.12);
+      border: 1px solid rgba(139, 92, 246, 0.25);
+    }
+    .op-badge-status {
+      margin-left: auto;
+      color: #34D399;
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+    }
+    .op-card-title {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--cin-text);
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+    .op-card-title a {
+      color: inherit;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    .op-card-title a:hover {
+      color: var(--cin-accent-bright);
+    }
+    .op-card-desc {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--cin-text-secondary);
+      margin-bottom: 16px;
+      flex: 1;
+    }
+    .op-outcome-box {
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--cin-text-dim);
+      background: rgba(255, 255, 255, 0.02);
+      border-left: 2px solid var(--cin-accent);
+      padding: 8px 12px;
+      border-radius: 0 6px 6px 0;
+      margin-bottom: 16px;
+    }
+    .op-outcome-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--cin-accent-bright);
+      display: block;
+      margin-bottom: 2px;
+    }
+    .op-tech-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    .op-tech-pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(59, 130, 246, 0.06);
+      border: 1px solid rgba(59, 130, 246, 0.15);
+      color: var(--cin-accent-bright);
+    }
+    .op-card-footer {
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: auto;
+    }
+    .op-btn-details {
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--cin-accent-bright);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.2s ease;
+    }
+    .op-btn-details:hover {
+      color: #93C5FD;
+    }
+    .op-launch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      border-radius: 6px;
+      color: #34D399;
+      font-family: var(--font-display);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .op-launch-btn:hover {
+      background: rgba(52, 211, 153, 0.22);
+      border-color: rgba(52, 211, 153, 0.5);
+    }
+    .op-dev-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #FCD34D;
+      background: rgba(252, 211, 77, 0.08);
+      border: 1px solid rgba(252, 211, 77, 0.2);
+      padding: 4px 10px;
+      border-radius: 4px;
+    }
+    .op-loading, .op-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 80px 24px;
+      color: var(--cin-text-dim);
+    }
+    .op-spinner {
+      width: 28px;
+      height: 28px;
+      border: 2px solid rgba(255, 255, 255, 0.08);
+      border-top-color: var(--cin-accent-bright);
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      margin: 0 auto 16px;
+    }
+
+    /* =========================================================================
+       EVENTS CARD STYLES
+       ========================================================================= */
+    .event-card {
+      background: rgba(14,18,28,0.55);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: all 0.35s cubic-bezier(0.16,1,0.3,1);
+      box-shadow: 0 12px 36px rgba(0,0,0,0.35);
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+    .event-card:hover {
+      background: rgba(20,26,42,0.7);
+      border-color: rgba(96,165,250,0.4);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 48px rgba(0,0,0,0.5), 0 0 24px rgba(59,130,246,0.18);
+    }
+    .event-card-image {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      display: block;
+    }
+    .event-card-image-placeholder {
+      width: 100%;
+      height: 180px;
+      background: linear-gradient(135deg, rgba(59,130,246,0.15) 0%, rgba(14,18,28,0.8) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .event-card-image-placeholder svg { opacity: 0.2; }
+    .event-card-body { padding: 24px; }
+    .event-card-category {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      color: var(--cin-accent-bright);
+      background: rgba(59,130,246,0.12);
+      padding: 3px 8px;
+      border-radius: 4px;
+      display: inline-block;
+      margin-bottom: 12px;
+    }
+    .event-card-title {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 18px;
+      color: var(--cin-text);
+      margin-bottom: 10px;
+      line-height: 1.3;
+    }
+    .event-card-desc {
+      font-size: 13.5px;
+      color: var(--cin-text-secondary);
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+    .event-card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--cin-text-dim);
+    }
+    .event-card-meta span { display: flex; align-items: center; gap: 5px; }
+    .event-card-actions { margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.06); }
+    .event-card-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      background: rgba(59,130,246,0.12);
+      border: 1px solid rgba(59,130,246,0.3);
+      border-radius: 6px;
+      color: var(--cin-accent-bright);
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: all 0.25s ease;
+    }
+    .event-card-btn:hover {
+      background: var(--cin-accent);
+      color: #fff;
+      border-color: var(--cin-accent);
+    }
+  </style>
 </head>
 
 <body>
@@ -26,19 +772,19 @@
   <!-- 3D WebGL / GLSL Background -->
   <div class="spatial-canvas-wrap" id="spatial-canvas-wrap" aria-hidden="true"></div>
 
-  <!-- Navigation -->
+  <!-- Navigation (Top Headings Preserved, Redirecting to In-Page Sections) -->
   <header class="cin-header" id="cin-header">
     <nav class="cin-nav">
-      <a href="index.html" class="cin-brand" aria-label="XR Research Lab Home">
+      <a href="#home" class="cin-brand" aria-label="XR Research Lab Home">
         <span class="brand-xr">XR</span>
         <span class="brand-sep"></span>
         <span class="brand-text">RESEARCH LAB</span>
       </a>
 
       <div class="cin-nav-links" id="cin-nav-links">
-        <a href="index.html" class="cin-nav-link active" aria-current="page">Home</a>
-        <a href="about.html" class="cin-nav-link">About</a>
-        <a href="project-space.html" class="cin-nav-link">Project Space</a>
+        <a href="#home" class="cin-nav-link active" aria-current="page">Home</a>
+        <a href="#about" class="cin-nav-link">About</a>
+        <a href="#project-space" class="cin-nav-link">Project Space</a>
 
         <div class="cin-nav-dropdown" id="cin-explore">
           <button class="cin-nav-link cin-dropdown-trigger" aria-expanded="false" aria-haspopup="true" id="explore-trigger">
@@ -49,8 +795,8 @@
           </button>
           <div class="cin-dropdown" id="cin-explore-dropdown" role="menu" aria-label="Explore submenu">
             <a href="learn.html" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Learn</a>
-            <a href="milestones.html" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Milestones</a>
-            <a href="about.html#team" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Team</a>
+            <a href="#milestones" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Milestones</a>
+            <a href="#team" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Team</a>
           </div>
         </div>
 
@@ -62,9 +808,9 @@
             </svg>
           </button>
           <div class="cin-dropdown" id="cin-dropdown" role="menu" aria-label="Connect submenu">
-            <a href="projects.html" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Ongoing Projects</a>
-            <a href="events.html" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Events</a>
-            <a href="research.html" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Research</a>
+            <a href="#ongoing-projects" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Ongoing Projects</a>
+            <a href="#events" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Events</a>
+            <a href="#research" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Research</a>
             <a href="portal.html" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Member Portal</a>
           </div>
         </div>
@@ -79,9 +825,9 @@
   <!-- Mobile Navigation -->
   <div class="cin-mobile-overlay" id="cin-mobile-overlay" aria-hidden="true">
     <div class="cin-mobile-menu">
-      <a href="index.html" class="cin-mobile-link active">Home</a>
-      <a href="about.html" class="cin-mobile-link">About</a>
-      <a href="project-space.html" class="cin-mobile-link">Project Space</a>
+      <a href="#home" class="cin-mobile-link active">Home</a>
+      <a href="#about" class="cin-mobile-link">About</a>
+      <a href="#project-space" class="cin-mobile-link">Project Space</a>
 
       <div class="cin-mobile-accordion" id="cin-mobile-explore-wrap">
         <button class="cin-mobile-link cin-mobile-accordion-trigger" id="mobile-explore-trigger" aria-expanded="false">
@@ -92,8 +838,8 @@
         </button>
         <div class="cin-mobile-dropdown" id="cin-mobile-explore-dropdown">
           <a href="learn.html" class="cin-mobile-sub">Learn</a>
-          <a href="milestones.html" class="cin-mobile-sub">Milestones</a>
-          <a href="about.html#team" class="cin-mobile-sub">Team</a>
+          <a href="#milestones" class="cin-mobile-sub">Milestones</a>
+          <a href="#team" class="cin-mobile-sub">Team</a>
         </div>
       </div>
 
@@ -105,17 +851,19 @@
           </svg>
         </button>
         <div class="cin-mobile-dropdown" id="cin-mobile-dropdown">
-          <a href="projects.html" class="cin-mobile-sub">Ongoing Projects</a>
-          <a href="events.html" class="cin-mobile-sub">Events</a>
-          <a href="research.html" class="cin-mobile-sub">Research</a>
+          <a href="#ongoing-projects" class="cin-mobile-sub">Ongoing Projects</a>
+          <a href="#events" class="cin-mobile-sub">Events</a>
+          <a href="#research" class="cin-mobile-sub">Research</a>
           <a href="portal.html" class="cin-mobile-sub">Member Portal</a>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Minimalist Spatial Hero -->
-  <main class="cin-intro-section" id="cin-intro">
+  <!-- =====================================================================
+       SECTION 1: HOME (Minimalist Spatial Hero)
+       ===================================================================== -->
+  <main class="cin-intro-section" id="home">
     <div class="intro-container">
       <h1 class="intro-headline">
         Spatial <em class="intro-serif">Computing</em> Lab
@@ -126,19 +874,287 @@
       </p>
 
       <div class="intro-actions">
-        <a href="project-space.html" class="intro-btn-primary" id="btn-enter-divisions">
+        <a href="#project-space" class="intro-btn-primary" id="btn-enter-divisions">
           <span class="btn-text">Project Space</span>
           <svg class="btn-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M5 12h14M12 5l7 7-7 7"/>
           </svg>
         </a>
 
-        <a href="about.html" class="intro-btn-secondary">
+        <a href="#about" class="intro-btn-secondary">
           <span>About</span>
         </a>
       </div>
     </div>
   </main>
+
+  <!-- Unified Content Sections -->
+  <div class="sp-content-sections">
+
+    <!-- =====================================================================
+         SECTION 2: ABOUT US & TEAM
+         ===================================================================== -->
+    <section class="sp-section" id="about">
+      <header class="about-hero reveal in">
+        <h2 class="about-hero-title">Who <span class="accent-text">We Are</span></h2>
+        <p class="about-hero-tag">
+          An interdisciplinary spatial computing group at GCET building real-time 3D simulations, digital twins, and human-centered XR systems.
+        </p>
+      </header>
+
+      <div class="about-index-grid reveal in" aria-label="Lab Overview">
+        <div class="about-index-cell">
+          <div class="about-index-label">Disciplines</div>
+          <div class="about-index-value">VR · AR · Digital Twins · Spatial HCI</div>
+        </div>
+        <div class="about-index-cell">
+          <div class="about-index-label">Focus</div>
+          <div class="about-index-value">Simulations · Prototypes · Publications</div>
+        </div>
+        <div class="about-index-cell">
+          <div class="about-index-label">Campus</div>
+          <div class="about-index-value">Geethanjali College, Hyderabad</div>
+        </div>
+        <div class="about-index-cell">
+          <div class="about-index-label">Contact</div>
+          <div class="about-index-value"><a href="mailto:xrresearchlab@gcet.edu.in">xrresearchlab@gcet.edu.in</a></div>
+        </div>
+      </div>
+
+      <!-- Leadership -->
+      <div class="about-section reveal in">
+        <h3 class="section-title">Leadership</h3>
+
+        <div class="member-grid" id="about-lead-grid">
+          <div class="member-card head-card" id="lead-card-static">
+            <div class="member-name">MD Akif</div>
+            <div class="member-role">AR/VR Research Lab Lead Researcher &amp; Head</div>
+            <div class="member-meta">
+              <span class="meta-badge">Head of Lab</span>
+              <span class="meta-badge">Immersive Tech &amp; HCI</span>
+            </div>
+            <p class="member-desc">
+              Directs lab research tracks, interdisciplinary teams, and industry collaborations.
+            </p>
+            <div class="member-contact-row">
+              <span>EMAIL: <a href="mailto:xrresearchlab@gcet.edu.in">xrresearchlab@gcet.edu.in</a></span>
+              <span>PHONE: <a href="tel:8763688312">+91 8763688312</a></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Researchers & Team (Synced with Admin & Member Portal) -->
+      <div class="about-section reveal in" id="team">
+        <h3 class="section-title">Researchers</h3>
+
+        <div class="about-team-filter-bar" role="tablist" aria-label="Filter Team Members">
+          <button class="about-team-filter-btn active" data-filter="PRESENT" role="tab" aria-selected="true">Active</button>
+          <button class="about-team-filter-btn" data-filter="PAST" role="tab" aria-selected="false">Alumni</button>
+          <button class="about-team-filter-btn" data-filter="ALL" role="tab" aria-selected="false">All</button>
+        </div>
+
+        <div class="member-grid" id="about-member-grid">
+          <div style="grid-column: 1 / -1; text-align: center; padding: 48px 24px; color: var(--cin-text-secondary);">
+            <div style="display:inline-block;width:28px;height:28px;border:2px solid rgba(200,169,126,0.2);border-top-color:var(--cin-accent);border-radius:50%;animation:spin 0.8s linear infinite"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 3: PROJECT SPACE
+         ===================================================================== -->
+    <section class="sp-section" id="project-space">
+      <div id="ps-vertical-view">
+        <div class="ps-header-hero">
+          <h2>Project <span>Space</span></h2>
+          <p class="ps-header-lead">
+            Experiential, student, and industry builds.
+          </p>
+        </div>
+
+        <!-- 1. Experiential / Simulation-Based Learning -->
+        <div class="ps-sim-wrapper">
+          <div class="ps-section-header" style="margin-bottom: 24px;">
+            <h3 class="ps-section-title">Experiential Learning</h3>
+          </div>
+
+          <div class="cin-hero ps-sim-hero" id="cin-hero" data-anchor="divisions">
+            <div class="cin-hero-bg" id="cin-hero-bg" aria-hidden="true"></div>
+            <div class="cin-hero-overlay" aria-hidden="true"></div>
+            <div class="cin-hero-scanlines" aria-hidden="true"></div>
+
+            <div class="cin-hero-content">
+              <h3 class="cin-hero-title" id="hero-title" style="margin-bottom:12px;">ENGINEERING</h3>
+              <p class="cin-hero-desc" id="hero-desc">
+                Mechanical simulations, CAD model visualization, and structural digital twins built for real-time 3D engineering analysis.
+              </p>
+
+              <button type="button" class="cin-hero-cta" id="hero-cta" aria-label="Explore Projects in this Division">
+                <span class="cta-text">EXPLORE PROJECTS</span>
+                <span class="cta-arrow">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+              </button>
+            </div>
+
+            <div class="cin-division-selector" id="cin-division-selector">
+              <div class="cin-division-track" id="cin-division-track" role="tablist" aria-label="Research Divisions">
+                <!-- Capsules dynamically populated via JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Individual Projects -->
+        <div class="ps-section" id="sec-individual">
+          <div class="ps-section-header">
+            <h3 class="ps-section-title">Individual Projects</h3>
+          </div>
+          <div class="ps-grid" id="grid-individual">
+            <div class="ps-loading"><div class="ps-loading-spinner"></div>Loading individual projects...</div>
+          </div>
+        </div>
+
+        <!-- 3. Industry & Outsourcing -->
+        <div class="ps-section" id="sec-outsourcing">
+          <div class="ps-section-header">
+            <h3 class="ps-section-title">Industry &amp; Outsourcing</h3>
+          </div>
+          <div class="ps-grid" id="grid-outsourcing">
+            <div class="ps-loading"><div class="ps-loading-spinner"></div>Loading outsourcing projects...</div>
+          </div>
+        </div>
+
+        <!-- 4. Group Projects -->
+        <div class="ps-section" id="sec-group">
+          <div class="ps-section-header">
+            <h3 class="ps-section-title">Group Projects</h3>
+          </div>
+          <div class="ps-grid" id="grid-group">
+            <div class="ps-loading"><div class="ps-loading-spinner"></div>Loading group projects...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Clean Dedicated Division Projects View (Inline inside #project-space) -->
+      <div class="ps-division-view" id="ps-division-view" style="display: none;">
+        <button type="button" class="ps-back-btn" id="btn-back-to-vertical">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+          </svg>
+          BACK TO ALL PROJECT TYPES
+        </button>
+
+        <div class="ps-clean-header">
+          <h2 class="ps-clean-title" id="clean-view-title">ENGINEERING</h2>
+          <p class="ps-clean-desc" id="clean-view-desc">
+            Mechanical simulations, CAD model visualization, and structural digital twins built for real-time 3D engineering analysis.
+          </p>
+        </div>
+
+        <div class="ps-grid" id="grid-clean-division">
+          <!-- Only division projects rendered here -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 4: ONGOING PROJECTS
+         ===================================================================== -->
+    <section class="sp-section" id="ongoing-projects">
+      <div class="subpage-hero">
+        <h2 class="subpage-title">Ongoing <span class="gradient-text">Projects</span></h2>
+        <p class="subpage-lead">
+          Active builds and prototypes in development.
+        </p>
+      </div>
+
+      <div class="subpage-section">
+        <div class="op-grid" id="op-container">
+          <div class="op-loading">
+            <div class="op-spinner"></div>
+            <div>Loading ongoing projects...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 5: MILESTONES (Explore -> Milestones)
+         ===================================================================== -->
+    <section class="sp-section" id="milestones">
+      <div class="subpage-hero">
+        <h2 class="subpage-title">Lab <span class="gradient-text">Milestones</span></h2>
+        <p class="subpage-lead">
+          Completed events, awards, and academic records.
+        </p>
+      </div>
+
+      <div class="subpage-section" id="milestones-section">
+        <div class="timeline-container" id="dynamic-milestones">
+          <!-- Dynamically loaded from completed events & milestones API -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 6: UPCOMING EVENTS (Connect -> Events)
+         ===================================================================== -->
+    <section class="sp-section" id="events">
+      <div class="subpage-hero">
+        <h2 class="subpage-title">Upcoming <span class="gradient-text">Events</span></h2>
+        <p class="subpage-lead">
+          Workshops, seminars, and lab sessions.
+        </p>
+      </div>
+
+      <div class="subpage-section">
+        <div class="subpage-cards-grid" id="events-grid">
+          <div style="grid-column:1/-1;text-align:center;padding:60px 0;color:var(--cin-text-dim)">
+            <div style="width:24px;height:24px;border:2px solid rgba(255,255,255,0.1);border-top-color:var(--cin-accent-bright);border-radius:50%;animation:adminSpin 0.6s linear infinite;margin:0 auto 16px"></div>
+            Loading events...
+          </div>
+        </div>
+
+        <div id="events-empty" style="display:none;text-align:center;padding:80px 24px">
+          <h3 style="font-family:var(--font-display);font-size:20px;color:var(--cin-text-secondary);margin-bottom:12px">No Upcoming Events</h3>
+          <p style="font-size:14px;color:var(--cin-text-dim);max-width:400px;margin:0 auto">Check back soon for new workshops, seminars, and research presentations.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 7: LAB RESEARCH (Connect -> Research)
+         ===================================================================== -->
+    <section class="sp-section" id="research">
+      <div class="subpage-hero">
+        <h2 class="subpage-title">Lab <span class="gradient-text">Research</span></h2>
+        <p class="subpage-lead">
+          Papers, technical notes, and benchmarks.
+        </p>
+      </div>
+
+      <div style="margin:0 0 36px;">
+        <div style="position:relative;width:100%;max-width:360px">
+          <input type="text" id="res-search" placeholder="Search papers, topics..." style="width:100%;background:rgba(13,15,20,0.72);border:1px solid var(--cin-border);border-radius:999px;padding:10px 18px;color:var(--cin-text);font-size:13px;outline:none">
+        </div>
+      </div>
+
+      <div class="subpage-section">
+        <div class="subpage-cards-grid" id="research-cards-grid">
+          <div style="grid-column:1/-1;text-align:center;padding:48px 24px;color:var(--cin-text-secondary)">
+            <div class="cin-spinner" style="margin:0 auto 16px;width:32px;height:32px;border:2px solid rgba(56,189,248,0.2);border-top-color:var(--cin-accent-bright);border-radius:50%;animation:cin-spin 0.8s linear infinite"></div>
+            <div style="font-family:var(--font-mono);font-size:12px;letter-spacing:0.1em">LOADING RESEARCH PAPERS...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
 
   <!-- Minimal Footer -->
   <footer class="cin-footer">
@@ -156,6 +1172,8 @@
 
   <script src="js/spatial-hero.js"></script>
   <script src="js/homepage.js"></script>
+  <script src="js/about-members.js"></script>
+  <script src="js/main-page.js"></script>
 </body>
 
 </html>

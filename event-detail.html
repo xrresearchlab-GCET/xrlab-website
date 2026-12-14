@@ -16,7 +16,6 @@
 
   <link rel="stylesheet" href="css/homepage.css">
   <link rel="stylesheet" href="css/subpages.css">
-  <link rel="stylesheet" href="css/xr-styles.css">
 </head>
 
 <body>
@@ -30,9 +29,9 @@
         <span class="brand-text">RESEARCH LAB</span>
       </a>
       <div class="cin-nav-links" id="cin-nav-links">
-        <a href="index.html" class="cin-nav-link">Home</a>
-        <a href="about.html" class="cin-nav-link">About Us</a>
-        <a href="project-space.html" class="cin-nav-link">Project Space</a>
+        <a href="index.html#home" class="cin-nav-link">Home</a>
+        <a href="index.html#about" class="cin-nav-link">About</a>
+        <a href="index.html#project-space" class="cin-nav-link">Project Space</a>
         <div class="cin-nav-dropdown" id="cin-explore">
           <button class="cin-nav-link cin-dropdown-trigger" aria-expanded="false" aria-haspopup="true" id="explore-trigger">
             Explore
@@ -40,8 +39,8 @@
           </button>
           <div class="cin-dropdown" id="cin-explore-dropdown" role="menu" aria-label="Explore submenu">
             <a href="learn.html" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Learn</a>
-            <a href="milestones.html" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Milestones</a>
-            <a href="about.html#team" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Lab Members &amp; Researchers</a>
+            <a href="index.html#milestones" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Milestones</a>
+            <a href="index.html#team" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Team</a>
           </div>
         </div>
         <div class="cin-nav-dropdown cin-nav-connect" id="cin-connect">
@@ -50,9 +49,9 @@
             <svg class="dropdown-chevron connect-chevron" width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
           <div class="cin-dropdown" id="cin-dropdown" role="menu" aria-label="Connect submenu">
-            <a href="projects.html" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Ongoing Projects</a>
-            <a href="events.html" class="cin-dropdown-item active" role="menuitem"><span class="dropdown-indicator"></span> Upcoming Events</a>
-            <a href="research.html" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Research</a>
+            <a href="index.html#ongoing-projects" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Ongoing Projects</a>
+            <a href="index.html#events" class="cin-dropdown-item active" role="menuitem"><span class="dropdown-indicator"></span> Events</a>
+            <a href="index.html#research" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Research</a>
             <a href="portal.html" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Member Portal</a>
           </div>
         </div>
@@ -64,17 +63,17 @@
   <!-- Mobile Navigation Overlay -->
   <div class="cin-mobile-overlay" id="cin-mobile-overlay" aria-hidden="true">
     <div class="cin-mobile-menu">
-      <a href="index.html" class="cin-mobile-link">Home</a>
-      <a href="about.html" class="cin-mobile-link">About Us</a>
-      <a href="project-space.html" class="cin-mobile-link">Project Space</a>
+      <a href="index.html#home" class="cin-mobile-link">Home</a>
+      <a href="index.html#about" class="cin-mobile-link">About</a>
+      <a href="index.html#project-space" class="cin-mobile-link">Project Space</a>
       <div class="cin-mobile-accordion" id="cin-mobile-explore-wrap">
         <button class="cin-mobile-link cin-mobile-accordion-trigger" id="mobile-explore-trigger" aria-expanded="false">
           Explore <svg class="dropdown-chevron mobile-chevron" width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
         <div class="cin-mobile-dropdown" id="cin-mobile-explore-dropdown">
           <a href="learn.html" class="cin-mobile-sub">Learn</a>
-          <a href="milestones.html" class="cin-mobile-sub">Milestones</a>
-          <a href="about.html#team" class="cin-mobile-sub">Lab Members &amp; Researchers</a>
+          <a href="index.html#milestones" class="cin-mobile-sub">Milestones</a>
+          <a href="index.html#team" class="cin-mobile-sub">Team</a>
         </div>
       </div>
       <div class="cin-mobile-accordion" id="cin-mobile-connect-wrap">
@@ -82,9 +81,9 @@
           Connect <svg class="dropdown-chevron connect-chevron mobile-chevron" width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
         <div class="cin-mobile-dropdown" id="cin-mobile-dropdown">
-          <a href="projects.html" class="cin-mobile-sub">Ongoing Projects</a>
-          <a href="events.html" class="cin-mobile-sub active">Upcoming Events</a>
-          <a href="research.html" class="cin-mobile-sub">Research</a>
+          <a href="index.html#ongoing-projects" class="cin-mobile-sub">Ongoing Projects</a>
+          <a href="index.html#events" class="cin-mobile-sub active">Events</a>
+          <a href="index.html#research" class="cin-mobile-sub">Research</a>
           <a href="portal.html" class="cin-mobile-sub">Member Portal</a>
         </div>
       </div>
@@ -285,7 +284,7 @@
       async function loadEventDetail() {
         const slug = window.location.pathname.split('/events/')[1];
         if (!slug) {
-          document.getElementById('event-detail-main').innerHTML = '<div style="text-align:center;padding:100px 0"><h2 style="color:var(--cin-text)">Event Not Found</h2><a href="events.html" style="color:var(--cin-accent);margin-top:16px;display:inline-block">← Back to Events</a></div>';
+          document.getElementById('event-detail-main').innerHTML = '<div style="text-align:center;padding:100px 0"><h2 style="color:var(--cin-text)">Event Not Found</h2><a href="index.html#events" style="color:var(--cin-accent);margin-top:16px;display:inline-block">← Back to Events</a></div>';
           return;
         }
 
@@ -302,7 +301,7 @@
           const endTime = e.end_datetime ? new Date(e.end_datetime).toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' }) : '';
 
           let html = `
-            <a href="events.html" class="event-detail-back">← Back to Events</a>
+            <a href="index.html#events" class="event-detail-back">← Back to Events</a>
 
             <div class="event-detail-hero">
               ${e.featured_image ? `<img src="${escapeHtml(e.featured_image)}" alt="${escapeHtml(e.title)}">` : ''}
@@ -351,7 +350,7 @@
             <div style="text-align:center;padding:100px 0">
               <h2 style="font-family:var(--font-display);color:var(--cin-text)">Event Not Found</h2>
               <p style="color:var(--cin-text-dim);margin-top:12px">This event may have been removed or is not yet published.</p>
-              <a href="events.html" class="event-detail-back" style="margin-top:24px;display:inline-flex">← Back to Events</a>
+              <a href="index.html#events" class="event-detail-back" style="margin-top:24px;display:inline-flex">← Back to Events</a>
             </div>
           `;
         }

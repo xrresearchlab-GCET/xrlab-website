@@ -234,9 +234,9 @@
         <span class="brand-text">RESEARCH LAB</span>
       </a>
       <div class="cin-nav-links" id="cin-nav-links">
-        <a href="index.html" class="cin-nav-link">Home</a>
-        <a href="about.html" class="cin-nav-link">About Us</a>
-        <a href="project-space.html" class="cin-nav-link active">Project Space</a>
+        <a href="index.html#home" class="cin-nav-link">Home</a>
+        <a href="index.html#about" class="cin-nav-link">About</a>
+        <a href="index.html#project-space" class="cin-nav-link active">Project Space</a>
         <div class="cin-nav-dropdown" id="cin-explore">
           <button class="cin-nav-link cin-dropdown-trigger" aria-expanded="false" aria-haspopup="true" id="explore-trigger">
             Explore
@@ -244,8 +244,8 @@
           </button>
           <div class="cin-dropdown" id="cin-explore-dropdown" role="menu" aria-label="Explore submenu">
             <a href="learn.html" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Learn</a>
-            <a href="milestones.html" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Milestones</a>
-            <a href="about.html#team" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Lab Members &amp; Researchers</a>
+            <a href="index.html#milestones" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Milestones</a>
+            <a href="index.html#team" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Team</a>
           </div>
         </div>
         <div class="cin-nav-dropdown cin-nav-connect" id="cin-connect">
@@ -254,9 +254,9 @@
             <svg class="dropdown-chevron connect-chevron" width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
           <div class="cin-dropdown" id="cin-dropdown" role="menu" aria-label="Connect submenu">
-            <a href="projects.html" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Ongoing Projects</a>
-            <a href="events.html" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Upcoming Events</a>
-            <a href="research.html" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Research</a>
+            <a href="index.html#ongoing-projects" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Ongoing Projects</a>
+            <a href="index.html#events" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Events</a>
+            <a href="index.html#research" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Research</a>
             <a href="portal.html" class="cin-dropdown-item" role="menuitem"><span class="dropdown-indicator"></span> Member Portal</a>
           </div>
         </div>
@@ -268,23 +268,23 @@
   <!-- Mobile Navigation -->
   <div class="cin-mobile-overlay" id="cin-mobile-overlay" aria-hidden="true">
     <div class="cin-mobile-menu">
-      <a href="index.html" class="cin-mobile-link">Home</a>
-      <a href="about.html" class="cin-mobile-link">About Us</a>
-      <a href="project-space.html" class="cin-mobile-link active">Project Space</a>
+      <a href="index.html#home" class="cin-mobile-link">Home</a>
+      <a href="index.html#about" class="cin-mobile-link">About</a>
+      <a href="index.html#project-space" class="cin-mobile-link active">Project Space</a>
       <div class="cin-mobile-accordion" id="cin-mobile-explore-wrap">
         <button class="cin-mobile-link cin-mobile-accordion-trigger" id="mobile-explore-trigger" aria-expanded="false">Explore <svg class="dropdown-chevron mobile-chevron" width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="cin-mobile-dropdown" id="cin-mobile-explore-dropdown">
           <a href="learn.html" class="cin-mobile-sub">Learn</a>
-          <a href="milestones.html" class="cin-mobile-sub">Milestones</a>
-          <a href="about.html#team" class="cin-mobile-sub">Lab Members &amp; Researchers</a>
+          <a href="index.html#milestones" class="cin-mobile-sub">Milestones</a>
+          <a href="index.html#team" class="cin-mobile-sub">Team</a>
         </div>
       </div>
       <div class="cin-mobile-accordion" id="cin-mobile-connect-wrap">
         <button class="cin-mobile-link cin-mobile-accordion-trigger cin-mobile-connect-trigger" id="mobile-connect-trigger" aria-expanded="false">Connect <svg class="dropdown-chevron connect-chevron mobile-chevron" width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="cin-mobile-dropdown" id="cin-mobile-dropdown">
-          <a href="projects.html" class="cin-mobile-sub">Ongoing Projects</a>
-          <a href="events.html" class="cin-mobile-sub">Upcoming Events</a>
-          <a href="research.html" class="cin-mobile-sub">Research</a>
+          <a href="index.html#ongoing-projects" class="cin-mobile-sub">Ongoing Projects</a>
+          <a href="index.html#events" class="cin-mobile-sub">Events</a>
+          <a href="index.html#research" class="cin-mobile-sub">Research</a>
           <a href="portal.html" class="cin-mobile-sub">Member Portal</a>
         </div>
       </div>
@@ -356,7 +356,7 @@
           document.title = `${p.title} — XR Research Lab`;
 
           let html = `
-            <a href="project-space.html" class="pd-back">← Back to Project Space</a>
+            <a href="index.html#project-space" class="pd-back">← Back to Project Space</a>
 
             <div class="pd-hero">
               ${p.concept_image_url ? `<img class="pd-hero-img" src="${escapeHtml(p.concept_image_url)}" alt="${escapeHtml(p.title)}">` : ''}
@@ -466,7 +466,7 @@
           <div style="text-align:center;padding:100px 0">
             <h2 style="font-family:var(--font-display);color:var(--cin-text)">Project Not Found</h2>
             <p style="color:var(--cin-text-dim);margin-top:12px">This project may have been removed or is not yet published.</p>
-            <a href="project-space.html" class="pd-back" style="margin-top:24px;display:inline-flex">← Back to Project Space</a>
+            <a href="index.html#project-space" class="pd-back" style="margin-top:24px;display:inline-flex">← Back to Project Space</a>
           </div>
         `;
       }
