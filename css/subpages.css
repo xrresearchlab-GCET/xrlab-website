@@ -37,20 +37,21 @@
 }
 
 .subpage-title {
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: clamp(34px, 5vw, 58px);
-  letter-spacing: -0.03em;
-  line-height: 1.05;
-  color: var(--cin-text);
+  font-family: var(--font-pixel);
+  font-weight: 400;
+  font-size: clamp(34px, 5.2vw, 64px);
+  letter-spacing: 0.01em;
+  line-height: 1.06;
+  color: var(--noomo-cream);
+  text-transform: uppercase;
   margin-bottom: 14px;
 }
 
 .gradient-text {
-  font-family: var(--font-serif);
-  font-style: italic;
+  font-family: var(--font-pixel);
+  font-style: normal;
   font-weight: 400;
-  color: var(--cin-accent-bright);
+  color: var(--noomo-pink);
   background: none;
   -webkit-text-fill-color: initial;
 }
@@ -58,10 +59,16 @@
 .subpage-lead {
   font-family: var(--font-body);
   font-size: clamp(15px, 1.3vw, 17px);
-  line-height: 1.6;
+  line-height: 1.65;
   color: var(--cin-text-secondary);
-  max-width: 560px;
+  max-width: 600px;
   margin: 0;
+}
+
+.subpage-lead em {
+  color: var(--noomo-butter);
+  font-style: italic;
+  font-weight: 500;
 }
 
 .subpage-section {
@@ -102,16 +109,16 @@
 }
 
 .subpage-card {
-  background: rgba(13, 15, 20, 0.72);
+  background: rgba(16, 12, 22, 0.72);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--cin-border);
-  border-radius: 12px;
+  border: 1px solid rgba(242, 159, 208, 0.22);
+  border-radius: 0;
   padding: 28px 26px;
   position: relative;
   overflow: hidden;
   transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 
 .subpage-card::before {
@@ -119,33 +126,34 @@
 }
 
 .subpage-card:hover {
-  background: rgba(18, 21, 28, 0.88);
-  border-color: rgba(200, 169, 126, 0.38);
-  transform: translateY(-2px);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+  background: rgba(24, 16, 30, 0.88);
+  border-color: rgba(84, 198, 190, 0.55);
+  transform: translateY(-3px);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6), 0 0 22px rgba(242, 159, 208, 0.14);
 }
 
 .card-track-badge {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  color: var(--cin-accent-bright);
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  color: var(--noomo-teal);
   margin-bottom: 14px;
   display: inline-block;
-  background: rgba(59, 130, 246, 0.12);
-  padding: 3px 8px;
-  border-radius: 4px;
+  background: rgba(84, 198, 190, 0.12);
+  border: 1px solid rgba(84, 198, 190, 0.28);
+  padding: 3px 9px;
+  border-radius: 0;
 }
 
 .card-heading {
-  font-family: var(--font-display);
-  font-weight: 600;
+  font-family: var(--font-pixel);
+  font-weight: 400;
   font-size: 20px;
-  letter-spacing: -0.01em;
-  color: var(--cin-text);
+  letter-spacing: 0.01em;
+  color: var(--noomo-cream);
   margin-bottom: 12px;
-  line-height: 1.3;
+  line-height: 1.25;
 }
 
 .card-body-text {
@@ -257,7 +265,7 @@
   bottom: 15px;
   left: 20px;
   width: 2px;
-  background: linear-gradient(180deg, var(--cin-accent) 0%, rgba(59, 130, 246, 0.1) 100%);
+  background: linear-gradient(180deg, var(--noomo-pink) 0%, var(--noomo-teal) 55%, rgba(84, 198, 190, 0.12) 100%);
 }
 
 .timeline-item {
@@ -280,59 +288,60 @@
 .timeline-dot {
   width: 14px;
   height: 14px;
-  border-radius: 50%;
-  background: #08090D;
-  border: 3px solid var(--cin-accent-bright);
-  box-shadow: 0 0 12px var(--cin-accent);
+  border-radius: 0;
+  background: #09090d;
+  border: 2px solid var(--noomo-pink);
+  box-shadow: 0 0 12px rgba(242, 159, 208, 0.65);
 }
 
 .timeline-year {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  font-weight: 400;
   letter-spacing: 0.08em;
-  color: var(--cin-accent-bright);
+  color: var(--noomo-teal);
 }
 
 .timeline-card {
   flex: 1;
-  background: rgba(14, 18, 28, 0.55);
+  background: rgba(16, 12, 22, 0.72);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 14px;
+  border: 1px solid rgba(242, 159, 208, 0.22);
+  border-radius: 0;
   padding: 26px 28px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
   transition: all 0.3s ease;
 }
 
 .timeline-card:hover {
-  background: rgba(20, 26, 42, 0.7);
-  border-color: rgba(96, 165, 250, 0.4);
+  background: rgba(24, 16, 30, 0.88);
+  border-color: var(--noomo-teal);
   transform: translateX(4px);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 20px rgba(59, 130, 246, 0.15);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), 0 0 22px rgba(84, 198, 190, 0.16);
 }
 
 .timeline-tag {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  color: var(--cin-accent-bright);
-  background: rgba(59, 130, 246, 0.12);
-  padding: 3px 8px;
-  border-radius: 4px;
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  color: var(--noomo-pink);
+  background: rgba(242, 159, 208, 0.12);
+  border: 1px solid rgba(242, 159, 208, 0.28);
+  padding: 3px 9px;
+  border-radius: 0;
   display: inline-block;
   margin-bottom: 12px;
 }
 
 .timeline-title {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 19px;
-  color: var(--cin-text);
+  font-family: var(--font-pixel);
+  font-weight: 400;
+  font-size: 20px;
+  color: var(--noomo-cream);
   margin-bottom: 10px;
-  line-height: 1.3;
+  line-height: 1.25;
 }
 
 .timeline-text {
@@ -433,13 +442,14 @@
 }
 
 .epic-learn-title {
-  font-family: var(--font-display);
-  font-size: clamp(32px, 4.5vw, 54px);
-  font-weight: 700;
-  color: var(--cin-text);
-  letter-spacing: -0.02em;
+  font-family: var(--font-pixel);
+  font-size: clamp(32px, 4.8vw, 56px);
+  font-weight: 400;
+  color: var(--noomo-cream);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
   margin: 0 0 12px 0;
-  line-height: 1.12;
+  line-height: 1.1;
 }
 
 .epic-learn-subtitle {
@@ -911,9 +921,9 @@
 
 /* Unreal Dev Community Card */
 .epic-card {
-  background: rgba(14, 18, 28, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 12px;
+  background: rgba(16, 12, 22, 0.72);
+  border: 1px solid rgba(242, 159, 208, 0.22);
+  border-radius: 0;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -921,13 +931,13 @@
   transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
   position: relative;
   text-decoration: none;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
 .epic-card:hover {
   transform: translateY(-4px);
-  border-color: rgba(56, 189, 248, 0.45);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6), 0 0 22px rgba(56, 189, 248, 0.15);
+  border-color: var(--noomo-teal);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6), 0 0 22px rgba(84, 198, 190, 0.18);
 }
 
 .epic-card-thumb-wrap {

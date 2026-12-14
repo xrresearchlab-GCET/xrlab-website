@@ -6,7 +6,7 @@
 
 /* Page Base */
 body.about-page {
-  background: #07080A !important;
+  background: var(--cin-bg) !important;
   color: var(--cin-text);
   font-family: var(--font-body);
   overflow-x: hidden;
@@ -79,10 +79,10 @@ body.about-page {
 .vm-card:hover,
 .member-card:hover,
 .grid5 .cell:hover {
-  background: rgba(18, 21, 28, 0.78) !important;
-  border-color: rgba(200, 169, 126, 0.38) !important;
-  box-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.7) !important;
-  transform: translateY(-2px);
+  background: rgba(24, 16, 30, 0.85) !important;
+  border-color: rgba(84, 198, 190, 0.55) !important;
+  box-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.7), 0 0 22px rgba(242, 159, 208, 0.14) !important;
+  transform: translateY(-3px);
 }
 
 /* ==========================================================================
@@ -97,66 +97,73 @@ body.about-page {
 }
 
 .about-hero-title {
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: clamp(40px, 6vw, 72px);
-  letter-spacing: -0.03em;
-  line-height: 1.03;
-  color: var(--cin-text);
+  font-family: var(--font-pixel);
+  font-weight: 400;
+  font-size: clamp(36px, 5.8vw, 72px);
+  letter-spacing: 0.01em;
+  line-height: 1.06;
+  color: var(--noomo-cream);
+  text-transform: uppercase;
   margin-bottom: 20px;
 }
 
 .about-hero-title .accent-text {
-  font-family: var(--font-serif);
-  font-style: italic;
+  font-family: var(--font-pixel);
+  font-style: normal;
   font-weight: 400;
-  color: var(--cin-accent-bright);
+  color: var(--noomo-pink);
   -webkit-text-fill-color: initial;
   background: none;
 }
 
 .about-hero-tag {
   font-family: var(--font-body);
-  font-size: clamp(16px, 1.4vw, 18px);
+  font-size: clamp(15.5px, 1.35vw, 18px);
   line-height: 1.65;
   color: var(--cin-text-secondary);
-  max-width: 620px;
+  max-width: 660px;
   margin: 0;
+}
+
+.about-hero-tag em {
+  color: var(--noomo-butter);
+  font-style: italic;
+  font-weight: 500;
 }
 
 .about-index-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1px;
-  background: var(--cin-border);
-  border: 1px solid var(--cin-border);
-  border-radius: 12px;
+  background: rgba(242, 159, 208, 0.22);
+  border: 1px solid rgba(242, 159, 208, 0.28);
+  border-radius: 0;
   overflow: hidden;
   margin-bottom: 72px;
 }
 
 .about-index-cell {
-  background: rgba(12, 14, 18, 0.72);
+  background: rgba(16, 12, 22, 0.78);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   padding: 22px 24px;
 }
 
 .about-index-label {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.16em;
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--cin-accent);
+  color: var(--noomo-teal);
   margin-bottom: 8px;
 }
 
 .about-index-value {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: 14px;
   font-weight: 500;
   line-height: 1.5;
-  color: var(--cin-text);
+  color: var(--noomo-cream);
 }
 
 @media (max-width: 860px) {
@@ -204,13 +211,14 @@ body.about-page {
 }
 
 .section-title {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(28px, 3.5vw, 42px);
-  letter-spacing: -0.02em;
-  color: var(--cin-text);
+  font-family: var(--font-pixel);
+  font-weight: 400;
+  font-size: clamp(26px, 3.4vw, 38px);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--noomo-cream);
   margin-bottom: 20px;
-  line-height: 1.2;
+  line-height: 1.15;
 }
 
 .section-title .accent-text {
@@ -537,32 +545,32 @@ body.about-page {
 }
 
 .about-team-filter-btn {
-  font-family: var(--font-mono, monospace);
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   padding: 8px 18px;
-  border-radius: 999px;
-  background: rgba(15, 23, 42, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: var(--cin-text-secondary, #94a3b8);
+  border-radius: 0;
+  background: rgba(18, 14, 24, 0.72);
+  border: 1px solid rgba(242, 159, 208, 0.24);
+  color: var(--cin-text-secondary);
   cursor: pointer;
   transition: all 0.25s ease;
   backdrop-filter: blur(10px);
 }
 
 .about-team-filter-btn:hover {
-  border-color: rgba(0, 240, 255, 0.4);
-  color: #fff;
+  border-color: var(--noomo-pink);
+  color: var(--noomo-cream);
   transform: translateY(-1px);
 }
 
 .about-team-filter-btn.active {
-  background: linear-gradient(135deg, rgba(0, 240, 255, 0.18) 0%, rgba(112, 0, 255, 0.18) 100%);
-  border-color: #00f0ff;
-  color: #00f0ff;
-  box-shadow: 0 0 16px rgba(0, 240, 255, 0.25);
+  background: rgba(84, 198, 190, 0.16);
+  border-color: var(--noomo-teal);
+  color: var(--noomo-teal);
+  box-shadow: 0 0 16px rgba(84, 198, 190, 0.24);
 }
 
 .member-grid {
@@ -573,16 +581,16 @@ body.about-page {
 }
 
 .member-card {
-  background: rgba(10, 14, 24, 0.4) !important;
-  backdrop-filter: blur(18px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  border-radius: 16px;
+  background: rgba(16, 12, 22, 0.68) !important;
+  backdrop-filter: blur(18px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+  border: 1px solid rgba(242, 159, 208, 0.22) !important;
+  border-radius: 0;
   padding: 28px 24px;
   position: relative;
   overflow: hidden;
   transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  box-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.55);
   display: flex;
   flex-direction: column;
 }
@@ -591,9 +599,9 @@ body.about-page {
 .member-3d-viewport {
   width: 100%;
   height: 180px;
-  border-radius: 12px;
-  background: rgba(0, 0, 0, 0.45);
-  border: 1px solid rgba(0, 240, 255, 0.2);
+  border-radius: 0;
+  background: rgba(8, 8, 12, 0.65);
+  border: 1px solid rgba(84, 198, 190, 0.3);
   margin-bottom: 18px;
   position: relative;
   overflow: hidden;
@@ -613,15 +621,14 @@ body.about-page {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background: rgba(0, 240, 255, 0.15);
-  border: 1px solid rgba(0, 240, 255, 0.35);
-  color: #00f0ff;
-  font-family: var(--font-mono, monospace);
-  font-size: 9px;
-  font-weight: 700;
+  background: rgba(84, 198, 190, 0.16);
+  border: 1px solid rgba(84, 198, 190, 0.45);
+  color: var(--noomo-teal);
+  font-family: var(--font-pixel);
+  font-size: 10px;
   letter-spacing: 0.08em;
   padding: 3px 8px;
-  border-radius: 999px;
+  border-radius: 0;
   z-index: 3;
   backdrop-filter: blur(8px);
 }
@@ -629,17 +636,17 @@ body.about-page {
 /* Full-width Lead Researcher Card */
 .member-card.head-card {
   grid-column: 1 / -1;
-  background: rgba(14, 20, 36, 0.5) !important;
-  border-color: rgba(96, 165, 250, 0.35) !important;
+  background: rgba(20, 14, 28, 0.72) !important;
+  border-color: rgba(242, 159, 208, 0.38) !important;
   padding: 36px 32px;
 }
 
 .member-avatar-box {
   width: 52px;
   height: 52px;
-  border-radius: 12px;
-  background: rgba(59, 130, 246, 0.12);
-  border: 1px solid rgba(59, 130, 246, 0.3);
+  border-radius: 0;
+  background: rgba(242, 159, 208, 0.12);
+  border: 1px solid rgba(242, 159, 208, 0.35);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -653,34 +660,35 @@ body.about-page {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 11px;
+  border-radius: 0;
 }
 
 .avatar-placeholder-icon {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--cin-accent-bright);
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--noomo-pink);
 }
 
 .meta-badge.status-active {
-  background: rgba(0, 240, 255, 0.12);
-  border-color: rgba(0, 240, 255, 0.28);
-  color: #00f0ff;
+  background: rgba(84, 198, 190, 0.14);
+  border-color: rgba(84, 198, 190, 0.38);
+  color: var(--noomo-teal);
 }
 
 .meta-badge.status-alumni {
-  background: rgba(168, 85, 247, 0.12);
-  border-color: rgba(168, 85, 247, 0.28);
-  color: #c084fc;
+  background: rgba(242, 159, 208, 0.14);
+  border-color: rgba(242, 159, 208, 0.35);
+  color: var(--noomo-pink);
 }
 
 .member-name {
-  font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 600;
-  color: var(--cin-text);
+  font-family: var(--font-pixel);
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--noomo-cream);
   margin-bottom: 6px;
   position: relative;
   z-index: 2;
@@ -689,8 +697,8 @@ body.about-page {
 .member-role {
   font-family: var(--font-body);
   font-size: 13.5px;
-  font-weight: 500;
-  color: var(--cin-accent-bright);
+  font-weight: 600;
+  color: var(--noomo-pink);
   margin-bottom: 12px;
   position: relative;
   z-index: 2;
