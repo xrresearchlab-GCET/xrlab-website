@@ -900,8 +900,26 @@ button {
   flex-direction: column;
   justify-content: center;
   padding: 110px clamp(24px, 5vw, 72px) 120px;
+  background: radial-gradient(circle at 60% 45%, #14161d 0%, #050507 100%);
   overflow: hidden;
   text-align: left;
+}
+
+.vr-hero-canvas-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  touch-action: pan-y;
+}
+
+.vr-hero-canvas-wrap canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  outline: none;
 }
 
 .intro-container {
@@ -913,6 +931,12 @@ button {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  pointer-events: none;
+}
+
+.intro-actions a,
+.intro-actions button {
+  pointer-events: auto;
 }
 
 /* Rotating Orbital Atom-Star SVG in Hero */
