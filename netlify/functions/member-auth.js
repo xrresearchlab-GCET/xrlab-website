@@ -1,20 +1,18 @@
 /**
  * /api/member-auth
- * Member (Student / Faculty / Incharge) Authentication & Password OTP Management
+ * Member (Student / Faculty / Incharge) Authentication & Admin-Approved Password Change
  * GET  — Check current member session
- * POST — { action: 'login' | 'logout' | 'request_password_otp' | 'verify_password_otp' }
+ * POST — { action: 'login' | 'logout' | 'request_password_change' | 'cancel_password_request' }
  */
 
 const bcrypt = require('bcryptjs');
-const crypto = require('crypto');
-const { Resend } = require('resend');
 const {
   getSupabase, respond, respondError, handleOptions, CORS_HEADERS,
   generateSessionToken, hashToken, generateCSRFToken,
   MEMBER_SESSION_DURATION, createMemberSessionCookie, clearMemberSessionCookie,
   createMemberCSRFCookie, clearMemberCSRFCookie, getNamedCookie,
   validateMemberSession, validateMemberCSRF, memberAuditLog,
-  checkRateLimit, getClientIP,
+  checkRateLimit, getClientIP, sanitizeText,
 } = require('./utils/shared');
 
 const SAFE_MEMBER_SELECT = 'id, full_name, email, phone, role, tagline, about, status, is_lead, model_url, model_format, fallback_image_url, public_profile_url, show_email_publicly, display_order, joined_at, member_code, member_type, department, roll_or_emp_id, account_active, must_change_password, last_login_at';
@@ -50,6 +48,14 @@ exports.handler = async (event) => {
         .limit(1)
         .maybeSingle();
 
+      const { data: latestPwdReq } = await supabase
+        .from('member_password_requests')
+        .select('id, status, reason, review_notes, reviewed_by, reviewed_at, created_at')
+        .eq('member_id', auth.member.id)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
       const res = {
         statusCode: 200,
         headers: { ...CORS_HEADERS },
@@ -58,6 +64,7 @@ exports.handler = async (event) => {
           csrfToken,
           member: auth.member,
           activeCheckIn: activeCheckIn || null,
+          passwordRequest: latestPwdReq || null,
           session: {
             expiresAt: auth.session.expires_at,
             lastActivity: auth.session.last_activity,
@@ -245,7 +252,7 @@ exports.handler = async (event) => {
     }
   }
 
-  // ── PROTECTED PASSWORD CHANGE WITH EMAIL OTP ──
+  // ── PROTECTED ADMIN-APPROVED PASSWORD CHANGE ──
   const auth = await validateMemberSession(event);
   if (!auth) return respondError(401, 'Authentication required');
   if (!validateMemberCSRF(event)) return respondError(403, 'Invalid CSRF token');
@@ -253,19 +260,18 @@ exports.handler = async (event) => {
   const supabase = getSupabase();
   const member = auth.member;
 
-  if (action === 'request_password_otp') {
+  if (action === 'request_password_change') {
     const rl = await checkRateLimit(`${ip}:${member.id}`, 'password_change');
     if (!rl.allowed) {
       return respondError(429, 'Too many password change attempts. Please try again later.');
     }
 
-    const { currentPassword } = body;
+    const { currentPassword, newPassword, reason } = body;
     if (!currentPassword || typeof currentPassword !== 'string') {
       return respondError(400, 'Current password is required');
     }
-
-    if (!member.email) {
-      return respondError(400, 'No email address configured on your member profile. Contact the XR Lab Admin.');
+    if (typeof newPassword !== 'string' || newPassword.length < 8 || newPassword.length > 128) {
+      return respondError(400, 'New password must be between 8 and 128 characters');
     }
 
     const { data: memRow } = await supabase
@@ -286,144 +292,56 @@ exports.handler = async (event) => {
       return respondError(401, 'Current password is incorrect');
     }
 
-    const otpCode = crypto.randomInt(100000, 1000000).toString();
-    const otpHash = crypto.createHash('sha256').update(otpCode).digest('hex');
-    const emailHash = crypto.createHash('sha256').update(member.email.trim().toLowerCase()).digest('hex');
-
-    await supabase.from('member_auth_challenges').delete().eq('member_id', member.id);
-
-    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
-    const { data: challenge, error: chErr } = await supabase
-      .from('member_auth_challenges')
-      .insert({
-        member_id: member.id,
-        email_hash: emailHash,
-        code_hash: otpHash,
-        expires_at: expiresAt.toISOString(),
-        ip_address: ip && ip !== 'unknown' ? ip : null,
-      })
-      .select('id')
-      .single();
-
-    if (chErr || !challenge) {
-      console.error('Member OTP challenge error:', chErr?.message);
-      return respondError(500, 'Failed to generate verification code');
-    }
-
-    if (!process.env.RESEND_API_KEY) {
-      await supabase.from('member_auth_challenges').delete().eq('id', challenge.id);
-      return respondError(500, 'Email service not configured (RESEND_API_KEY missing)');
-    }
-
-    try {
-      const resend = new Resend(process.env.RESEND_API_KEY);
-      const fromEmail = process.env.RESEND_FROM_EMAIL || 'XR Research Lab <onboarding@resend.dev>';
-      const { error: emailError } = await resend.emails.send({
-        from: fromEmail,
-        to: [member.email.trim()],
-        subject: 'XR Research Lab — Member Password Change OTP',
-        html: `
-          <div style="font-family: 'Segoe UI', sans-serif; max-width: 480px; margin: 0 auto; padding: 32px; background: #0a0d14; color: #f0f0f2; border-radius: 12px; border: 1px solid rgba(59,130,246,0.3);">
-            <h2 style="color: #60A5FA; margin-bottom: 8px; font-size: 18px; letter-spacing: 0.05em;">XR RESEARCH LAB — MEMBER PORTAL</h2>
-            <p style="color: #9ca3af; font-size: 13px; margin-bottom: 20px;">Hi ${member.full_name}, use this 6-digit verification code to change your portal password:</p>
-            <div style="background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.3); border-radius: 8px; padding: 20px; text-align: center; margin-bottom: 20px;">
-              <span style="font-family: 'Courier New', monospace; font-size: 34px; font-weight: bold; letter-spacing: 0.3em; color: #60A5FA;">${otpCode}</span>
-            </div>
-            <p style="color: #9ca3af; font-size: 13px;">This code expires in <strong style="color:#f0f0f2;">10 minutes</strong>.</p>
-          </div>
-        `,
-      });
-
-      if (emailError) {
-        await supabase.from('member_auth_challenges').delete().eq('id', challenge.id);
-        return respondError(502, `Failed to send OTP email: ${emailError.message || 'Resend error'}`);
-      }
-    } catch (mailErr) {
-      await supabase.from('member_auth_challenges').delete().eq('id', challenge.id);
-      return respondError(502, `Failed to send OTP email: ${mailErr.message}`);
-    }
-
-    await memberAuditLog(member.id, 'PASSWORD_OTP_SENT', { success: true, ip, userAgent: ua });
-
-    return respond(200, {
-      challengeId: challenge.id,
-      maskedEmail: member.email.replace(/(^.).*(@.*$)/, '$1***$2'),
-      message: 'Verification code sent to your email',
-    });
-  }
-
-  if (action === 'verify_password_otp') {
-    const { challengeId, code, newPassword } = body;
-    if (!challengeId || !code || !newPassword) {
-      return respondError(400, 'Missing required fields');
-    }
-    if (!/^\d{6}$/.test(code)) {
-      return respondError(400, 'Verification code must be 6 digits');
-    }
-    if (typeof newPassword !== 'string' || newPassword.length < 8 || newPassword.length > 128) {
-      return respondError(400, 'New password must be between 8 and 128 characters');
-    }
-
-    const now = new Date();
-    const { data: challenge, error: findErr } = await supabase
-      .from('member_auth_challenges')
-      .select('*')
-      .eq('id', challengeId)
-      .eq('member_id', member.id)
-      .single();
-
-    if (findErr || !challenge) {
-      return respondError(401, 'Invalid or expired verification challenge');
-    }
-    if (challenge.used_at) return respondError(401, 'Verification code already used');
-    if (new Date(challenge.expires_at) < now) return respondError(401, 'Verification code expired');
-    if (challenge.attempt_count >= challenge.max_attempts) return respondError(401, 'Too many failed attempts');
-
-    const codeHash = crypto.createHash('sha256').update(code).digest('hex');
-    const bufCode = Buffer.from(codeHash, 'hex');
-    const bufStored = Buffer.from(challenge.code_hash || '', 'hex');
-    const codeMatches = bufCode.length > 0 && bufCode.length === bufStored.length &&
-      crypto.timingSafeEqual(bufCode, bufStored);
-
-    if (!codeMatches) {
-      await supabase
-        .from('member_auth_challenges')
-        .update({ attempt_count: challenge.attempt_count + 1 })
-        .eq('id', challenge.id);
-      return respondError(401, 'Invalid verification code');
-    }
-
-    await supabase
-      .from('member_auth_challenges')
-      .update({ used_at: now.toISOString() })
-      .eq('id', challenge.id);
-
     const newHash = await bcrypt.hash(newPassword, 12);
-    const { error: updErr } = await supabase
-      .from('members')
-      .update({
-        password_hash: newHash,
-        must_change_password: false,
-      })
-      .eq('id', member.id);
+    const cleanReason = sanitizeText(reason, 300) || null;
 
-    if (updErr) {
-      return respondError(500, 'Failed to update password');
-    }
-
-    // Invalidate other sessions for this member
+    // Replace any existing pending request for this member
     await supabase
-      .from('member_sessions')
+      .from('member_password_requests')
       .delete()
       .eq('member_id', member.id)
-      .neq('id', auth.session.id);
+      .eq('status', 'pending');
 
-    await memberAuditLog(member.id, 'PASSWORD_CHANGED', { success: true, ip, userAgent: ua });
+    const { data: pwdReq, error: reqErr } = await supabase
+      .from('member_password_requests')
+      .insert({
+        member_id: member.id,
+        new_password_hash: newHash,
+        status: 'pending',
+        reason: cleanReason,
+      })
+      .select('id, status, reason, review_notes, reviewed_by, reviewed_at, created_at')
+      .single();
+
+    if (reqErr || !pwdReq) {
+      console.error('Password change request error:', reqErr?.message);
+      return respondError(500, 'Failed to submit password change request');
+    }
+
+    await memberAuditLog(member.id, 'PASSWORD_CHANGE_REQUESTED', {
+      success: true, ip, userAgent: ua, details: { requestId: pwdReq.id },
+    });
 
     return respond(200, {
       success: true,
-      message: 'Password updated successfully!',
+      request: pwdReq,
+      message: 'Password change request submitted for XR Lab Admin approval.',
     });
+  }
+
+  if (action === 'cancel_password_request') {
+    const { error: delErr } = await supabase
+      .from('member_password_requests')
+      .delete()
+      .eq('member_id', member.id)
+      .eq('status', 'pending');
+
+    if (delErr) {
+      return respondError(500, 'Failed to cancel pending password request');
+    }
+
+    await memberAuditLog(member.id, 'PASSWORD_CHANGE_CANCELLED', { success: true, ip, userAgent: ua });
+    return respond(200, { success: true, message: 'Pending password request withdrawn.' });
   }
 
   return respondError(400, 'Invalid action');

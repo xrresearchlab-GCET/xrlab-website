@@ -400,7 +400,7 @@
     main.innerHTML = `
       ${m.must_change_password ? `
         <div class="admin-message" style="display:block;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#fcd34d;margin-bottom:18px">
-          <strong>Security Notice:</strong> You are still using your temporary password. Please visit <a href="#" id="goto-security-link" style="color:#fff;text-decoration:underline">Security</a> to set your personal password via email OTP.
+          <strong>Security Notice:</strong> You are still using your temporary password. Please visit <a href="#" id="goto-security-link" style="color:#fff;text-decoration:underline">Security</a> to submit a password change request for Admin approval.
         </div>
       ` : ''}
 
@@ -1788,28 +1788,69 @@
   }
 
   // =========================================================================
-  // 10. SECURITY: PASSWORD CHANGE WITH EMAIL OTP + LOGIN/LOGOUT LOGS
+  // 10. SECURITY: ADMIN-APPROVED PASSWORD CHANGE + LOGIN/LOGOUT LOGS
   // =========================================================================
-  function renderSecuritySection() {
+  async function renderSecuritySection() {
     const main = $('#portal-main');
     const logs = portalData?.activityLogs || [];
-    let pwdChallengeId = '';
-    let pendingNewPassword = '';
+
+    let latestRequest = portalData?.passwordRequest || null;
+    try {
+      const authRes = await apiCall('member-auth');
+      if (authRes && 'passwordRequest' in authRes) {
+        latestRequest = authRes.passwordRequest;
+        if (portalData) portalData.passwordRequest = latestRequest;
+      }
+    } catch (_) {}
+
+    function renderRequestBanner(req) {
+      if (!req) return '';
+      if (req.status === 'pending') {
+        return `
+          <div style="padding:14px 16px;margin-bottom:16px;background:rgba(245,158,11,0.10);border:1px solid rgba(245,158,11,0.35);color:#fcd34d;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <div>
+              <strong>⏳ Password Change Pending Admin Approval</strong>
+              <div style="font-size:12px;color:var(--cin-text-secondary);margin-top:3px">
+                Submitted ${formatDateTime(req.created_at)}${req.reason ? ` · Note: ${escapeHtml(req.reason)}` : ''}. Your new password will take effect once approved by the XR Lab Admin.
+              </div>
+            </div>
+            <button type="button" class="admin-btn admin-btn-ghost admin-btn-tiny" id="mpwd-withdraw-btn">Withdraw Request</button>
+          </div>
+        `;
+      }
+      if (req.status === 'approved') {
+        return `
+          <div class="admin-message success" style="display:block;margin-bottom:16px">
+            ✓ Your latest password change request was approved by ${escapeHtml(req.reviewed_by || 'Admin')} on ${formatDateTime(req.reviewed_at)}.
+          </div>
+        `;
+      }
+      if (req.status === 'rejected') {
+        return `
+          <div class="admin-message error" style="display:block;margin-bottom:16px">
+            ✕ Your previous password change request was declined by ${escapeHtml(req.reviewed_by || 'Admin')}${req.review_notes ? `: ${escapeHtml(req.review_notes)}` : '.'}
+          </div>
+        `;
+      }
+      return '';
+    }
 
     main.innerHTML = `
       <div class="admin-main-header">
         <div>
           <h1 class="admin-main-title">Security &amp; Activity Logs</h1>
-          <p class="admin-main-subtitle">OTP-VERIFIED PASSWORD CHANGE &amp; LOGIN/LOGOUT HISTORY</p>
+          <p class="admin-main-subtitle">ADMIN-APPROVED PASSWORD CHANGE &amp; LOGIN/LOGOUT HISTORY</p>
         </div>
       </div>
 
       <div class="admin-security-grid">
         <div class="admin-security-card" style="grid-column: 1 / -1">
-          <h3>🔐 Change Account Password (Email OTP Verification)</h3>
+          <h3>🔐 Change Account Password (Admin Approval)</h3>
           <p style="font-size:13px;color:var(--cin-text-secondary);margin-bottom:16px">
-            To update your password, verify your current password and enter the 6-digit OTP sent to <strong>${escapeHtml(portalData?.member?.email || 'your email')}</strong>.
+            Verify your current password and submit a new password for approval by the XR Lab Administrator. No email OTP is required.
           </p>
+
+          <div id="mpwd-status-banner">${renderRequestBanner(latestRequest)}</div>
 
           <div id="mpwd-step-1">
             <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:14px;margin-bottom:14px">
@@ -1825,23 +1866,14 @@
                 <label for="mpwd-confirm">Confirm New Password</label>
                 <input type="password" id="mpwd-confirm" placeholder="Confirm password">
               </div>
+              <div class="admin-field">
+                <label for="mpwd-reason">Reason / Note for Admin (optional)</label>
+                <input type="text" id="mpwd-reason" maxlength="200" placeholder="e.g. Replacing temporary password">
+              </div>
             </div>
             <div id="mpwd-err" class="admin-message error" style="display:none;margin-bottom:12px"></div>
-            <button type="button" class="admin-btn admin-btn-primary admin-btn-small" id="mpwd-req-btn">SEND OTP TO MY EMAIL</button>
-          </div>
-
-          <div id="mpwd-step-2" style="display:none;margin-top:16px;padding:18px;border-radius:10px;background:rgba(0,0,0,0.35);border:1px solid var(--cin-border)">
-            <p id="mpwd-otp-msg" style="font-size:13px;color:var(--cin-accent-bright);margin:0 0 12px"></p>
-            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-              <input type="text" id="mpwd-otp" maxlength="6" placeholder="123456" style="width:170px;font-family:var(--font-mono);font-size:18px;letter-spacing:0.2em;text-align:center">
-              <button type="button" class="admin-btn admin-btn-primary admin-btn-small" id="mpwd-ver-btn">VERIFY OTP &amp; UPDATE PASSWORD</button>
-              <button type="button" class="admin-btn admin-btn-ghost admin-btn-small" id="mpwd-cancel-btn">Cancel</button>
-            </div>
-            <div id="mpwd-otp-err" class="admin-message error" style="display:none;margin-top:10px"></div>
-          </div>
-
-          <div id="mpwd-step-3" style="display:none;margin-top:16px">
-            <div class="admin-message success" style="display:block">✓ Password updated successfully!</div>
+            <div id="mpwd-ok" class="admin-message success" style="display:none;margin-bottom:12px"></div>
+            <button type="button" class="admin-btn admin-btn-primary admin-btn-small" id="mpwd-req-btn">SUBMIT FOR ADMIN APPROVAL</button>
           </div>
         </div>
 
@@ -1861,12 +1893,37 @@
       </div>
     `;
 
+    function bindWithdraw() {
+      const wBtn = $('#mpwd-withdraw-btn');
+      if (!wBtn) return;
+      wBtn.addEventListener('click', async () => {
+        wBtn.disabled = true;
+        try {
+          await apiCall('member-auth', 'POST', { action: 'cancel_password_request' });
+          if (portalData) portalData.passwordRequest = null;
+          $('#mpwd-status-banner').innerHTML = '';
+          const okEl = $('#mpwd-ok');
+          okEl.textContent = 'Pending password request withdrawn.';
+          okEl.style.display = 'block';
+        } catch (err) {
+          const errEl = $('#mpwd-err');
+          errEl.textContent = err.message;
+          errEl.style.display = 'block';
+          wBtn.disabled = false;
+        }
+      });
+    }
+    bindWithdraw();
+
     $('#mpwd-req-btn').addEventListener('click', async () => {
       const cur = $('#mpwd-current').value;
       const np = $('#mpwd-new').value;
       const cp = $('#mpwd-confirm').value;
+      const reason = $('#mpwd-reason').value.trim();
       const errEl = $('#mpwd-err');
+      const okEl = $('#mpwd-ok');
       errEl.style.display = 'none';
+      okEl.style.display = 'none';
 
       if (!cur) { errEl.textContent = 'Enter your current password'; errEl.style.display = 'block'; return; }
       if (np.length < 8) { errEl.textContent = 'New password must be at least 8 characters'; errEl.style.display = 'block'; return; }
@@ -1874,63 +1931,29 @@
 
       const btn = $('#mpwd-req-btn');
       btn.disabled = true;
-      btn.textContent = 'SENDING OTP...';
+      btn.textContent = 'SUBMITTING REQUEST...';
       try {
         const res = await apiCall('member-auth', 'POST', {
-          action: 'request_password_otp',
+          action: 'request_password_change',
           currentPassword: cur,
+          newPassword: np,
+          reason,
         });
-        pwdChallengeId = res.challengeId;
-        pendingNewPassword = np;
-        $('#mpwd-otp-msg').textContent = `Enter the 6-digit OTP sent to ${res.maskedEmail || 'your email'}:`;
-        $('#mpwd-step-1').style.opacity = '0.5';
-        $('#mpwd-step-2').style.display = 'block';
-        $('#mpwd-otp').focus();
+        if (portalData) portalData.passwordRequest = res.request;
+        $('#mpwd-status-banner').innerHTML = renderRequestBanner(res.request);
+        bindWithdraw();
+        $('#mpwd-current').value = '';
+        $('#mpwd-new').value = '';
+        $('#mpwd-confirm').value = '';
+        $('#mpwd-reason').value = '';
+        okEl.textContent = '✓ Password change request submitted for Admin approval!';
+        okEl.style.display = 'block';
       } catch (err) {
         errEl.textContent = err.message;
         errEl.style.display = 'block';
       } finally {
         btn.disabled = false;
-        btn.textContent = 'SEND OTP TO MY EMAIL';
-      }
-    });
-
-    $('#mpwd-cancel-btn').addEventListener('click', () => {
-      $('#mpwd-step-2').style.display = 'none';
-      $('#mpwd-step-1').style.opacity = '1';
-      pwdChallengeId = '';
-      pendingNewPassword = '';
-    });
-
-    $('#mpwd-ver-btn').addEventListener('click', async () => {
-      const code = $('#mpwd-otp').value.trim();
-      const errEl = $('#mpwd-otp-err');
-      errEl.style.display = 'none';
-      if (!/^\d{6}$/.test(code)) {
-        errEl.textContent = 'Enter a valid 6-digit code';
-        errEl.style.display = 'block';
-        return;
-      }
-      const btn = $('#mpwd-ver-btn');
-      btn.disabled = true;
-      btn.textContent = 'VERIFYING...';
-      try {
-        await apiCall('member-auth', 'POST', {
-          action: 'verify_password_otp',
-          challengeId: pwdChallengeId,
-          code,
-          newPassword: pendingNewPassword,
-        });
-        $('#mpwd-step-1').style.display = 'none';
-        $('#mpwd-step-2').style.display = 'none';
-        $('#mpwd-step-3').style.display = 'block';
-        await refreshPortalData();
-      } catch (err) {
-        errEl.textContent = err.message;
-        errEl.style.display = 'block';
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'VERIFY OTP & UPDATE PASSWORD';
+        btn.textContent = 'SUBMIT FOR ADMIN APPROVAL';
       }
     });
   }

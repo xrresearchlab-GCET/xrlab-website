@@ -10,11 +10,10 @@
 
 const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
-const { Resend } = require('resend');
 const {
   getSupabase, respond, respondError, handleOptions,
   validateSession, validateCSRF, sanitizeText, validateUrl,
-  auditLog, getClientIP,
+  auditLog, memberAuditLog, getClientIP,
 } = require('./utils/shared');
 
 const SAFE_ADMIN_MEMBER_COLS = 'id, full_name, email, phone, role, tagline, about, status, is_lead, model_url, model_format, fallback_image_url, public_profile_url, show_email_publicly, display_order, joined_at, created_at, updated_at, created_by, member_code, member_type, department, roll_or_emp_id, account_active, must_change_password, last_login_at';
@@ -38,40 +37,6 @@ async function generateUniqueMemberCode(supabase, memberType = 'student') {
   return `XRL-${prefix}${year}-${Date.now().toString().slice(-4)}`;
 }
 
-async function sendCredentialsEmail(member, memberCode, plainPassword, event) {
-  if (!process.env.RESEND_API_KEY || !member.email) {
-    return { sent: false, reason: !member.email ? 'Member email missing' : 'RESEND_API_KEY not configured' };
-  }
-  const siteUrl = process.env.URL || (event.headers?.host ? `https://${event.headers.host}` : '');
-  const portalUrl = siteUrl ? `${siteUrl.replace(/\/$/, '')}/portal.html` : '/portal.html';
-  try {
-    const resend = new Resend(process.env.RESEND_API_KEY);
-    const fromEmail = process.env.RESEND_FROM_EMAIL || 'XR Research Lab <onboarding@resend.dev>';
-    const { error } = await resend.emails.send({
-      from: fromEmail,
-      to: [member.email.trim()],
-      subject: 'XR Research Lab — Your Student/Faculty Portal Credentials',
-      html: `
-        <div style="font-family:'Segoe UI',sans-serif;max-width:520px;margin:0 auto;padding:32px;background:#0a0d14;color:#f0f0f2;border-radius:12px;border:1px solid rgba(59,130,246,0.3);">
-          <h2 style="color:#60A5FA;margin-bottom:6px;font-size:18px;letter-spacing:0.05em;">XR RESEARCH LAB — MEMBER PORTAL</h2>
-          <p style="color:#9ca3af;font-size:13px;margin-bottom:20px;">Hello <strong style="color:#fff">${member.full_name}</strong>, your XR Research Lab member account has been created by the Lab Administrator.</p>
-          <div style="background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.25);border-radius:8px;padding:18px;margin-bottom:20px;font-size:13px;line-height:1.8;">
-            <div><span style="color:#9ca3af">Member ID:</span> <strong style="color:#60A5FA;font-family:'Courier New',monospace">${memberCode}</strong></div>
-            <div><span style="color:#9ca3af">Email:</span> <strong style="color:#f0f0f2">${member.email}</strong></div>
-            <div><span style="color:#9ca3af">Temporary Password:</span> <strong style="color:#34D399;font-family:'Courier New',monospace">${plainPassword}</strong></div>
-            <div><span style="color:#9ca3af">Portal Link:</span> <a href="${portalUrl}" style="color:#60A5FA">${portalUrl}</a></div>
-          </div>
-          <p style="color:#fbbf24;font-size:12px;line-height:1.6;">Please sign in using your Member ID (or Email) and temporary password, then go to <strong>Security</strong> in your dashboard to set your personal password via email OTP.</p>
-        </div>
-      `,
-    });
-    if (error) return { sent: false, reason: error.message || 'Resend rejected email' };
-    return { sent: true };
-  } catch (err) {
-    return { sent: false, reason: err.message };
-  }
-}
-
 exports.handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') return handleOptions();
 
@@ -87,6 +52,16 @@ exports.handler = async (event) => {
 
   // ── GET ──
   if (event.httpMethod === 'GET') {
+    if (params.resource === 'password_requests') {
+      const { data: reqs, error: reqErr } = await supabase
+        .from('member_password_requests')
+        .select('id, member_id, status, reason, review_notes, reviewed_by, reviewed_at, created_at, member:members(id, full_name, member_code, email, role, member_type, department)')
+        .order('created_at', { ascending: false })
+        .limit(100);
+      if (reqErr) return respondError(500, 'Failed to fetch password requests: ' + reqErr.message);
+      return respond(200, { password_requests: reqs || [] });
+    }
+
     if (params.id) {
       const { data, error } = await supabase
         .from('members')
@@ -102,7 +77,16 @@ exports.handler = async (event) => {
       .order('display_order', { ascending: true })
       .order('created_at', { ascending: false });
     if (error) return respondError(500, 'Failed to fetch members');
-    return respond(200, { members: data || [] });
+
+    let passwordRequests = [];
+    const { data: reqs } = await supabase
+      .from('member_password_requests')
+      .select('id, member_id, status, reason, review_notes, reviewed_by, reviewed_at, created_at, member:members(id, full_name, member_code, email, role, member_type, department)')
+      .order('created_at', { ascending: false })
+      .limit(100);
+    if (reqs) passwordRequests = reqs;
+
+    return respond(200, { members: data || [], password_requests: passwordRequests });
   }
 
   // Mutating operations require CSRF
@@ -131,9 +115,9 @@ exports.handler = async (event) => {
       return respond(200, { success: true, message: `Member ${newStatus === 'PAST' ? 'moved to past' : 'restored'}` });
     }
 
-    // Provision / reset portal login credentials for a member
+    // Provision / reset portal login credentials for a member (no email sent)
     if (body._action === 'provision_login') {
-      const { id, password, send_email } = body;
+      const { id, password } = body;
       if (!id) return respondError(400, 'Member ID required');
 
       const { data: existing, error: fetchErr } = await supabase
@@ -143,7 +127,6 @@ exports.handler = async (event) => {
         .single();
 
       if (fetchErr || !existing) return respondError(404, 'Member not found');
-      if (!existing.email) return respondError(400, 'Member must have an email address before creating login credentials');
 
       const plainPassword = (typeof password === 'string' && password.trim().length >= 8)
         ? password.trim()
@@ -171,14 +154,9 @@ exports.handler = async (event) => {
 
       if (updErr) return respondError(500, 'Failed to provision credentials: ' + updErr.message);
 
-      let emailResult = { sent: false, reason: 'Email sending skipped' };
-      if (send_email !== false) {
-        emailResult = await sendCredentialsEmail(updated, memberCode, plainPassword, event);
-      }
-
       await auditLog('MEMBER_LOGIN_PROVISIONED', {
         success: true, ip, userAgent: ua,
-        details: { memberId: id, memberCode, emailSent: emailResult.sent },
+        details: { memberId: id, memberCode },
       });
 
       return respond(200, {
@@ -186,9 +164,89 @@ exports.handler = async (event) => {
         member: updated,
         member_code: memberCode,
         temporary_password: plainPassword,
-        email_sent: emailResult.sent,
-        email_error: emailResult.sent ? null : emailResult.reason,
       });
+    }
+
+    // Admin approval / rejection of member password-change requests
+    if (body._action === 'review_password_request') {
+      const { request_id, decision, review_notes } = body;
+      if (!request_id) return respondError(400, 'Request ID required');
+      if (!['approve', 'reject'].includes(decision)) {
+        return respondError(400, 'Decision must be approve or reject');
+      }
+
+      const { data: reqRow, error: reqFindErr } = await supabase
+        .from('member_password_requests')
+        .select('*')
+        .eq('id', request_id)
+        .single();
+
+      if (reqFindErr || !reqRow) return respondError(404, 'Password request not found');
+      if (reqRow.status !== 'pending') {
+        return respondError(400, `Request has already been ${reqRow.status}`);
+      }
+
+      const nowIso = new Date().toISOString();
+      const note = sanitizeText(review_notes, 500) || null;
+      const reviewer = session.email || 'Admin';
+
+      if (decision === 'approve') {
+        const { error: memUpdErr } = await supabase
+          .from('members')
+          .update({
+            password_hash: reqRow.new_password_hash,
+            must_change_password: false,
+          })
+          .eq('id', reqRow.member_id);
+
+        if (memUpdErr) return respondError(500, 'Failed to apply approved password');
+
+        const { data: updatedReq, error: reqUpdErr } = await supabase
+          .from('member_password_requests')
+          .update({
+            status: 'approved',
+            review_notes: note,
+            reviewed_by: reviewer,
+            reviewed_at: nowIso,
+          })
+          .eq('id', request_id)
+          .select('id, member_id, status, reason, review_notes, reviewed_by, reviewed_at, created_at')
+          .single();
+
+        if (reqUpdErr) return respondError(500, 'Password updated, but failed to update request status');
+
+        await memberAuditLog(reqRow.member_id, 'PASSWORD_CHANGE_APPROVED', {
+          success: true, ip, userAgent: ua, details: { requestId: request_id, reviewedBy: reviewer },
+        });
+        await auditLog('MEMBER_PASSWORD_APPROVED', {
+          success: true, ip, userAgent: ua, details: { memberId: reqRow.member_id, requestId: request_id },
+        });
+
+        return respond(200, { success: true, request: updatedReq, message: 'Password change approved and applied.' });
+      } else {
+        const { data: updatedReq, error: reqUpdErr } = await supabase
+          .from('member_password_requests')
+          .update({
+            status: 'rejected',
+            review_notes: note,
+            reviewed_by: reviewer,
+            reviewed_at: nowIso,
+          })
+          .eq('id', request_id)
+          .select('id, member_id, status, reason, review_notes, reviewed_by, reviewed_at, created_at')
+          .single();
+
+        if (reqUpdErr) return respondError(500, 'Failed to reject password request');
+
+        await memberAuditLog(reqRow.member_id, 'PASSWORD_CHANGE_REJECTED', {
+          success: false, ip, userAgent: ua, details: { requestId: request_id, reviewedBy: reviewer, note },
+        });
+        await auditLog('MEMBER_PASSWORD_REJECTED', {
+          success: true, ip, userAgent: ua, details: { memberId: reqRow.member_id, requestId: request_id },
+        });
+
+        return respond(200, { success: true, request: updatedReq, message: 'Password change request rejected.' });
+      }
     }
 
     // Toggle member portal access
@@ -238,13 +296,6 @@ exports.handler = async (event) => {
 
     let provisioned = null;
     if (body.create_login === true) {
-      if (!data.email) {
-        return respond(201, {
-          success: true,
-          member: data,
-          warning: 'Member created, but login credentials were not created because email is empty.',
-        });
-      }
       const plainPassword = (typeof body.initial_password === 'string' && body.initial_password.trim().length >= 8)
         ? body.initial_password.trim()
         : crypto.randomBytes(6).toString('base64url') + '!' + crypto.randomInt(10, 99);
@@ -263,12 +314,9 @@ exports.handler = async (event) => {
         .select(SAFE_ADMIN_MEMBER_COLS)
         .single();
 
-      const emailResult = await sendCredentialsEmail(credMember || data, memberCode, plainPassword, event);
       provisioned = {
         member_code: memberCode,
         temporary_password: plainPassword,
-        email_sent: emailResult.sent,
-        email_error: emailResult.sent ? null : emailResult.reason,
       };
       await auditLog('MEMBER_CREATED', { success: true, ip, userAgent: ua, details: { memberId: data.id, name: data.full_name, memberCode } });
       return respond(201, { success: true, member: credMember || data, provisioned });

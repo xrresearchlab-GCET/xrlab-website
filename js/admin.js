@@ -22,6 +22,7 @@
   let allMilestones = [];
   let editingMilestoneId = null;
   let allMembers = [];
+  let allPasswordRequests = [];
   let editingMember = null;
   let membersTab = 'PRESENT';
   let allCourses = [];
@@ -548,6 +549,7 @@
       allProjects = projData.status === 'fulfilled' ? (projData.value.projects || []) : [];
       allMilestones = mileData.status === 'fulfilled' ? (mileData.value.milestones || []) : [];
       allMembers = memData.status === 'fulfilled' ? (memData.value.members || []) : [];
+      allPasswordRequests = memData.status === 'fulfilled' ? (memData.value.password_requests || []) : [];
       allCourses = courseData.status === 'fulfilled' ? (courseData.value.courses || []) : [];
       allResearch = resData.status === 'fulfilled' ? (resData.value.research || []) : [];
 
@@ -565,7 +567,9 @@
     const presentMembers = allMembers.filter(m => m.status === 'PRESENT').length;
     const publishedCourses = allCourses.filter(c => c.status === 'published').length;
     const publishedResearch = allResearch.filter(r => r.publication_status === 'published').length;
-    const pendingApprovals = allProjects.filter(p => p.approval_status === 'pending').length;
+    const pendingProjects = allProjects.filter(p => p.approval_status === 'pending').length;
+    const pendingPwdReqs = allPasswordRequests.filter(r => r.status === 'pending').length;
+    const pendingApprovals = pendingProjects + pendingPwdReqs;
 
     const appBadge = $('#admin-approvals-badge');
     if (appBadge) {
@@ -2246,6 +2250,7 @@
     try {
       const res = await apiCall('admin-members');
       allMembers = res.members || [];
+      allPasswordRequests = res.password_requests || [];
       renderLeadBanner();
       renderMembersList();
     } catch (err) {
@@ -2449,8 +2454,8 @@
                 <label class="admin-toggle" style="display:flex;align-items:center;gap:12px;cursor:pointer;margin-bottom:10px">
                   <input type="checkbox" id="mem-create-login" checked>
                   <div>
-                    <strong style="color:var(--cin-text);font-size:13px">🔑 Create Portal Login Pass &amp; Email Credentials</strong>
-                    <div style="font-size:11px;color:var(--cin-text-secondary)">Generates Member ID + password and emails them to the member's shared email address.</div>
+                    <strong style="color:var(--cin-text);font-size:13px">🔑 Create Portal Login Credentials</strong>
+                    <div style="font-size:11px;color:var(--cin-text-secondary)">Generates Member ID &amp; temporary password for Admin to share directly (no email sent).</div>
                   </div>
                 </label>
                 <div id="mem-initial-pwd-wrap">
@@ -2618,9 +2623,9 @@
         const res = await apiCall('admin-members', 'POST', payload);
         msg.className = 'admin-message success';
         if (res.provisioned) {
-          msg.innerHTML = `Member added &amp; Portal Login Created!<br>Member ID: <strong>${escapeHtml(res.provisioned.member_code)}</strong> · Temp Password: <strong>${escapeHtml(res.provisioned.temporary_password)}</strong><br>${res.provisioned.email_sent ? '✓ Credentials emailed to member.' : `⚠️ Email not sent (${escapeHtml(res.provisioned.email_error || 'check Resend')}) — share these credentials manually.`}`;
+          msg.innerHTML = `Member added &amp; Portal Login Created!<br>Member ID: <strong>${escapeHtml(res.provisioned.member_code)}</strong> · Temp Password: <strong>${escapeHtml(res.provisioned.temporary_password)}</strong><br><span style="font-size:12px;opacity:0.9">Please share these credentials directly with the member (no email was sent).</span>`;
           msg.style.display = 'block';
-          setTimeout(() => loadMembers(payload.status), 4500);
+          setTimeout(() => loadMembers(payload.status), 5500);
         } else {
           msg.textContent = res.warning || 'Member added successfully!';
           msg.style.display = 'block';
@@ -3752,15 +3757,16 @@
     main.innerHTML = `
       <div class="admin-main-header">
         <div>
-          <h1 class="admin-main-title">Project Approvals</h1>
-          <p class="admin-main-subtitle">REVIEW &amp; VERIFY STUDENT / FACULTY SUBMITTED PROJECTS</p>
+          <h1 class="admin-main-title">Approvals Center</h1>
+          <p class="admin-main-subtitle">REVIEW PROJECT PROPOSALS &amp; MEMBER PASSWORD CHANGE REQUESTS</p>
         </div>
       </div>
 
       <div class="admin-tabs" id="approvals-tabs">
-        <button class="admin-tab ${approvalsTab === 'pending' ? 'active' : ''}" data-tab="pending">PENDING REVIEW</button>
-        <button class="admin-tab ${approvalsTab === 'approved' ? 'active' : ''}" data-tab="approved">APPROVED</button>
-        <button class="admin-tab ${approvalsTab === 'rejected' ? 'active' : ''}" data-tab="rejected">REJECTED</button>
+        <button class="admin-tab ${approvalsTab === 'pending' ? 'active' : ''}" data-tab="pending">PENDING PROJECTS</button>
+        <button class="admin-tab ${approvalsTab === 'passwords' ? 'active' : ''}" data-tab="passwords">PASSWORD REQUESTS</button>
+        <button class="admin-tab ${approvalsTab === 'approved' ? 'active' : ''}" data-tab="approved">APPROVED PROJECTS</button>
+        <button class="admin-tab ${approvalsTab === 'rejected' ? 'active' : ''}" data-tab="rejected">REJECTED PROJECTS</button>
       </div>
 
       <div id="approvals-list">
@@ -3778,13 +3784,19 @@
     });
 
     try {
-      const res = await apiCall('admin-projects');
-      allProjects = res.projects || [];
-      const pendingCount = allProjects.filter(p => p.approval_status === 'pending').length;
+      const [projRes, memRes] = await Promise.all([
+        apiCall('admin-projects'),
+        apiCall('admin-members?resource=password_requests'),
+      ]);
+      allProjects = projRes.projects || [];
+      allPasswordRequests = memRes.password_requests || [];
+      const pendingProjCount = allProjects.filter(p => p.approval_status === 'pending').length;
+      const pendingPwdCount = allPasswordRequests.filter(r => r.status === 'pending').length;
+      const totalPending = pendingProjCount + pendingPwdCount;
       const appBadge = $('#admin-approvals-badge');
       if (appBadge) {
-        appBadge.textContent = pendingCount;
-        appBadge.style.display = pendingCount > 0 ? 'inline-block' : 'none';
+        appBadge.textContent = totalPending;
+        appBadge.style.display = totalPending > 0 ? 'inline-block' : 'none';
       }
       renderApprovalsList();
     } catch (err) {
@@ -3795,6 +3807,49 @@
   function renderApprovalsList() {
     const listEl = $('#approvals-list');
     if (!listEl) return;
+
+    if (approvalsTab === 'passwords') {
+      if (!allPasswordRequests.length) {
+        listEl.innerHTML = `
+          <div class="admin-empty-state">
+            <h3>No password change requests</h3>
+            <p>Member requests to update their portal password will appear here for approval.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = allPasswordRequests.map(r => {
+        const mem = r.member || {};
+        const statusColor = r.status === 'pending' ? '#fcd34d' : (r.status === 'approved' ? '#34d399' : '#f87171');
+        return `
+          <div class="admin-security-card" style="margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
+              <div style="flex:1;min-width:240px">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+                  <strong style="font-size:16px;color:var(--cin-text)">${escapeHtml(mem.full_name || 'Member')}</strong>
+                  ${mem.member_code ? `<span class="admin-status-badge">${escapeHtml(mem.member_code)}</span>` : ''}
+                  <span class="admin-status-badge" style="color:${statusColor};border-color:${statusColor}">${escapeHtml(r.status.toUpperCase())}</span>
+                </div>
+                <div style="font-size:12px;color:var(--cin-text-dim);margin-bottom:6px">
+                  ${escapeHtml(mem.role || '')}${mem.department ? ` · ${escapeHtml(mem.department)}` : ''} · Requested ${formatDateTime(r.created_at)}
+                </div>
+                ${r.reason ? `<p style="font-size:13px;color:var(--cin-text-secondary);margin:0 0 6px">Member note: ${escapeHtml(r.reason)}</p>` : ''}
+                ${r.review_notes ? `<div style="font-size:12px;color:#fcd34d">Admin note: ${escapeHtml(r.review_notes)}</div>` : ''}
+                ${r.reviewed_at ? `<div style="font-size:11px;color:var(--cin-text-dim);margin-top:4px">Reviewed by ${escapeHtml(r.reviewed_by || 'Admin')} on ${formatDateTime(r.reviewed_at)}</div>` : ''}
+              </div>
+              ${r.status === 'pending' ? `
+                <div style="display:flex;gap:8px;flex-shrink:0">
+                  <button class="admin-btn admin-btn-primary admin-btn-tiny" onclick="window.adminApp.reviewPasswordRequest('${r.id}', 'approve')">✓ Approve Password</button>
+                  <button class="admin-btn admin-btn-danger admin-btn-tiny" onclick="window.adminApp.reviewPasswordRequest('${r.id}', 'reject')">✕ Reject</button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+      return;
+    }
 
     const filtered = allProjects.filter(p => (p.approval_status || 'approved') === approvalsTab);
     if (!filtered.length) {
@@ -3993,12 +4048,25 @@
       alert('Error: ' + err.message);
     }
   };
-  window.adminApp.provisionMemberLogin = async (id, name, email) => {
-    if (!email) {
-      alert(`Please edit "${name}" and add their email address first so credentials can be sent.`);
-      return;
+  window.adminApp.reviewPasswordRequest = async (requestId, decision) => {
+    let reviewNotes = '';
+    if (decision === 'reject') {
+      reviewNotes = prompt('Optional reason for declining this password change request:') || '';
     }
-    const pwd = prompt(`Create / Reset portal password for ${name} (${email}).\nLeave blank to auto-generate a secure password (min 8 chars if entered):`, '');
+    try {
+      await apiCall('admin-members', 'POST', {
+        _action: 'review_password_request',
+        request_id: requestId,
+        decision,
+        review_notes: reviewNotes,
+      });
+      loadApprovals('passwords');
+    } catch (err) {
+      alert('Error: ' + err.message);
+    }
+  };
+  window.adminApp.provisionMemberLogin = async (id, name, email) => {
+    const pwd = prompt(`Create / Reset portal password for ${name}${email ? ` (${email})` : ''}.\nLeave blank to auto-generate a secure password (min 8 chars if entered):`, '');
     if (pwd === null) return;
     if (pwd.trim() && pwd.trim().length < 8) {
       alert('Password must be at least 8 characters (or leave blank to auto-generate).');
@@ -4009,15 +4077,12 @@
         _action: 'provision_login',
         id,
         password: pwd.trim() || undefined,
-        send_email: true,
       });
       alert(
         `Portal Login Ready for ${name}!\n\n` +
         `Member ID: ${res.member_code}\n` +
-        `Temporary Password: ${res.temporary_password}\n` +
-        (res.email_sent
-          ? `✓ Credentials emailed to ${email}`
-          : `⚠️ Email could not be sent (${res.email_error || 'check Resend'}). Please share these credentials with the member.`)
+        `Temporary Password: ${res.temporary_password}\n\n` +
+        `Share these credentials directly with the member (no email was sent).`
       );
       loadMembers(membersTab);
     } catch (err) {

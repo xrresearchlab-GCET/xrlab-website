@@ -1180,6 +1180,23 @@ CREATE TABLE IF NOT EXISTS member_auth_challenges (
 CREATE INDEX IF NOT EXISTS idx_member_auth_challenges_member ON member_auth_challenges(member_id);
 CREATE INDEX IF NOT EXISTS idx_member_auth_challenges_expires ON member_auth_challenges(expires_at);
 
+-- Member Password-Change Requests (Admin Approval Workflow)
+CREATE TABLE IF NOT EXISTS member_password_requests (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  member_id UUID NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  new_password_hash TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending'
+    CHECK (status IN ('pending', 'approved', 'rejected')),
+  reason TEXT,
+  review_notes TEXT,
+  reviewed_by TEXT,
+  reviewed_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_member_pwd_req_member ON member_password_requests(member_id, status);
+CREATE INDEX IF NOT EXISTS idx_member_pwd_req_status ON member_password_requests(status, created_at DESC);
+
 -- Member Attendance & Work Sessions (In/Out Time, College vs WFH, Work Details)
 CREATE TABLE IF NOT EXISTS member_attendance (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -1293,6 +1310,11 @@ CREATE POLICY "Service role access deadline_collaborators" ON deadline_collabora
 ALTER TABLE member_activity_logs ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Service role access member_activity_logs" ON member_activity_logs;
 CREATE POLICY "Service role access member_activity_logs" ON member_activity_logs
+  FOR ALL TO service_role USING (true) WITH CHECK (true);
+
+ALTER TABLE member_password_requests ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Service role access member_password_requests" ON member_password_requests;
+CREATE POLICY "Service role access member_password_requests" ON member_password_requests
   FOR ALL TO service_role USING (true) WITH CHECK (true);
 
 

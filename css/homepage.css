@@ -569,17 +569,6 @@ button {
   transition: background 0.35s ease, box-shadow 0.35s ease, backdrop-filter 0.35s ease, opacity 0.55s var(--cin-ease), transform 0.55s var(--cin-ease);
 }
 
-body.holo-entry-active .cin-header {
-  opacity: 0;
-  transform: translateY(-16px);
-  pointer-events: none;
-}
-
-body.holo-entry-active .noomo-scroll-hud {
-  opacity: 0;
-  pointer-events: none;
-}
-
 .cin-header.scrolled {
   background: rgba(3, 5, 10, 0.84);
   backdrop-filter: blur(18px);
@@ -889,108 +878,8 @@ body.holo-entry-active .noomo-scroll-hud {
 
 
 /* ==========================================================================
-   3. HOLOGRAPHIC 3D ENTRY STAGE + FULLSCREEN AIR PARTICLE CONTAINER + HERO
+   3. FULLSCREEN AIR PARTICLE CONTAINER + TEXT HERO + 3D GEODESIC HORIZON
    ========================================================================== */
-
-/* Entry Runway Spacer at top of index.html: at scrollY=0, ONLY the 3D hologram appears */
-.holo-entry-stage {
-  position: relative;
-  width: 100%;
-  height: 85vh;
-  min-height: 540px;
-  z-index: 1;
-  pointer-events: none;
-}
-
-/* Fixed Sketchfab VIVE Focus ONE Hologram Stage */
-.holo-sketchfab-stage {
-  position: fixed;
-  inset: 0;
-  z-index: 8;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  transition: opacity 0.25s linear, visibility 0.25s linear;
-  will-change: opacity, transform;
-}
-
-.holo-sketchfab-stage.is-scattered {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.holo-sketchfab-frame-wrap {
-  position: relative;
-  width: min(92vw, 1080px);
-  height: min(82vh, 780px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.holo-sketchfab-frame-wrap iframe {
-  width: 100%;
-  height: 100%;
-  border: 0;
-  background: transparent;
-  display: block;
-}
-
-/* Transparent overlay above Sketchfab iframe so mousemove, wheel, and left-click never get trapped */
-.holo-mouse-catcher {
-  position: fixed;
-  inset: 0;
-  z-index: 9;
-  background: transparent;
-  pointer-events: auto;
-}
-
-.holo-sketchfab-stage.is-scattered .holo-mouse-catcher {
-  pointer-events: none;
-}
-
-/* Subtle bottom scroll cue on entry screen only */
-.holo-scroll-cue {
-  position: fixed;
-  left: 50%;
-  bottom: 26px;
-  transform: translateX(-50%);
-  z-index: 14;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  pointer-events: none;
-  opacity: 0.48;
-  transition: opacity 0.35s ease, transform 0.35s ease;
-}
-
-.holo-scroll-cue-label {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.26em;
-  text-transform: uppercase;
-  color: var(--noomo-butter);
-}
-
-.holo-scroll-cue-line {
-  width: 1px;
-  height: 28px;
-  background: linear-gradient(to bottom, var(--noomo-pink), transparent);
-  animation: holoCuePulse 2s ease-in-out infinite;
-}
-
-@keyframes holoCuePulse {
-  0%, 100% { transform: scaleY(0.75); opacity: 0.35; }
-  50% { transform: scaleY(1.1); opacity: 0.9; }
-}
-
-.holo-scroll-cue.is-hidden {
-  opacity: 0;
-  transform: translate(-50%, 12px);
-}
 
 /* Fullscreen Fixed Air-Particle Canvas (Screen = Container) */
 #holo-particles-canvas {
@@ -1001,19 +890,6 @@ body.holo-entry-active .noomo-scroll-hud {
   pointer-events: none;
   z-index: 15;
   display: block;
-}
-
-/* Homepage Shell opens smoothly as vertices scatter */
-.holo-homepage-shell {
-  position: relative;
-  z-index: 5;
-  transition: opacity 0.55s var(--cin-ease), transform 0.65s var(--cin-ease);
-}
-
-body.holo-entry-active .holo-homepage-shell {
-  opacity: 0;
-  transform: translateY(36px);
-  pointer-events: none;
 }
 
 .cin-intro-section {
@@ -1029,16 +905,7 @@ body.holo-entry-active .holo-homepage-shell {
   background: transparent;
   overflow: hidden;
   text-align: left;
-}
-
-.vr-hero-canvas-wrap {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  width: 100%;
-  height: 100%;
-  background: transparent;
-  pointer-events: none;
+  perspective: 1200px;
 }
 
 .intro-container {
@@ -1051,6 +918,53 @@ body.holo-entry-active .holo-homepage-shell {
   flex-direction: column;
   align-items: flex-start;
   pointer-events: none;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+/* 3D Geodesic Earth-Curvature Horizon Scroll Bridge (Left End -> Right End) */
+.geodesic-horizon-bridge {
+  position: relative;
+  z-index: 3;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  height: clamp(130px, 17vw, 230px);
+  margin-top: -72px;
+  margin-bottom: -24px;
+  pointer-events: none;
+  overflow: visible;
+  perspective: 1100px;
+}
+
+.geodesic-3d-stage {
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform-origin: center bottom;
+  will-change: transform, opacity;
+}
+
+.geodesic-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.geodesic-arc-text {
+  text-transform: uppercase;
+  text-shadow: 0 0 18px rgba(56, 232, 255, 0.35);
+}
+
+@media (max-width: 768px) {
+  .geodesic-horizon-bridge {
+    height: 120px;
+    margin-top: -48px;
+  }
+  .geodesic-arc-text {
+    font-size: 13px;
+    letter-spacing: 3.5px;
+  }
 }
 
 .intro-actions a,
@@ -1103,13 +1017,6 @@ body.holo-entry-active .holo-homepage-shell {
   opacity: 0;
   transform: translateY(18px);
   animation: cinFadeUp 0.8s var(--cin-ease) 0.2s forwards;
-}
-
-body.holo-entry-active .intro-headline,
-body.holo-entry-active .intro-lead,
-body.holo-entry-active .intro-actions {
-  animation: none;
-  opacity: 0;
 }
 
 /* Minimal Lead */
