@@ -462,6 +462,156 @@
       }
     }
 
+    // -----------------------------------------------------------------------
+    // D2. VISIBLE UI WALL COLLIDERS (TEXT, BOXES, CARDS, IMAGES)
+    // -----------------------------------------------------------------------
+    const BOX_WALL_SELECTOR = [
+      '.cin-brand',
+      '.cin-nav-links',
+      '.cin-hamburger',
+      '#noomo-scroll-hud',
+      '.intro-actions a',
+      '.xr-sel-box',
+      '.about-index-grid',
+      '.institution-lead-card',
+      '.member-card',
+      '.about-team-filter-btn',
+      '.ps-sim-hero',
+      '.ps-card',
+      '.ps-back-btn',
+      '.ps-empty-box',
+      '.op-card',
+      '.timeline-card',
+      '.event-card',
+      '#events-empty',
+      '#res-search',
+      '.subpage-card',
+      '.sp-content-sections img',
+      '.cin-footer-brand',
+      '.cin-footer-info',
+      '.cin-footer-contact',
+      '.cin-footer-social'
+    ].join(',');
+
+    const TEXT_WALL_SELECTOR = [
+      '.noomo-bracket-tag',
+      '.intro-headline',
+      '.intro-lead',
+      '.about-hero-title',
+      '.about-hero-tag',
+      '.section-title',
+      '.ps-header-hero h2',
+      '.ps-header-lead',
+      '.ps-section-title',
+      '.ps-clean-title',
+      '.ps-clean-desc',
+      '.subpage-title',
+      '.subpage-lead',
+      '.noomo-marquee-item'
+    ].join(',');
+
+    let cachedBoxEls = [];
+    let cachedTextEls = [];
+    let activeWalls = [];
+    let lastDomScanTime = -1000;
+    let lastWallUpdateTime = -1000;
+    let wallsDirty = true;
+
+    function refreshWallElements() {
+      cachedBoxEls = Array.from(document.querySelectorAll(BOX_WALL_SELECTOR));
+      cachedTextEls = Array.from(document.querySelectorAll(TEXT_WALL_SELECTOR));
+    }
+    refreshWallElements();
+
+    if ('MutationObserver' in window) {
+      const mo = new MutationObserver(() => {
+        lastDomScanTime = -1000;
+        wallsDirty = true;
+      });
+      mo.observe(document.body, { childList: true, subtree: true });
+    }
+
+    function updateActiveWalls(now) {
+      if (document.body.classList.contains('holo-entry-active')) {
+        activeWalls = [];
+        return;
+      }
+
+      if (now - lastDomScanTime > 900) {
+        refreshWallElements();
+        lastDomScanTime = now;
+      }
+
+      if (!wallsDirty && now - lastWallUpdateTime < 65) {
+        return;
+      }
+      wallsDirty = false;
+      lastWallUpdateTime = now;
+
+      const nextWalls = [];
+      const range = document.createRange ? document.createRange() : null;
+
+      // 1. Solid boxes, cards, buttons, inputs, nav & HUD
+      for (let i = 0; i < cachedBoxEls.length; i++) {
+        const el = cachedBoxEls[i];
+        if (!el || !el.isConnected) continue;
+        // Skip hidden elements
+        if (el.offsetParent === null && getComputedStyle(el).position !== 'fixed') continue;
+        const r = el.getBoundingClientRect();
+        if (r.width < 4 || r.height < 4) continue;
+        if (r.bottom < -30 || r.top > height + 30 || r.right < -30 || r.left > width + 30) continue;
+        const st = getComputedStyle(el);
+        if (st.visibility === 'hidden' || parseFloat(st.opacity) < 0.08) continue;
+
+        nextWalls.push({
+          left: r.left,
+          top: r.top,
+          right: r.right,
+          bottom: r.bottom
+        });
+      }
+
+      // 2. Tight line-level text bounds via Range.getClientRects()
+      for (let i = 0; i < cachedTextEls.length; i++) {
+        const el = cachedTextEls[i];
+        if (!el || !el.isConnected) continue;
+        if (el.offsetParent === null) continue;
+        const outer = el.getBoundingClientRect();
+        if (outer.width < 4 || outer.height < 4) continue;
+        if (outer.bottom < -30 || outer.top > height + 30 || outer.right < -30 || outer.left > width + 30) continue;
+        const st = getComputedStyle(el);
+        if (st.visibility === 'hidden' || parseFloat(st.opacity) < 0.08) continue;
+
+        if (range) {
+          try {
+            range.selectNodeContents(el);
+            const rects = range.getClientRects();
+            for (let j = 0; j < rects.length; j++) {
+              const cr = rects[j];
+              if (cr.width < 4 || cr.height < 4) continue;
+              if (cr.bottom < -20 || cr.top > height + 20 || cr.right < -20 || cr.left > width + 20) continue;
+              nextWalls.push({
+                left: cr.left,
+                top: cr.top,
+                right: cr.right,
+                bottom: cr.bottom
+              });
+            }
+            continue;
+          } catch (_) {}
+        }
+
+        nextWalls.push({
+          left: outer.left,
+          top: outer.top,
+          right: outer.right,
+          bottom: outer.bottom
+        });
+      }
+
+      activeWalls = nextWalls;
+    }
+
     let pendingScrollDelta = 0;
 
     function handleScroll() {
@@ -469,6 +619,7 @@
       const delta = sy - lastScrollY;
       lastScrollY = sy;
       pendingScrollDelta += delta;
+      wallsDirty = true;
 
       scatterThreshold = Math.max(240, Math.min(height * 0.55, 520));
       targetScatter = initialHash && sy < 10 ? 1 : clamp(sy / scatterThreshold, 0, 1);
@@ -486,6 +637,7 @@
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', () => {
       resizeCanvas();
+      wallsDirty = true;
       scatterThreshold = Math.max(240, Math.min(height * 0.55, 520));
     }, { passive: true });
 
@@ -586,6 +738,12 @@
       const margin = 6;
       const drag = Math.pow(0.992, dt * 60);
 
+      if (isFreeAir) {
+        updateActiveWalls(now);
+      } else {
+        activeWalls = [];
+      }
+
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
 
@@ -657,7 +815,39 @@
           p.x += p.vx * dt;
           p.y += p.vy * dt;
 
-          // 4. Screen acts as a closed air-particle container (energetic elastic wall bounce)
+          // 4. Visible UI info blocks (text, boxes, cards, pictures) act as solid walls
+          const wallPad = p.size + 4;
+          for (let wIdx = 0; wIdx < activeWalls.length; wIdx++) {
+            const w = activeWalls[wIdx];
+            const wl = w.left - wallPad;
+            const wr = w.right + wallPad;
+            const wt = w.top - wallPad;
+            const wb = w.bottom + wallPad;
+
+            if (p.x > wl && p.x < wr && p.y > wt && p.y < wb) {
+              const dL = p.x - wl;
+              const dR = wr - p.x;
+              const dT = p.y - wt;
+              const dB = wb - p.y;
+              const minD = Math.min(dL, dR, dT, dB);
+
+              if (minD === dL) {
+                p.x = wl;
+                p.vx = -Math.abs(p.vx) * 0.84 - 16;
+              } else if (minD === dR) {
+                p.x = wr;
+                p.vx = Math.abs(p.vx) * 0.84 + 16;
+              } else if (minD === dT) {
+                p.y = wt;
+                p.vy = -Math.abs(p.vy) * 0.84 - 16;
+              } else {
+                p.y = wb;
+                p.vy = Math.abs(p.vy) * 0.84 + 16;
+              }
+            }
+          }
+
+          // 5. Screen acts as a closed air-particle container (energetic elastic wall bounce)
           if (p.x < margin) {
             p.x = margin;
             p.vx = Math.abs(p.vx) * 0.88 + 18;
@@ -672,6 +862,17 @@
             p.y = height - margin;
             p.vy = -Math.abs(p.vy) * 0.88 - 18;
           }
+
+          // Guarantee no particle renders inside any visible info box/text/photo
+          let occluded = false;
+          for (let wIdx = 0; wIdx < activeWalls.length; wIdx++) {
+            const w = activeWalls[wIdx];
+            if (p.x > w.left && p.x < w.right && p.y > w.top && p.y < w.bottom) {
+              occluded = true;
+              break;
+            }
+          }
+          if (occluded) continue;
         }
 
         // Pure white particle luminance
