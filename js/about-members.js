@@ -61,10 +61,10 @@
 
     if (!filtered || filtered.length === 0) {
       gridEl.innerHTML = `
-        <div style="grid-column: 1 / -1; text-align: center; padding: 48px 24px; background: rgba(25, 0, 3, 0.72); border: 1px solid rgba(156, 0, 18, 0.35); border-radius: 16px; color: var(--cin-text-secondary, #ffccd2);">
+        <div style="grid-column: 1 / -1; text-align: center; padding: 48px 24px; background: rgba(10, 14, 24, 0.4); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px; color: var(--cin-text-secondary, #94a3b8);">
           <div style="font-size: 28px; margin-bottom: 12px;">👥</div>
           <h4 style="color: #fff; font-size: 16px; margin: 0 0 6px;">No members listed in this category</h4>
-          <p style="font-size: 13px; margin: 0; color: var(--cin-text-dim, #ff99a5);">Active and alumni members can be added and managed via the XR Lab Admin Panel.</p>
+          <p style="font-size: 13px; margin: 0; color: var(--cin-text-dim, #64748b);">Active and alumni members can be added and managed via the XR Lab Admin Panel.</p>
         </div>
       `;
       return;

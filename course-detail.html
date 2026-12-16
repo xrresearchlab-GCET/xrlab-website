@@ -31,12 +31,12 @@
       align-items: center;
       gap: 8px;
       padding: 6px 14px;
-      background: rgba(208, 0, 24, 0.16);
-      border: 1px solid rgba(208, 0, 24, 0.45);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
       border-radius: 20px;
       font-family: var(--font-mono);
       font-size: 11px;
-      color: #ff2e46;
+      color: #38bdf8;
       margin-bottom: 20px;
     }
 
@@ -88,8 +88,8 @@
     }
 
     .course-section-block {
-      background: linear-gradient(160deg, rgba(51, 0, 6, 0.56) 0%, rgba(25, 0, 3, 0.86) 100%);
-      border: 1px solid rgba(156, 0, 18, 0.36);
+      background: rgba(14, 18, 28, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.06);
       border-radius: 14px;
       padding: 28px;
       margin-bottom: 24px;
@@ -107,8 +107,8 @@
     }
 
     .lesson-item-card {
-      background: rgba(25, 0, 3, 0.65);
-      border: 1px solid rgba(156, 0, 18, 0.28);
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.06);
       border-radius: 10px;
       padding: 18px;
       margin-bottom: 14px;
@@ -116,7 +116,7 @@
     }
 
     .lesson-item-card:hover {
-      border-color: #d00018;
+      border-color: rgba(56, 189, 248, 0.3);
     }
 
     .lesson-header-row {
@@ -129,8 +129,8 @@
     .lesson-order-num {
       font-family: var(--font-mono);
       font-size: 11px;
-      color: #fff5f6;
-      background: rgba(208, 0, 24, 0.22);
+      color: var(--cin-accent-bright);
+      background: rgba(56, 189, 248, 0.1);
       padding: 2px 8px;
       border-radius: 4px;
     }
@@ -294,7 +294,7 @@
             <div id="c-tech-list"></div>
           </div>
 
-          <div class="course-section-block" style="background:rgba(78,0,9,0.35);border-color:rgba(208,0,24,0.4)">
+          <div class="course-section-block" style="background:rgba(56,189,248,0.04);border-color:rgba(56,189,248,0.2)">
             <h3 style="font-family:var(--font-display);font-size:15px;color:var(--cin-text);margin-bottom:8px">Have Questions?</h3>
             <p style="font-size:13px;color:var(--cin-text-secondary);line-height:1.6;margin-bottom:14px">
               Curricula are coordinated directly in the lab. Reach out to the instructor or visit during lab open hours.
@@ -407,7 +407,7 @@
               <p style="font-size:13px;color:var(--cin-text-secondary);line-height:1.6;margin-bottom:12px">${l.description || ''}</p>
               ${l.video_url ? `
                 <div style="margin-top:10px" id="lesson-vid-${l.id}">
-                  <a href="${l.video_url}" target="_blank" rel="noopener" style="font-size:12px;color:#ff2e46;text-decoration:none">
+                  <a href="${l.video_url}" target="_blank" rel="noopener" style="font-size:12px;color:#38bdf8;text-decoration:none">
                     ▶ Watch Lesson Stream
                   </a>
                 </div>

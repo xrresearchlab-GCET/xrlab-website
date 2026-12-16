@@ -215,7 +215,7 @@
 
     if (media.type === 'model') {
       targetEl.innerHTML = `
-        <div style="height:220px;border-radius:8px;border:1px solid var(--cin-border);background:radial-gradient(circle, rgba(208,0,24,0.14) 0%, rgba(0,0,0,0.75) 100%);position:relative;overflow:hidden">
+        <div style="height:220px;border-radius:8px;border:1px solid var(--cin-border);background:radial-gradient(circle, rgba(0,255,200,0.08) 0%, rgba(0,0,0,0.5) 100%);position:relative;overflow:hidden">
           <model-viewer
             src="${media.modelUrl}"
             auto-rotate
