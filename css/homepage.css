@@ -177,15 +177,15 @@ button {
   position: absolute;
   left: -15%;
   right: -15%;
-  bottom: -40px;
+  bottom: 0;
   height: 46vh;
   min-height: 260px;
   pointer-events: none;
   z-index: 1;
   perspective: 540px;
   overflow: hidden;
-  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.9) 42%, black 100%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.9) 42%, black 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.85) 36%, rgba(0, 0, 0, 0.85) 68%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.85) 36%, rgba(0, 0, 0, 0.85) 68%, transparent 100%);
 }
 
 .noomo-floor-grid-plane {
@@ -910,7 +910,7 @@ body.holo-entry-active .noomo-scroll-hud {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at 50% 48%, rgba(10, 22, 46, 0.55) 0%, #03050a 72%);
+  background: transparent;
   transition: opacity 0.25s linear, visibility 0.25s linear;
   will-change: opacity, transform;
 }
@@ -1026,7 +1026,7 @@ body.holo-entry-active .holo-homepage-shell {
   flex-direction: column;
   justify-content: center;
   padding: 110px clamp(24px, 5vw, 72px) 120px;
-  background: radial-gradient(circle at 60% 45%, rgba(12, 22, 44, 0.52) 0%, rgba(3, 5, 10, 0.85) 100%);
+  background: transparent;
   overflow: hidden;
   text-align: left;
 }
@@ -1399,11 +1399,11 @@ body.holo-entry-active .intro-actions {
   z-index: 2;
   width: 100%;
   overflow: hidden;
-  border-top: 1px solid rgba(56, 232, 255, 0.22);
-  border-bottom: 1px solid rgba(78, 242, 210, 0.22);
-  background: rgba(5, 9, 18, 0.72);
+  border-top: 1px solid rgba(56, 232, 255, 0.16);
+  border-bottom: 1px solid rgba(78, 242, 210, 0.16);
+  background: transparent;
   padding: 22px 0;
-  margin: 16px 0 0;
+  margin: 0;
 }
 
 .noomo-marquee-track {

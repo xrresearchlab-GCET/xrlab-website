@@ -22,7 +22,7 @@
   <!-- Sketchfab Viewer API (VIVE Focus ONE - VR Headset Hologram) -->
   <script src="https://static.sketchfab.com/api/sketchfab-viewer-1.12.1.js"></script>
 
-  <link rel="stylesheet" href="css/homepage.css">
+  <link rel="stylesheet" href="css/homepage.css?v=3">
   <link rel="stylesheet" href="css/about.css">
   <link rel="stylesheet" href="css/subpages.css">
 
@@ -840,7 +840,7 @@
       font-size: 13px;
       font-weight: 600;
       color: var(--noomo-teal);
-      margin-bottom: 10px;
+      margin-bottom: 0;
     }
     .inst-desc {
       font-family: var(--font-body);
@@ -1034,60 +1034,7 @@
     </div>
   </main>
 
-  <!-- =====================================================================
-       HOLOGRAPHIC PORTAL STAGE: CONCENTRIC RINGS + MR/VR/AR + MARQUEE
-       ===================================================================== -->
-  <section class="noomo-portal-stage noomo-reveal" aria-label="Extended Reality Modalities">
-    <span class="noomo-bracket-tag">[ A PORTAL TO AN ALTERNATE REALITY ]</span>
-
-    <div class="noomo-rings-portal">
-      <svg class="noomo-ring-svg" viewBox="0 0 420 420" aria-hidden="true">
-        <defs>
-          <path id="ringOuterPath" d="M 210, 210 m -184, 0 a 184,184 0 1,1 368,0 a 184,184 0 1,1 -368,0"/>
-          <path id="ringMidPath" d="M 210, 210 m -146, 0 a 146,146 0 1,1 292,0 a 146,146 0 1,1 -292,0"/>
-          <path id="ringInnerPath" d="M 210, 210 m -112, 0 a 112,112 0 1,1 224,0 a 112,112 0 1,1 -224,0"/>
-        </defs>
-        <g class="noomo-ring-outer">
-          <text fill="#edf6ff" fill-opacity="0.54" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="500" letter-spacing="4.2">
-            <textPath href="#ringOuterPath">LET'S START WITH BASICS • XR RESEARCH LAB • SPATIAL COMPUTING • </textPath>
-          </text>
-        </g>
-        <g class="noomo-ring-mid">
-          <text fill="#38e8ff" fill-opacity="0.72" font-family="Space Grotesk, sans-serif" font-size="10" font-weight="500" letter-spacing="4">
-            <textPath href="#ringMidPath">MIXED REALITY • VIRTUAL REALITY • AUGMENTED REALITY • </textPath>
-          </text>
-        </g>
-        <g class="noomo-ring-inner">
-          <circle cx="210" cy="210" r="112" fill="none" stroke="#4ef2d2" stroke-opacity="0.34" stroke-dasharray="4 6"/>
-        </g>
-      </svg>
-
-      <a href="#project-space" class="noomo-xr-mask-box" aria-label="Enter XR Project Space">
-        <span class="noomo-xr-mask-letters">XR</span>
-        <span class="noomo-xr-mask-sub">[ ENTER PORTAL → ]</span>
-      </a>
-    </div>
-
-    <div class="reality-trio-grid">
-      <div class="reality-glass-card mr">
-        <div class="reality-code">MR</div>
-        <div class="reality-title">Mixed Reality &amp; Digital Twins</div>
-        <p class="reality-desc">Anchoring live CAD telemetry, passthrough robotics, and structural simulations into physical campus environments.</p>
-      </div>
-      <div class="reality-glass-card vr">
-        <div class="reality-code">VR</div>
-        <div class="reality-title">Virtual Reality &amp; Haptics</div>
-        <p class="reality-desc">Full-immersion clinical, surgical, and industrial training simulators engineered for standalone and PCVR headsets.</p>
-      </div>
-      <div class="reality-glass-card ar">
-        <div class="reality-code">AR</div>
-        <div class="reality-title">Augmented Reality &amp; Spatial HCI</div>
-        <p class="reality-desc">Human-centered spatial interfaces, WebXR experiences, and computer-vision overlays built for everyday workflows.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- Full-Bleed Pink Outlined Marquee -->
+  <!-- Full-Bleed Holographic Outlined Marquee -->
   <div class="noomo-marquee-wrap" aria-hidden="true">
     <div class="noomo-marquee-track">
       <span class="noomo-marquee-item">LET'S IMAGINE OUR</span>
@@ -1153,42 +1100,30 @@
           <article class="institution-lead-card teal">
             <div class="inst-photo-wrap">
               <img src="images/chairman.jpeg" alt="Mr. G. R. Ravinder Reddy — Chairman, GCET" loading="lazy">
-              <span class="inst-role-pill">[ CHAIRMAN ]</span>
             </div>
             <div class="inst-card-body">
               <h4 class="inst-name">G. R. Ravinder Reddy</h4>
               <div class="inst-title">Chairman, GCET &amp; Geethanjali Group</div>
-              <p class="inst-desc">
-                Guides institutional vision, research infrastructure, and industry-academia growth across Geethanjali College of Engineering &amp; Technology.
-              </p>
             </div>
           </article>
 
           <article class="institution-lead-card">
             <div class="inst-photo-wrap">
               <img src="images/vicechairman.jpeg" alt="Mr. R. Harishchandra Reddy — Vice Chairman, GCET" loading="lazy">
-              <span class="inst-role-pill">[ VICE CHAIRMAN ]</span>
             </div>
             <div class="inst-card-body">
               <h4 class="inst-name">R. Harishchandra Reddy</h4>
               <div class="inst-title">Vice Chairman, GCET</div>
-              <p class="inst-desc">
-                Champions next-generation engineering initiatives, spatial computing innovation, and student-led technology incubation.
-              </p>
             </div>
           </article>
 
           <article class="institution-lead-card butter">
             <div class="inst-photo-wrap">
               <img src="images/director.jpeg" alt="Dr. S. Udaya Kumar — Director, GCET" loading="lazy">
-              <span class="inst-role-pill">[ DIRECTOR ]</span>
             </div>
             <div class="inst-card-body">
               <h4 class="inst-name">Dr. S. Udaya Kumar</h4>
               <div class="inst-title">Director, Geethanjali College of Engineering &amp; Technology</div>
-              <p class="inst-desc">
-                Oversees academic excellence, interdisciplinary research centers, and strategic technical programs at GCET.
-              </p>
             </div>
           </article>
         </div>
@@ -1463,7 +1398,7 @@
   </div><!-- /.holo-homepage-shell -->
 
   <script src="js/noomo-fx.js"></script>
-  <script src="js/vr-hologram-hero.js"></script>
+  <script src="js/vr-hologram-hero.js?v=3"></script>
   <script src="js/homepage.js"></script>
   <script src="js/about-members.js"></script>
   <script src="js/main-page.js"></script>

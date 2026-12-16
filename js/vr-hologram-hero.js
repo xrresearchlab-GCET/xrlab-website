@@ -25,29 +25,23 @@
   /**
    * Generate a 3D point cloud shaped like the VIVE Focus ONE VR Headset Hologram
    * (curved front visor, glowing rim contours, dual optical lenses, temple arms, and halo headstrap).
+   * All vertices are pure white (#ffffff) for crisp monochrome spatial contrast.
    */
   function generateHeadsetVertices(count) {
     const vertices = [];
-    const palette = [
-      { r: 56, g: 232, b: 255 },   // Hologram Cyan
-      { r: 128, g: 242, b: 255 },  // Ice Cyan
-      { r: 78, g: 242, b: 210 },   // Spectral Aqua
-      { r: 124, g: 140, b: 255 }   // Electric Indigo
-    ];
 
-    function pushPoint(x, y, z, colorBias) {
-      const c = palette[colorBias !== undefined ? colorBias : (Math.random() < 0.72 ? (Math.random() < 0.65 ? 0 : 1) : (Math.random() < 0.5 ? 2 : 3))];
+    function pushPoint(x, y, z) {
       vertices.push({
         hx: x,
         hy: y,
         hz: z,
-        r: c.r,
-        g: c.g,
-        b: c.b,
-        size: 1.15 + Math.random() * 1.75,
+        r: 255,
+        g: 255,
+        b: 255,
+        size: 1.1 + Math.random() * 1.85,
         phase: Math.random() * Math.PI * 2,
-        twinkleSpeed: 1.5 + Math.random() * 3.0,
-        depth: 0.6 + Math.random() * 0.75
+        twinkleSpeed: 2.6 + Math.random() * 4.4,
+        depth: 0.55 + Math.random() * 0.9
       });
     }
 
@@ -66,7 +60,7 @@
       const z = Math.cos(u) * rz + 0.16;
       // Subtle nose bridge cutout at bottom center
       if (y < -0.16 && Math.abs(x) < 0.15) continue;
-      pushPoint(x, y, z, onRim ? 1 : undefined);
+      pushPoint(x, y, z);
     }
 
     // 2. Dual Optical Lens Rings (~14% of points)
@@ -78,7 +72,7 @@
       const x = side * 0.26 + Math.cos(theta) * ringR;
       const y = Math.sin(theta) * ringR * 0.92;
       const z = 0.44 + (Math.random() - 0.5) * 0.05;
-      pushPoint(x, y, z, 2);
+      pushPoint(x, y, z);
     }
 
     // 3. Side Temple Arms (~16% of points)
@@ -89,7 +83,7 @@
       const x = side * (0.72 + Math.sin(t * Math.PI) * 0.12 - t * 0.14);
       const y = (Math.random() - 0.5) * 0.12 + t * 0.06;
       const z = lerp(0.32, -0.58, t);
-      pushPoint(x, y, z, 0);
+      pushPoint(x, y, z);
     }
 
     // 4. Halo Headstrap & Top Arch (~18% of points)
@@ -101,14 +95,14 @@
         const x = Math.sin(ang) * 0.64;
         const z = -0.34 - Math.cos(ang) * 0.52;
         const y = 0.06 + (Math.random() - 0.5) * 0.14;
-        pushPoint(x, y, z, 3);
+        pushPoint(x, y, z);
       } else {
         // Top sagittal arch
         const t = Math.random();
         const x = (Math.random() - 0.5) * 0.12;
         const y = 0.26 + Math.sin(t * Math.PI) * 0.34;
         const z = lerp(0.42, -0.78, t);
-        pushPoint(x, y, z, 1);
+        pushPoint(x, y, z);
       }
     }
 
@@ -261,6 +255,78 @@
     }, { passive: true });
 
     // -----------------------------------------------------------------------
+    // B2. MOBILE GYROSCOPE ORIENTATION (PROPORTIONAL TO PARTICLE & HEADSET MOTION)
+    // -----------------------------------------------------------------------
+    let gyroActive = false;
+    let baseTiltX = null;
+    let baseTiltY = null;
+    let gyroNormX = 0;
+    let gyroNormY = 0;
+    let smoothGyroX = 0;
+    let smoothGyroY = 0;
+    let gyroListenerAttached = false;
+
+    function getScreenAngle() {
+      if (window.screen && window.screen.orientation && typeof window.screen.orientation.angle === 'number') {
+        return window.screen.orientation.angle;
+      }
+      return typeof window.orientation === 'number' ? window.orientation : 0;
+    }
+
+    function handleDeviceOrientation(e) {
+      if (e.gamma === null || e.beta === null) return;
+      const angle = ((getScreenAngle() % 360) + 360) % 360;
+      let tiltX = e.gamma;
+      let tiltY = e.beta;
+
+      if (angle === 90) {
+        tiltX = e.beta;
+        tiltY = -e.gamma;
+      } else if (angle === 270) {
+        tiltX = -e.beta;
+        tiltY = e.gamma;
+      } else if (angle === 180) {
+        tiltX = -e.gamma;
+        tiltY = -e.beta;
+      }
+
+      if (baseTiltX === null || baseTiltY === null) {
+        baseTiltX = tiltX;
+        baseTiltY = tiltY;
+      }
+
+      // Map +/- 40 degrees tilt proportionally to [-1, 1]
+      const deltaX = clamp(tiltX - baseTiltX, -40, 40);
+      const deltaY = clamp(tiltY - baseTiltY, -40, 40);
+      gyroNormX = deltaX / 40;
+      gyroNormY = deltaY / 40;
+      gyroActive = true;
+    }
+
+    function attachGyroListener() {
+      if (gyroListenerAttached || typeof window.DeviceOrientationEvent === 'undefined') return;
+      gyroListenerAttached = true;
+      window.addEventListener('deviceorientation', handleDeviceOrientation, { passive: true });
+    }
+
+    if (typeof window.DeviceOrientationEvent !== 'undefined') {
+      if (typeof window.DeviceOrientationEvent.requestPermission === 'function') {
+        // iOS 13+ requires permission from a user gesture
+        const requestGyroOnGesture = () => {
+          window.DeviceOrientationEvent.requestPermission()
+            .then((state) => {
+              if (state === 'granted') attachGyroListener();
+            })
+            .catch(() => {});
+        };
+        window.addEventListener('touchstart', requestGyroOnGesture, { once: true, passive: true });
+        window.addEventListener('click', requestGyroOnGesture, { once: true, passive: true });
+      } else {
+        attachGyroListener();
+      }
+    }
+
+    // -----------------------------------------------------------------------
     // C. SKETCHFAB VIVE FOCUS ONE EMBED & MOUSE-POSITION CAMERA ROTATION
     // -----------------------------------------------------------------------
     let sketchfabApi = null;
@@ -370,13 +436,13 @@
         ...v,
         x: scatteredStart ? Math.random() * width : startX,
         y: scatteredStart ? Math.random() * height : startY,
-        vx: scatteredStart ? (Math.random() - 0.5) * 32 : 0,
-        vy: scatteredStart ? (Math.random() - 0.5) * 32 : 0,
+        vx: scatteredStart ? (Math.random() - 0.5) * 180 : 0,
+        vy: scatteredStart ? (Math.random() - 0.5) * 180 : 0,
         burstAngle: Math.atan2(-v.hy, v.hx) + (Math.random() - 0.5) * 0.85,
-        burstSpeed: 280 + Math.random() * 680,
+        burstSpeed: 540 + Math.random() * 980,
         airSeedX: Math.random() * 100,
         airSeedY: Math.random() * 100,
-        driftSpeed: 12 + Math.random() * 24,
+        driftSpeed: 72 + Math.random() * 95,
         wanderAngle: randAngle
       };
     });
@@ -455,10 +521,15 @@
       prevTime = now;
       const elapsed = now * 0.001;
 
-      // Smooth mouse & scatter interpolation
+      // Smooth mouse, gyro & scatter interpolation
       const mouseLerp = 1 - Math.pow(0.001, dt);
-      smoothNormX = lerp(smoothNormX, targetNormX, mouseLerp * 0.35);
-      smoothNormY = lerp(smoothNormY, targetNormY, mouseLerp * 0.35);
+      smoothGyroX = lerp(smoothGyroX, gyroNormX, mouseLerp * 0.4);
+      smoothGyroY = lerp(smoothGyroY, gyroNormY, mouseLerp * 0.4);
+
+      const combinedTargetX = gyroActive ? clamp(targetNormX * 0.45 + smoothGyroX, -1, 1) : targetNormX;
+      const combinedTargetY = gyroActive ? clamp(targetNormY * 0.45 + smoothGyroY, -1, 1) : targetNormY;
+      smoothNormX = lerp(smoothNormX, combinedTargetX, mouseLerp * 0.38);
+      smoothNormY = lerp(smoothNormY, combinedTargetY, mouseLerp * 0.38);
 
       const prevScatter = scatterProgress;
       scatterProgress = lerp(scatterProgress, targetScatter, 1 - Math.pow(0.0004, dt));
@@ -487,13 +558,13 @@
 
       // Decay click pulse when mouse button released
       if (!isLeftMouseDown && clickGravityPulse > 0) {
-        clickGravityPulse = Math.max(0, clickGravityPulse - dt * 2.5);
+        clickGravityPulse = Math.max(0, clickGravityPulse - dt * 1.45);
       }
       const gravityActive = isLeftMouseDown || clickGravityPulse > 0.02;
       const gravityIntensity = isLeftMouseDown ? 1.0 : clickGravityPulse;
 
       if (gravityActive) {
-        gravityRippleRadius = (gravityRippleRadius + dt * 110) % 72;
+        gravityRippleRadius = (gravityRippleRadius + dt * 170) % 92;
       }
 
       // Render particles
@@ -501,9 +572,9 @@
       ctx.clearRect(0, 0, width, height);
 
       const headsetScale = Math.min(width, height) * 0.27;
-      const yaw = smoothNormX * 0.9 + Math.sin(elapsed * 0.55) * 0.07;
-      const pitch = smoothNormY * 0.45 + Math.cos(elapsed * 0.42) * 0.04;
-      const scrollImpulse = clamp(pendingScrollDelta, -80, 80);
+      const yaw = smoothNormX * 0.95 + Math.sin(elapsed * 0.6) * 0.07;
+      const pitch = smoothNormY * 0.48 + Math.cos(elapsed * 0.46) * 0.04;
+      const scrollImpulse = clamp(pendingScrollDelta, -100, 100);
       pendingScrollDelta = 0;
 
       // Determine particle mode:
@@ -513,7 +584,7 @@
       const springBack = clamp(1 - scatterProgress * 4.5, 0, 1);
 
       const margin = 6;
-      const drag = Math.pow(0.986, dt * 60);
+      const drag = Math.pow(0.992, dt * 60);
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
@@ -521,7 +592,7 @@
         if (!isFreeAir || springBack > 0.12) {
           const { px, py } = projectHeadsetPoint(p, yaw, pitch, headsetScale);
           // Spring pull back to 3D headset vertex when at top of page
-          const pull = isFreeAir ? springBack * 18 * dt : 14 * dt;
+          const pull = isFreeAir ? springBack * 18 * dt : 16 * dt;
           p.x = lerp(p.x, px, clamp(pull, 0, 1));
           p.y = lerp(p.y, py, clamp(pull, 0, 1));
           p.vx *= 0.82;
@@ -529,19 +600,25 @@
         }
 
         if (isFreeAir) {
-          // 1. Ambient air-current turbulence (curl-like flow field)
+          // 1. High-energy air-current turbulence + micro kinetic jitter
           const flowAngle =
-            Math.sin(p.x * 0.0032 + elapsed * 0.45 + p.airSeedX) * Math.PI +
-            Math.cos(p.y * 0.0032 - elapsed * 0.38 + p.airSeedY) * Math.PI * 0.65;
-          p.vx += Math.cos(flowAngle) * p.driftSpeed * dt;
-          p.vy += Math.sin(flowAngle) * p.driftSpeed * dt;
+            Math.sin(p.x * 0.0038 + elapsed * 0.9 + p.airSeedX) * Math.PI +
+            Math.cos(p.y * 0.0038 - elapsed * 0.78 + p.airSeedY) * Math.PI * 0.75;
+          p.vx += (Math.cos(flowAngle) * p.driftSpeed + (Math.random() - 0.5) * 240) * dt;
+          p.vy += (Math.sin(flowAngle) * p.driftSpeed + (Math.random() - 0.5) * 240) * dt;
 
-          // Subtle breeze from page scrolling
-          if (scrollImpulse !== 0) {
-            p.vy -= scrollImpulse * 0.22 * p.depth;
+          // Mobile gyroscope proportional orientation force (3D depth-weighted tilt slosh)
+          if (gyroActive) {
+            p.vx += smoothGyroX * 980 * p.depth * dt;
+            p.vy += smoothGyroY * 980 * p.depth * dt;
           }
 
-          // 2. Left-click gravitational pull toward mouse cursor
+          // Energetic breeze from page scrolling
+          if (scrollImpulse !== 0) {
+            p.vy -= scrollImpulse * 0.38 * p.depth;
+          }
+
+          // 2. High-power left-click gravitational pull toward mouse cursor
           if (gravityActive) {
             const dx = mouseX - p.x;
             const dy = mouseY - p.y;
@@ -549,28 +626,28 @@
             const dist = Math.sqrt(distSq) || 1;
             const invDist = 1 / dist;
 
-            // Softened gravity well + subtle tangential orbital swirl
-            const force = (gravityIntensity * 2800) / (dist + 34);
+            // Strong global + near-field gravity well + energetic orbital swirl
+            const force = gravityIntensity * (2200 + 260000 / (dist + 55));
             const dirX = dx * invDist;
             const dirY = dy * invDist;
             const tangX = -dirY;
             const tangY = dirX;
 
-            p.vx += (dirX * force + tangX * force * 0.32) * dt * (0.75 + p.depth * 0.4);
-            p.vy += (dirY * force + tangY * force * 0.32) * dt * (0.75 + p.depth * 0.4);
+            p.vx += (dirX * force + tangX * force * 0.36) * dt * (0.8 + p.depth * 0.45);
+            p.vy += (dirY * force + tangY * force * 0.36) * dt * (0.8 + p.depth * 0.45);
 
-            // Gentle orbital damping right around the cursor so particles shimmer in orbit
-            if (dist < 42) {
-              p.vx *= 0.94;
-              p.vy *= 0.94;
+            // Controlled orbital tightening right around cursor
+            if (dist < 48) {
+              p.vx *= 0.91;
+              p.vy *= 0.91;
             }
           }
 
-          // 3. Air drag & velocity clamp
+          // 3. Air drag & high-energy velocity clamp
           p.vx *= drag;
           p.vy *= drag;
           const speedSq = p.vx * p.vx + p.vy * p.vy;
-          const maxSpeed = gravityActive ? 980 : 520;
+          const maxSpeed = gravityActive ? 1950 : 960;
           if (speedSq > maxSpeed * maxSpeed) {
             const s = maxSpeed / Math.sqrt(speedSq);
             p.vx *= s;
@@ -580,69 +657,66 @@
           p.x += p.vx * dt;
           p.y += p.vy * dt;
 
-          // 4. Screen acts as a closed air-particle container (elastic wall bounce)
+          // 4. Screen acts as a closed air-particle container (energetic elastic wall bounce)
           if (p.x < margin) {
             p.x = margin;
-            p.vx = Math.abs(p.vx) * 0.78 + 6;
+            p.vx = Math.abs(p.vx) * 0.88 + 18;
           } else if (p.x > width - margin) {
             p.x = width - margin;
-            p.vx = -Math.abs(p.vx) * 0.78 - 6;
+            p.vx = -Math.abs(p.vx) * 0.88 - 18;
           }
           if (p.y < margin) {
             p.y = margin;
-            p.vy = Math.abs(p.vy) * 0.78 + 6;
+            p.vy = Math.abs(p.vy) * 0.88 + 18;
           } else if (p.y > height - margin) {
             p.y = height - margin;
-            p.vy = -Math.abs(p.vy) * 0.78 - 6;
+            p.vy = -Math.abs(p.vy) * 0.88 - 18;
           }
         }
 
-        // Alpha calculation:
-        // - If Sketchfab is loaded & at scrollY=0, keep particles as a whisper-subtle aura (0.14)
-        //   and flare brightly (0.85) the moment scatter begins!
-        // - Once scattered across screen, render luminous drifting air particles (0.28..0.78)
+        // Pure white particle luminance
         const twinkle = 0.55 + 0.45 * Math.sin(elapsed * p.twinkleSpeed + p.phase);
         let alpha;
         if (!isFreeAir) {
-          const baseAlpha = sketchfabReady ? lerp(0.14, 0.92, clamp(scatterProgress * 7, 0, 1)) : 0.78;
+          const baseAlpha = sketchfabReady ? lerp(0.16, 0.95, clamp(scatterProgress * 7, 0, 1)) : 0.84;
           alpha = baseAlpha * twinkle;
         } else {
-          const scatterSurge = clamp(1.0 - Math.max(0, scatterProgress - 0.35) * 0.4, 0.55, 0.95);
-          alpha = scatterSurge * (0.34 + twinkle * 0.46);
+          const scatterSurge = clamp(1.0 - Math.max(0, scatterProgress - 0.35) * 0.35, 0.62, 0.98);
+          alpha = scatterSurge * (0.38 + twinkle * 0.52);
         }
 
         if (alpha <= 0.02) continue;
 
-        const drawSize = p.size * (isFreeAir ? 0.95 : 1.05);
-        ctx.fillStyle = `rgba(${p.r}, ${p.g}, ${p.b}, ${alpha.toFixed(3)})`;
+        const drawSize = p.size * (isFreeAir ? 0.98 : 1.08);
+        ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, drawSize, 0, Math.PI * 2);
         ctx.fill();
 
-        // Subtle luminous core halo on brightest sparkles or when pulled by gravity
-        if (twinkle > 0.88 || (gravityActive && Math.hypot(mouseX - p.x, mouseY - p.y) < 140)) {
-          ctx.fillStyle = `rgba(${p.r}, ${p.g}, ${p.b}, ${(alpha * 0.22).toFixed(3)})`;
+        // Crisp white luminous halo on bright sparkles or particles pulled into gravity well
+        if (twinkle > 0.86 || (gravityActive && Math.hypot(mouseX - p.x, mouseY - p.y) < 180)) {
+          ctx.fillStyle = `rgba(255, 255, 255, ${(alpha * 0.24).toFixed(3)})`;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, drawSize * 2.6, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, drawSize * 2.5, 0, Math.PI * 2);
           ctx.fill();
         }
       }
 
-      // Draw holographic gravitational field feedback at cursor when left mouse button is clicked/held
+      // Draw crisp white gravitational field feedback at cursor when left mouse button is clicked/held
       if (gravityActive && isFreeAir) {
-        const grad = ctx.createRadialGradient(mouseX, mouseY, 2, mouseX, mouseY, 96);
-        grad.addColorStop(0, `rgba(56, 232, 255, ${(0.28 * gravityIntensity).toFixed(3)})`);
-        grad.addColorStop(0.45, `rgba(124, 140, 255, ${(0.12 * gravityIntensity).toFixed(3)})`);
-        grad.addColorStop(1, 'rgba(56, 232, 255, 0)');
+        const grad = ctx.createRadialGradient(mouseX, mouseY, 2, mouseX, mouseY, 130);
+        grad.addColorStop(0, `rgba(255, 255, 255, ${(0.34 * gravityIntensity).toFixed(3)})`);
+        grad.addColorStop(0.45, `rgba(255, 255, 255, ${(0.12 * gravityIntensity).toFixed(3)})`);
+        grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
         ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.arc(mouseX, mouseY, 96, 0, Math.PI * 2);
+        ctx.arc(mouseX, mouseY, 130, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.strokeStyle = `rgba(128, 242, 255, ${(0.45 * gravityIntensity * (1 - gravityRippleRadius / 72)).toFixed(3)})`;
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = `rgba(255, 255, 255, ${(0.55 * gravityIntensity * (1 - gravityRippleRadius / 92)).toFixed(3)})`;
+        ctx.lineWidth = 1.4;
         ctx.beginPath();
-        ctx.arc(mouseX, mouseY, 16 + gravityRippleRadius, 0, Math.PI * 2);
+        ctx.arc(mouseX, mouseY, 18 + gravityRippleRadius, 0, Math.PI * 2);
         ctx.stroke();
       }
     }
