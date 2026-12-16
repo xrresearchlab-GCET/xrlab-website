@@ -10,24 +10,17 @@
   <link rel="icon" type="image/png" href="images/collegelogo.png">
   <link rel="apple-touch-icon" href="images/collegelogo.png">
 
-  <!-- Typography: VCR OSD Mono (Pixel Display) + Raleway (Editorial & UI) -->
+  <!-- Typography: Space Grotesk (Futuristic Geometric Display) + Inter + IBM Plex Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Raleway:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=VT323&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Raleway:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Model Viewer for Team 3D Avatars & Media Utilities -->
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
   <script src="js/media-utils.js"></script>
 
-  <!-- Three.js Import Map (for VR Headset Point-Cloud Hologram Hero) -->
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
-      }
-    }
-  </script>
+  <!-- Sketchfab Viewer API (VIVE Focus ONE - VR Headset Hologram) -->
+  <script src="https://static.sketchfab.com/api/sketchfab-viewer-1.12.1.js"></script>
 
   <link rel="stylesheet" href="css/homepage.css">
   <link rel="stylesheet" href="css/about.css">
@@ -56,7 +49,7 @@
       max-width: 1280px;
       margin: 0 auto;
       padding: 96px clamp(20px, 4vw, 48px) 84px;
-      border-top: 1px solid rgba(242, 159, 208, 0.16);
+      border-top: 1px solid rgba(56, 232, 255, 0.16);
       scroll-margin-top: var(--cin-nav-height);
     }
 
@@ -80,7 +73,7 @@
     }
 
     /* =========================================================================
-       PROJECT SPACE STYLES (Noomo XR Palette)
+       PROJECT SPACE STYLES (Holographic Spatial Palette)
        ========================================================================= */
     .ps-header-hero {
       position: relative;
@@ -89,11 +82,11 @@
       overflow: hidden;
     }
     .ps-header-hero h2 {
-      font-family: var(--font-pixel);
-      font-weight: 400;
+      font-family: var(--font-display);
+      font-weight: 700;
       font-size: clamp(34px, 5.2vw, 64px);
       color: var(--noomo-cream);
-      letter-spacing: 0.01em;
+      letter-spacing: -0.02em;
       text-transform: uppercase;
       margin-bottom: 12px;
       line-height: 1.06;
@@ -122,8 +115,8 @@
       max-height: 680px;
       border-radius: 0;
       overflow: hidden;
-      border: 1px solid rgba(242, 159, 208, 0.28);
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 36px rgba(84, 198, 190, 0.08);
+      border: 1px solid rgba(56, 232, 255, 0.28);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 36px rgba(56, 232, 255, 0.08);
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
@@ -158,14 +151,14 @@
       margin-bottom: 32px;
       position: relative;
       padding-bottom: 18px;
-      border-bottom: 1px solid rgba(242, 159, 208, 0.16);
+      border-bottom: 1px solid rgba(56, 232, 255, 0.16);
     }
     .ps-section-title {
-      font-family: var(--font-pixel);
-      font-weight: 400;
+      font-family: var(--font-display);
+      font-weight: 700;
       font-size: clamp(24px, 3.2vw, 34px);
       color: var(--noomo-cream);
-      letter-spacing: 0.02em;
+      letter-spacing: -0.01em;
       text-transform: uppercase;
       margin-bottom: 8px;
     }
@@ -191,7 +184,7 @@
     .ps-loading-spinner {
       width: 28px;
       height: 28px;
-      border: 2px solid rgba(242, 159, 208, 0.15);
+      border: 2px solid rgba(56, 232, 255, 0.15);
       border-top-color: var(--noomo-pink);
       border-radius: 50%;
       animation: spin 0.6s linear infinite;
@@ -199,10 +192,10 @@
     }
 
     .ps-card {
-      background: rgba(16, 12, 22, 0.72);
+      background: rgba(7, 12, 24, 0.72);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(242, 159, 208, 0.22);
+      border: 1px solid rgba(56, 232, 255, 0.2);
       border-radius: 0;
       overflow: hidden;
       display: flex;
@@ -213,16 +206,16 @@
       color: inherit;
     }
     .ps-card:hover {
-      background: rgba(24, 16, 30, 0.88);
+      background: rgba(12, 22, 42, 0.88);
       border-color: var(--noomo-teal);
       transform: translateY(-4px);
-      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6), 0 0 24px rgba(84, 198, 190, 0.18);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6), 0 0 24px rgba(56, 232, 255, 0.18);
     }
     .ps-card-media {
       width: 100%;
       height: 200px;
       position: relative;
-      background: #0c0a12;
+      background: #050914;
       overflow: hidden;
     }
     .ps-card-img {
@@ -240,7 +233,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at 50% 50%, rgba(242, 159, 208, 0.12) 0%, rgba(11, 10, 15, 0.96) 75%);
+      background: radial-gradient(circle at 50% 50%, rgba(56, 232, 255, 0.12) 0%, rgba(3, 5, 10, 0.96) 75%);
     }
     .ps-card-placeholder svg {
       opacity: 0.35;
@@ -260,40 +253,40 @@
       margin-bottom: 14px;
     }
     .ps-tag-type {
-      font-family: var(--font-pixel);
+      font-family: var(--font-mono);
       font-size: 10px;
       letter-spacing: 0.1em;
       text-transform: uppercase;
       padding: 3px 8px;
-      background: rgba(84, 198, 190, 0.14);
+      background: rgba(78, 242, 210, 0.14);
       color: var(--noomo-teal);
-      border: 1px solid rgba(84, 198, 190, 0.35);
+      border: 1px solid rgba(78, 242, 210, 0.35);
     }
     .ps-tag-div {
-      font-family: var(--font-pixel);
+      font-family: var(--font-mono);
       font-size: 10px;
       padding: 3px 8px;
-      background: rgba(242, 159, 208, 0.12);
+      background: rgba(56, 232, 255, 0.12);
       color: var(--noomo-pink);
-      border: 1px solid rgba(242, 159, 208, 0.3);
+      border: 1px solid rgba(56, 232, 255, 0.3);
     }
     .ps-tag-status {
-      font-family: var(--font-pixel);
+      font-family: var(--font-mono);
       font-size: 10px;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       padding: 3px 8px;
       margin-left: auto;
     }
-    .ps-tag-status.concept { color: var(--noomo-butter); background: rgba(243, 227, 163, 0.12); border: 1px solid rgba(243, 227, 163, 0.3); }
-    .ps-tag-status.ongoing { color: var(--noomo-teal); background: rgba(84, 198, 190, 0.14); border: 1px solid rgba(84, 198, 190, 0.35); }
-    .ps-tag-status.prototype { color: var(--noomo-pink); background: rgba(242, 159, 208, 0.12); border: 1px solid rgba(242, 159, 208, 0.3); }
-    .ps-tag-status.completed { color: var(--noomo-lavender); background: rgba(228, 163, 212, 0.14); border: 1px solid rgba(228, 163, 212, 0.32); }
+    .ps-tag-status.concept { color: var(--noomo-butter); background: rgba(165, 243, 252, 0.12); border: 1px solid rgba(165, 243, 252, 0.3); }
+    .ps-tag-status.ongoing { color: var(--noomo-teal); background: rgba(78, 242, 210, 0.14); border: 1px solid rgba(78, 242, 210, 0.35); }
+    .ps-tag-status.prototype { color: var(--noomo-pink); background: rgba(56, 232, 255, 0.12); border: 1px solid rgba(56, 232, 255, 0.3); }
+    .ps-tag-status.completed { color: var(--noomo-lavender); background: rgba(124, 140, 255, 0.14); border: 1px solid rgba(124, 140, 255, 0.32); }
     .ps-tag-status.archived { color: var(--cin-text-dim); background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); }
 
     .ps-card-title {
-      font-family: var(--font-pixel);
-      font-weight: 400;
+      font-family: var(--font-display);
+      font-weight: 600;
       font-size: 19px;
       color: var(--noomo-cream);
       line-height: 1.25;
@@ -321,19 +314,19 @@
       font-family: var(--font-mono);
       font-size: 10px;
       padding: 2px 7px;
-      background: rgba(245, 239, 230, 0.04);
-      border: 1px solid rgba(245, 239, 230, 0.12);
+      background: rgba(56, 232, 255, 0.05);
+      border: 1px solid rgba(56, 232, 255, 0.15);
       color: var(--cin-text-secondary);
     }
     .ps-card-footer {
       padding-top: 14px;
-      border-top: 1px solid rgba(242, 159, 208, 0.14);
+      border-top: 1px solid rgba(56, 232, 255, 0.14);
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
     .ps-card-year {
-      font-family: var(--font-pixel);
+      font-family: var(--font-mono);
       font-size: 12px;
       color: var(--noomo-butter);
     }
@@ -342,8 +335,8 @@
       align-items: center;
       gap: 6px;
       padding: 6px 14px;
-      background: rgba(84, 198, 190, 0.14);
-      border: 1px solid rgba(84, 198, 190, 0.45);
+      background: rgba(78, 242, 210, 0.14);
+      border: 1px solid rgba(78, 242, 210, 0.45);
       color: var(--noomo-teal);
       font-family: var(--font-body);
       font-size: 11px;
@@ -355,7 +348,7 @@
     }
     .ps-btn-launch:hover {
       background: var(--noomo-teal);
-      color: #09090d;
+      color: #03050a;
     }
     .ps-btn-view {
       display: inline-flex;
@@ -388,15 +381,15 @@
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--noomo-teal);
-      background: rgba(84, 198, 190, 0.1);
-      border: 1px solid rgba(84, 198, 190, 0.35);
+      background: rgba(78, 242, 210, 0.1);
+      border: 1px solid rgba(78, 242, 210, 0.35);
       padding: 9px 18px;
       cursor: pointer;
       margin-bottom: 32px;
       transition: all 0.2s ease;
     }
     .ps-back-btn:hover {
-      background: rgba(84, 198, 190, 0.22);
+      background: rgba(78, 242, 210, 0.22);
       color: #ffffff;
       transform: translateX(-2px);
     }
@@ -404,11 +397,11 @@
       margin-bottom: 40px;
     }
     .ps-clean-title {
-      font-family: var(--font-pixel);
-      font-weight: 400;
+      font-family: var(--font-display);
+      font-weight: 700;
       font-size: clamp(32px, 5vw, 52px);
       color: var(--noomo-cream);
-      letter-spacing: 0.02em;
+      letter-spacing: -0.02em;
       margin-bottom: 12px;
     }
     .ps-clean-desc {
@@ -423,11 +416,11 @@
       grid-column: 1 / -1;
       text-align: center;
       padding: 60px 24px;
-      background: rgba(16, 12, 22, 0.55);
-      border: 1px dashed rgba(242, 159, 208, 0.28);
+      background: rgba(7, 12, 24, 0.55);
+      border: 1px dashed rgba(56, 232, 255, 0.28);
     }
     .ps-empty-box h4 {
-      font-family: var(--font-pixel);
+      font-family: var(--font-display);
       font-size: 18px;
       color: var(--noomo-cream);
       margin-bottom: 8px;
@@ -438,7 +431,7 @@
     }
 
     /* =========================================================================
-       ONGOING PROJECTS STYLES (Noomo XR Palette)
+       ONGOING PROJECTS STYLES (Holographic Spatial Palette)
        ========================================================================= */
     .op-grid {
       display: grid;
@@ -449,10 +442,10 @@
       .op-grid { grid-template-columns: 1fr; }
     }
     .op-card {
-      background: rgba(16, 12, 22, 0.72);
+      background: rgba(7, 12, 24, 0.72);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(242, 159, 208, 0.22);
+      border: 1px solid rgba(56, 232, 255, 0.2);
       border-radius: 0;
       overflow: hidden;
       display: flex;
@@ -461,17 +454,17 @@
       box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
     }
     .op-card:hover {
-      background: rgba(24, 16, 30, 0.88);
+      background: rgba(12, 22, 42, 0.88);
       border-color: var(--noomo-teal);
       transform: translateY(-4px);
-      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6), 0 0 24px rgba(84, 198, 190, 0.16);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6), 0 0 24px rgba(56, 232, 255, 0.16);
     }
     .op-card-img-wrap {
       position: relative;
       width: 100%;
       height: 210px;
       overflow: hidden;
-      background: #0c0a12;
+      background: #050914;
     }
     .op-card-img {
       width: 100%;
@@ -488,8 +481,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(135deg, rgba(242, 159, 208, 0.12) 0%, rgba(84, 198, 190, 0.1) 100%);
-      font-family: var(--font-pixel);
+      background: linear-gradient(135deg, rgba(56, 232, 255, 0.12) 0%, rgba(124, 140, 255, 0.1) 100%);
+      font-family: var(--font-mono);
       font-size: 13px;
       letter-spacing: 0.14em;
       color: var(--noomo-pink);
@@ -507,7 +500,7 @@
       margin-bottom: 14px;
     }
     .op-badge {
-      font-family: var(--font-pixel);
+      font-family: var(--font-mono);
       font-size: 10.5px;
       letter-spacing: 0.1em;
       text-transform: uppercase;
@@ -515,19 +508,19 @@
     }
     .op-badge-division {
       color: var(--noomo-pink);
-      background: rgba(242, 159, 208, 0.12);
-      border: 1px solid rgba(242, 159, 208, 0.3);
+      background: rgba(56, 232, 255, 0.12);
+      border: 1px solid rgba(56, 232, 255, 0.3);
     }
     .op-badge-status {
       margin-left: auto;
       color: var(--noomo-teal);
-      background: rgba(84, 198, 190, 0.12);
-      border: 1px solid rgba(84, 198, 190, 0.32);
+      background: rgba(78, 242, 210, 0.12);
+      border: 1px solid rgba(78, 242, 210, 0.32);
     }
     .op-card-title {
-      font-family: var(--font-pixel);
+      font-family: var(--font-display);
       font-size: 20px;
-      font-weight: 400;
+      font-weight: 600;
       color: var(--noomo-cream);
       line-height: 1.25;
       margin-bottom: 10px;
@@ -575,13 +568,13 @@
       font-family: var(--font-mono);
       font-size: 10px;
       padding: 3px 8px;
-      background: rgba(84, 198, 190, 0.08);
-      border: 1px solid rgba(84, 198, 190, 0.22);
-      color: var(--noomo-teal);
+      background: rgba(56, 232, 255, 0.08);
+      border: 1px solid rgba(56, 232, 255, 0.22);
+      color: var(--noomo-pink);
     }
     .op-card-footer {
       padding-top: 14px;
-      border-top: 1px solid rgba(242, 159, 208, 0.14);
+      border-top: 1px solid rgba(56, 232, 255, 0.14);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -609,8 +602,8 @@
       align-items: center;
       gap: 6px;
       padding: 6px 14px;
-      background: rgba(84, 198, 190, 0.12);
-      border: 1px solid rgba(84, 198, 190, 0.35);
+      background: rgba(78, 242, 210, 0.12);
+      border: 1px solid rgba(78, 242, 210, 0.35);
       color: var(--noomo-teal);
       font-family: var(--font-body);
       font-size: 10.5px;
@@ -622,19 +615,19 @@
     }
     .op-launch-btn:hover {
       background: var(--noomo-teal);
-      color: #09090d;
+      color: #03050a;
     }
     .op-dev-badge {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      font-family: var(--font-pixel);
+      font-family: var(--font-mono);
       font-size: 10px;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--noomo-butter);
-      background: rgba(243, 227, 163, 0.1);
-      border: 1px solid rgba(243, 227, 163, 0.28);
+      background: rgba(165, 243, 252, 0.1);
+      border: 1px solid rgba(165, 243, 252, 0.28);
       padding: 4px 10px;
     }
     .op-loading, .op-empty {
@@ -646,7 +639,7 @@
     .op-spinner {
       width: 28px;
       height: 28px;
-      border: 2px solid rgba(242, 159, 208, 0.15);
+      border: 2px solid rgba(56, 232, 255, 0.15);
       border-top-color: var(--noomo-pink);
       border-radius: 50%;
       animation: spin 0.6s linear infinite;
@@ -654,13 +647,13 @@
     }
 
     /* =========================================================================
-       EVENTS CARD STYLES (Noomo XR Palette)
+       EVENTS CARD STYLES (Holographic Spatial Palette)
        ========================================================================= */
     .event-card {
-      background: rgba(16, 12, 22, 0.72);
+      background: rgba(7, 12, 24, 0.72);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(242, 159, 208, 0.22);
+      border: 1px solid rgba(56, 232, 255, 0.2);
       border-radius: 0;
       overflow: hidden;
       transition: all 0.35s cubic-bezier(0.16,1,0.3,1);
@@ -670,10 +663,10 @@
       display: block;
     }
     .event-card:hover {
-      background: rgba(24, 16, 30, 0.88);
+      background: rgba(12, 22, 42, 0.88);
       border-color: var(--noomo-teal);
       transform: translateY(-4px);
-      box-shadow: 0 20px 48px rgba(0,0,0,0.6), 0 0 24px rgba(84, 198, 190, 0.18);
+      box-shadow: 0 20px 48px rgba(0,0,0,0.6), 0 0 24px rgba(56, 232, 255, 0.18);
     }
     .event-card-image {
       width: 100%;
@@ -684,7 +677,7 @@
     .event-card-image-placeholder {
       width: 100%;
       height: 180px;
-      background: linear-gradient(135deg, rgba(242, 159, 208, 0.14) 0%, rgba(16, 12, 22, 0.9) 100%);
+      background: linear-gradient(135deg, rgba(56, 232, 255, 0.14) 0%, rgba(7, 12, 24, 0.9) 100%);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -692,19 +685,19 @@
     .event-card-image-placeholder svg { opacity: 0.3; color: var(--noomo-pink); }
     .event-card-body { padding: 24px; }
     .event-card-category {
-      font-family: var(--font-pixel);
+      font-family: var(--font-mono);
       font-size: 11px;
       letter-spacing: 0.14em;
       color: var(--noomo-teal);
-      background: rgba(84, 198, 190, 0.14);
-      border: 1px solid rgba(84, 198, 190, 0.3);
+      background: rgba(78, 242, 210, 0.14);
+      border: 1px solid rgba(78, 242, 210, 0.3);
       padding: 3px 9px;
       display: inline-block;
       margin-bottom: 12px;
     }
     .event-card-title {
-      font-family: var(--font-pixel);
-      font-weight: 400;
+      font-family: var(--font-display);
+      font-weight: 600;
       font-size: 20px;
       color: var(--noomo-cream);
       margin-bottom: 10px;
@@ -725,14 +718,14 @@
       color: var(--noomo-butter);
     }
     .event-card-meta span { display: flex; align-items: center; gap: 5px; }
-    .event-card-actions { margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(242, 159, 208, 0.14); }
+    .event-card-actions { margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(56, 232, 255, 0.14); }
     .event-card-btn {
       display: inline-flex;
       align-items: center;
       gap: 8px;
       padding: 8px 18px;
-      background: rgba(242, 159, 208, 0.12);
-      border: 1px solid rgba(242, 159, 208, 0.38);
+      background: rgba(56, 232, 255, 0.12);
+      border: 1px solid rgba(56, 232, 255, 0.38);
       color: var(--noomo-pink);
       font-family: var(--font-body);
       font-size: 11px;
@@ -744,7 +737,7 @@
     }
     .event-card-btn:hover {
       background: var(--noomo-pink);
-      color: #09090d;
+      color: #03050a;
       border-color: var(--noomo-pink);
     }
 
@@ -768,10 +761,10 @@
       }
     }
     .institution-lead-card {
-      background: rgba(16, 12, 22, 0.72);
+      background: rgba(7, 12, 24, 0.72);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(242, 159, 208, 0.24);
+      border: 1px solid rgba(56, 232, 255, 0.22);
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -779,18 +772,18 @@
       box-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.55);
     }
     .institution-lead-card:hover {
-      background: rgba(24, 16, 30, 0.88);
+      background: rgba(12, 22, 42, 0.88);
       border-color: var(--noomo-teal);
       transform: translateY(-4px);
-      box-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.7), 0 0 22px rgba(84, 198, 190, 0.16);
+      box-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.7), 0 0 22px rgba(56, 232, 255, 0.18);
     }
     .inst-photo-wrap {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 10;
       overflow: hidden;
-      background: #0c0a12;
-      border-bottom: 1px solid rgba(242, 159, 208, 0.18);
+      background: #050914;
+      border-bottom: 1px solid rgba(56, 232, 255, 0.18);
     }
     .inst-photo-wrap img {
       width: 100%;
@@ -807,23 +800,23 @@
       position: absolute;
       top: 10px;
       left: 10px;
-      font-family: var(--font-pixel);
+      font-family: var(--font-mono);
       font-size: 11px;
       letter-spacing: 0.1em;
       text-transform: uppercase;
       padding: 4px 10px;
-      background: rgba(9, 9, 13, 0.84);
-      border: 1px solid rgba(242, 159, 208, 0.45);
+      background: rgba(3, 5, 10, 0.86);
+      border: 1px solid rgba(56, 232, 255, 0.45);
       color: var(--noomo-pink);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
     }
     .institution-lead-card.teal .inst-role-pill {
-      border-color: rgba(84, 198, 190, 0.5);
+      border-color: rgba(78, 242, 210, 0.5);
       color: var(--noomo-teal);
     }
     .institution-lead-card.butter .inst-role-pill {
-      border-color: rgba(243, 227, 163, 0.45);
+      border-color: rgba(165, 243, 252, 0.45);
       color: var(--noomo-butter);
     }
     .inst-card-body {
@@ -833,10 +826,10 @@
       flex: 1;
     }
     .inst-name {
-      font-family: var(--font-pixel);
+      font-family: var(--font-display);
       font-size: 20px;
-      font-weight: 400;
-      letter-spacing: 0.02em;
+      font-weight: 600;
+      letter-spacing: -0.01em;
       text-transform: uppercase;
       color: var(--noomo-cream);
       margin-bottom: 6px;
@@ -860,8 +853,16 @@
 </head>
 
 <body>
+  <script>
+    (function () {
+      var h = window.location.hash;
+      if ((!h || h.length <= 1 || h === '#top') && window.scrollY <= 24) {
+        document.body.classList.add('holo-entry-active');
+      }
+    })();
+  </script>
 
-  <!-- Preloader (Noomo XR 0% -> 100% Sequence) -->
+  <!-- Preloader (Holographic 0% -> 100% Sequence) -->
   <div class="preloader" id="preloader" aria-hidden="true">
     <div class="bg-cells-wrapper-preload"></div>
     <div class="top-preloader-blur"></div>
@@ -870,15 +871,36 @@
         <span class="preloader-num" id="preloader-num">0</span>
         <span class="preloader-percentage">%</span>
       </div>
-      <div class="preloader-txt">loading</div>
+      <div class="preloader-txt">initializing hologram</div>
     </div>
   </div>
 
-  <!-- Atmospheric Ambient Blurs (Deep Charcoal + Teal + Dusty Pink/Lavender) -->
+  <!-- Atmospheric Ambient Blurs (Deep Obsidian + Hologram Cyan + Electric Indigo) -->
   <div class="noomo-ambient-bg" aria-hidden="true">
     <div class="noomo-glow-orb teal"></div>
     <div class="noomo-glow-orb pink"></div>
     <div class="noomo-glow-orb butter"></div>
+  </div>
+
+  <!-- Fullscreen Air-Particle Container Canvas (Vertices scatter on scroll & attract to left-click) -->
+  <canvas id="holo-particles-canvas" aria-hidden="true"></canvas>
+
+  <!-- Fixed 3D VIVE Focus ONE VR Headset Hologram Entry Stage (Only visible on entry) -->
+  <div class="holo-sketchfab-stage" id="holo-sketchfab-stage">
+    <div class="holo-sketchfab-frame-wrap">
+      <iframe
+        id="sketchfab-hero-frame"
+        title="VIVE Focus ONE - VR Headset Hologram"
+        allow="autoplay; fullscreen; xr-spatial-tracking"
+        execution-while-out-of-viewport
+        execution-while-not-rendered
+      ></iframe>
+    </div>
+    <div class="holo-mouse-catcher" id="holo-mouse-catcher" aria-hidden="true"></div>
+    <div class="holo-scroll-cue" id="holo-scroll-cue" aria-hidden="true">
+      <span class="holo-scroll-cue-label">SCROLL</span>
+      <span class="holo-scroll-cue-line"></span>
+    </div>
   </div>
 
   <!-- Navigation (Top Headings Preserved, Redirecting to In-Page Sections) -->
@@ -969,13 +991,16 @@
     </div>
   </div>
 
+  <!-- Entry Runway Spacer: at scrollY = 0, only the 3D hologram object appears -->
+  <div class="holo-entry-stage" id="holo-entry-stage" aria-hidden="true"></div>
+
+  <!-- Homepage Content Shell (opens as user scrolls down & vertices scatter) -->
+  <div class="holo-homepage-shell" id="holo-homepage-shell">
+
   <!-- =====================================================================
-       SECTION 1: HOME (3D VR Headset Point-Cloud Hologram + Noomo XR Hero)
+       SECTION 1: HOME (Holographic Spatial Computing Hero)
        ===================================================================== -->
   <main class="cin-intro-section" id="home">
-    <!-- Full-Bleed Three.js VR Headset Point-Cloud Hologram -->
-    <div class="vr-hero-canvas-wrap" id="vr-hero-canvas-wrap" aria-hidden="true"></div>
-
     <div class="intro-container">
       <span class="noomo-bracket-tag">[ WHERE INNOVATIONS MEET THE FUTURE · GCET ]</span>
 
@@ -1010,7 +1035,7 @@
   </main>
 
   <!-- =====================================================================
-       NOOMO XR PORTAL STAGE: CONCENTRIC RINGS + MR/VR/AR + MARQUEE
+       HOLOGRAPHIC PORTAL STAGE: CONCENTRIC RINGS + MR/VR/AR + MARQUEE
        ===================================================================== -->
   <section class="noomo-portal-stage noomo-reveal" aria-label="Extended Reality Modalities">
     <span class="noomo-bracket-tag">[ A PORTAL TO AN ALTERNATE REALITY ]</span>
@@ -1023,17 +1048,17 @@
           <path id="ringInnerPath" d="M 210, 210 m -112, 0 a 112,112 0 1,1 224,0 a 112,112 0 1,1 -224,0"/>
         </defs>
         <g class="noomo-ring-outer">
-          <text fill="#f5efe6" fill-opacity="0.52" font-family="Raleway, sans-serif" font-size="11" font-weight="500" letter-spacing="4.2">
+          <text fill="#edf6ff" fill-opacity="0.54" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="500" letter-spacing="4.2">
             <textPath href="#ringOuterPath">LET'S START WITH BASICS • XR RESEARCH LAB • SPATIAL COMPUTING • </textPath>
           </text>
         </g>
         <g class="noomo-ring-mid">
-          <text fill="#f29fd0" fill-opacity="0.65" font-family="Raleway, sans-serif" font-size="10" font-weight="500" letter-spacing="4">
+          <text fill="#38e8ff" fill-opacity="0.72" font-family="Space Grotesk, sans-serif" font-size="10" font-weight="500" letter-spacing="4">
             <textPath href="#ringMidPath">MIXED REALITY • VIRTUAL REALITY • AUGMENTED REALITY • </textPath>
           </text>
         </g>
         <g class="noomo-ring-inner">
-          <circle cx="210" cy="210" r="112" fill="none" stroke="#54c6be" stroke-opacity="0.32" stroke-dasharray="4 6"/>
+          <circle cx="210" cy="210" r="112" fill="none" stroke="#4ef2d2" stroke-opacity="0.34" stroke-dasharray="4 6"/>
         </g>
       </svg>
 
@@ -1202,7 +1227,7 @@
 
         <div class="member-grid" id="about-member-grid">
           <div style="grid-column: 1 / -1; text-align: center; padding: 48px 24px; color: var(--cin-text-secondary);">
-            <div style="display:inline-block;width:28px;height:28px;border:2px solid rgba(242,159,208,0.2);border-top-color:var(--noomo-pink);border-radius:50%;animation:spin 0.8s linear infinite"></div>
+            <div style="display:inline-block;width:28px;height:28px;border:2px solid rgba(56,232,255,0.2);border-top-color:var(--noomo-pink);border-radius:50%;animation:spin 0.8s linear infinite"></div>
           </div>
         </div>
       </div>
@@ -1342,7 +1367,7 @@
       <div class="subpage-hero">
         <span class="noomo-bracket-tag">[ CHAPTER 04 // NEVER FORGET A VICTORY ]</span>
         <h2 class="subpage-title">
-          LAB <span class="xr-ellipse-wrap"><span class="gradient-text">MILESTONES</span><svg class="xr-ellipse-svg" viewBox="0 0 260 72" fill="none" aria-hidden="true"><ellipse cx="130" cy="36" rx="124" ry="26" stroke="#f29fd0" stroke-width="1.8" transform="rotate(-2 130 36)"/><ellipse cx="132" cy="38" rx="120" ry="24" stroke="#f29fd0" stroke-width="1.2" stroke-opacity="0.6" transform="rotate(2 132 38)"/></svg></span>
+          LAB <span class="xr-ellipse-wrap"><span class="gradient-text">MILESTONES</span><svg class="xr-ellipse-svg" viewBox="0 0 260 72" fill="none" aria-hidden="true"><ellipse cx="130" cy="36" rx="124" ry="26" stroke="#38e8ff" stroke-width="1.8" transform="rotate(-2 130 36)"/><ellipse cx="132" cy="38" rx="120" ry="24" stroke="#4ef2d2" stroke-width="1.2" stroke-opacity="0.6" transform="rotate(2 132 38)"/></svg></span>
         </h2>
         <p class="subpage-lead">
           Completed events, <em>national hackathon victories</em>, and academic records.
@@ -1373,13 +1398,13 @@
       <div class="subpage-section">
         <div class="subpage-cards-grid" id="events-grid">
           <div style="grid-column:1/-1;text-align:center;padding:60px 0;color:var(--cin-text-dim)">
-            <div style="width:24px;height:24px;border:2px solid rgba(242,159,208,0.15);border-top-color:var(--noomo-pink);border-radius:50%;animation:adminSpin 0.6s linear infinite;margin:0 auto 16px"></div>
+            <div style="width:24px;height:24px;border:2px solid rgba(56,232,255,0.15);border-top-color:var(--noomo-pink);border-radius:50%;animation:adminSpin 0.6s linear infinite;margin:0 auto 16px"></div>
             Loading events...
           </div>
         </div>
 
         <div id="events-empty" style="display:none;text-align:center;padding:80px 24px">
-          <h3 style="font-family:var(--font-pixel);font-size:22px;color:var(--noomo-cream);margin-bottom:12px">No Upcoming Events</h3>
+          <h3 style="font-family:var(--font-display);font-size:22px;color:var(--noomo-cream);margin-bottom:12px">No Upcoming Events</h3>
           <p style="font-size:14px;color:var(--cin-text-dim);max-width:400px;margin:0 auto">Check back soon for new workshops, seminars, and research presentations.</p>
         </div>
       </div>
@@ -1401,15 +1426,15 @@
 
       <div style="margin:0 0 36px;">
         <div style="position:relative;width:100%;max-width:380px">
-          <input type="text" id="res-search" placeholder="Search papers, topics..." style="width:100%;background:rgba(16,12,22,0.78);border:1px solid rgba(242,159,208,0.32);border-radius:0;padding:12px 18px;color:var(--noomo-cream);font-family:var(--font-body);font-size:13.5px;outline:none">
+          <input type="text" id="res-search" placeholder="Search papers, topics..." style="width:100%;background:rgba(7,12,24,0.78);border:1px solid rgba(56,232,255,0.32);border-radius:0;padding:12px 18px;color:var(--noomo-cream);font-family:var(--font-body);font-size:13.5px;outline:none">
         </div>
       </div>
 
       <div class="subpage-section">
         <div class="subpage-cards-grid" id="research-cards-grid">
           <div style="grid-column:1/-1;text-align:center;padding:48px 24px;color:var(--cin-text-secondary)">
-            <div class="cin-spinner" style="margin:0 auto 16px;width:32px;height:32px;border:2px solid rgba(84,198,190,0.2);border-top-color:var(--noomo-teal);border-radius:50%;animation:cin-spin 0.8s linear infinite"></div>
-            <div style="font-family:var(--font-pixel);font-size:13px;letter-spacing:0.1em">LOADING RESEARCH PAPERS...</div>
+            <div class="cin-spinner" style="margin:0 auto 16px;width:32px;height:32px;border:2px solid rgba(56,232,255,0.2);border-top-color:var(--noomo-teal);border-radius:50%;animation:cin-spin 0.8s linear infinite"></div>
+            <div style="font-family:var(--font-mono);font-size:12px;letter-spacing:0.14em">LOADING RESEARCH PAPERS...</div>
           </div>
         </div>
       </div>
@@ -1421,7 +1446,11 @@
   <footer class="cin-footer">
     <div class="cin-footer-inner">
       <div class="cin-footer-brand"><span class="footer-xr">XR</span> RESEARCH LAB</div>
-      <div class="cin-footer-info">© 2026 GCET · SPATIAL COMPUTING</div>
+      <div class="cin-footer-info">
+        © 2026 GCET · SPATIAL COMPUTING · 3D MODEL:
+        <a href="https://sketchfab.com/3d-models/vive-focus-one-vr-headset-hologram-78fa99f5fef7482cadb3f745daabe932" target="_blank" rel="noopener" style="color:var(--noomo-pink);text-decoration:underline;text-underline-offset:3px">VIVE Focus ONE Hologram</a>
+        by <a href="https://sketchfab.com/enealefons" target="_blank" rel="noopener" style="color:var(--noomo-teal)">𝔼ℕ𝔼𝔸 𝕃𝔼 𝔽𝕆ℕ𝕊</a>
+      </div>
       <div class="cin-footer-contact"><a href="mailto:xrresearchlab@gcet.edu.in">xrresearchlab@gcet.edu.in</a></div>
       <div class="cin-footer-social">
         <a href="https://www.instagram.com/ar.vr.researchlab?igsh=MWM5bzhsd2VkNGFuag==" target="_blank" rel="noopener">instagram</a>
@@ -1431,8 +1460,10 @@
     </div>
   </footer>
 
+  </div><!-- /.holo-homepage-shell -->
+
   <script src="js/noomo-fx.js"></script>
-  <script type="module" src="js/vr-hologram-hero.js"></script>
+  <script src="js/vr-hologram-hero.js"></script>
   <script src="js/homepage.js"></script>
   <script src="js/about-members.js"></script>
   <script src="js/main-page.js"></script>

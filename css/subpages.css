@@ -37,10 +37,10 @@
 }
 
 .subpage-title {
-  font-family: var(--font-pixel);
-  font-weight: 400;
+  font-family: var(--font-display);
+  font-weight: 700;
   font-size: clamp(34px, 5.2vw, 64px);
-  letter-spacing: 0.01em;
+  letter-spacing: -0.02em;
   line-height: 1.06;
   color: var(--noomo-cream);
   text-transform: uppercase;
@@ -109,10 +109,10 @@
 }
 
 .subpage-card {
-  background: rgba(16, 12, 22, 0.72);
+  background: rgba(7, 12, 24, 0.72);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(242, 159, 208, 0.22);
+  border: 1px solid rgba(56, 232, 255, 0.2);
   border-radius: 0;
   padding: 28px 26px;
   position: relative;
@@ -126,22 +126,22 @@
 }
 
 .subpage-card:hover {
-  background: rgba(24, 16, 30, 0.88);
-  border-color: rgba(84, 198, 190, 0.55);
+  background: rgba(12, 22, 42, 0.88);
+  border-color: rgba(56, 232, 255, 0.55);
   transform: translateY(-3px);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6), 0 0 22px rgba(242, 159, 208, 0.14);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6), 0 0 22px rgba(56, 232, 255, 0.16);
 }
 
 .card-track-badge {
-  font-family: var(--font-pixel);
+  font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 400;
+  font-weight: 500;
   letter-spacing: 0.12em;
   color: var(--noomo-teal);
   margin-bottom: 14px;
   display: inline-block;
-  background: rgba(84, 198, 190, 0.12);
-  border: 1px solid rgba(84, 198, 190, 0.28);
+  background: rgba(78, 242, 210, 0.12);
+  border: 1px solid rgba(78, 242, 210, 0.28);
   padding: 3px 9px;
   border-radius: 0;
 }
@@ -265,7 +265,7 @@
   bottom: 15px;
   left: 20px;
   width: 2px;
-  background: linear-gradient(180deg, var(--noomo-pink) 0%, var(--noomo-teal) 55%, rgba(84, 198, 190, 0.12) 100%);
+  background: linear-gradient(180deg, var(--noomo-pink) 0%, var(--noomo-teal) 55%, rgba(56, 232, 255, 0.12) 100%);
 }
 
 .timeline-item {
@@ -289,25 +289,25 @@
   width: 14px;
   height: 14px;
   border-radius: 0;
-  background: #09090d;
+  background: #03050a;
   border: 2px solid var(--noomo-pink);
-  box-shadow: 0 0 12px rgba(242, 159, 208, 0.65);
+  box-shadow: 0 0 12px rgba(56, 232, 255, 0.65);
 }
 
 .timeline-year {
-  font-family: var(--font-pixel);
-  font-size: 13px;
-  font-weight: 400;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
   letter-spacing: 0.08em;
   color: var(--noomo-teal);
 }
 
 .timeline-card {
   flex: 1;
-  background: rgba(16, 12, 22, 0.72);
+  background: rgba(7, 12, 24, 0.72);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(242, 159, 208, 0.22);
+  border: 1px solid rgba(56, 232, 255, 0.2);
   border-radius: 0;
   padding: 26px 28px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
@@ -315,20 +315,20 @@
 }
 
 .timeline-card:hover {
-  background: rgba(24, 16, 30, 0.88);
+  background: rgba(12, 22, 42, 0.88);
   border-color: var(--noomo-teal);
   transform: translateX(4px);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), 0 0 22px rgba(84, 198, 190, 0.16);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), 0 0 22px rgba(56, 232, 255, 0.16);
 }
 
 .timeline-tag {
-  font-family: var(--font-pixel);
+  font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 400;
+  font-weight: 500;
   letter-spacing: 0.14em;
   color: var(--noomo-pink);
-  background: rgba(242, 159, 208, 0.12);
-  border: 1px solid rgba(242, 159, 208, 0.28);
+  background: rgba(56, 232, 255, 0.12);
+  border: 1px solid rgba(56, 232, 255, 0.28);
   padding: 3px 9px;
   border-radius: 0;
   display: inline-block;
@@ -921,8 +921,8 @@
 
 /* Unreal Dev Community Card */
 .epic-card {
-  background: rgba(16, 12, 22, 0.72);
-  border: 1px solid rgba(242, 159, 208, 0.22);
+  background: rgba(7, 12, 24, 0.72);
+  border: 1px solid rgba(56, 232, 255, 0.2);
   border-radius: 0;
   overflow: hidden;
   display: flex;
@@ -937,7 +937,7 @@
 .epic-card:hover {
   transform: translateY(-4px);
   border-color: var(--noomo-teal);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6), 0 0 22px rgba(84, 198, 190, 0.18);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6), 0 0 22px rgba(56, 232, 255, 0.18);
 }
 
 .epic-card-thumb-wrap {

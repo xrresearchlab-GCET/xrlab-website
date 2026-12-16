@@ -79,9 +79,9 @@ body.about-page {
 .vm-card:hover,
 .member-card:hover,
 .grid5 .cell:hover {
-  background: rgba(24, 16, 30, 0.85) !important;
-  border-color: rgba(84, 198, 190, 0.55) !important;
-  box-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.7), 0 0 22px rgba(242, 159, 208, 0.14) !important;
+  background: rgba(12, 22, 42, 0.86) !important;
+  border-color: rgba(56, 232, 255, 0.55) !important;
+  box-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.7), 0 0 22px rgba(56, 232, 255, 0.16) !important;
   transform: translateY(-3px);
 }
 
@@ -97,10 +97,10 @@ body.about-page {
 }
 
 .about-hero-title {
-  font-family: var(--font-pixel);
-  font-weight: 400;
+  font-family: var(--font-display);
+  font-weight: 700;
   font-size: clamp(36px, 5.8vw, 72px);
-  letter-spacing: 0.01em;
+  letter-spacing: -0.02em;
   line-height: 1.06;
   color: var(--noomo-cream);
   text-transform: uppercase;
@@ -135,15 +135,15 @@ body.about-page {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1px;
-  background: rgba(242, 159, 208, 0.22);
-  border: 1px solid rgba(242, 159, 208, 0.28);
+  background: rgba(56, 232, 255, 0.2);
+  border: 1px solid rgba(56, 232, 255, 0.28);
   border-radius: 0;
   overflow: hidden;
   margin-bottom: 72px;
 }
 
 .about-index-cell {
-  background: rgba(16, 12, 22, 0.78);
+  background: rgba(7, 12, 24, 0.8);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   padding: 22px 24px;
@@ -552,8 +552,8 @@ body.about-page {
   text-transform: uppercase;
   padding: 8px 18px;
   border-radius: 0;
-  background: rgba(18, 14, 24, 0.72);
-  border: 1px solid rgba(242, 159, 208, 0.24);
+  background: rgba(7, 12, 24, 0.76);
+  border: 1px solid rgba(56, 232, 255, 0.24);
   color: var(--cin-text-secondary);
   cursor: pointer;
   transition: all 0.25s ease;
@@ -567,10 +567,10 @@ body.about-page {
 }
 
 .about-team-filter-btn.active {
-  background: rgba(84, 198, 190, 0.16);
+  background: rgba(78, 242, 210, 0.16);
   border-color: var(--noomo-teal);
   color: var(--noomo-teal);
-  box-shadow: 0 0 16px rgba(84, 198, 190, 0.24);
+  box-shadow: 0 0 16px rgba(56, 232, 255, 0.24);
 }
 
 .member-grid {
@@ -581,10 +581,10 @@ body.about-page {
 }
 
 .member-card {
-  background: rgba(16, 12, 22, 0.68) !important;
+  background: rgba(7, 12, 24, 0.72) !important;
   backdrop-filter: blur(18px) saturate(140%) !important;
   -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
-  border: 1px solid rgba(242, 159, 208, 0.22) !important;
+  border: 1px solid rgba(56, 232, 255, 0.22) !important;
   border-radius: 0;
   padding: 28px 24px;
   position: relative;
@@ -600,8 +600,8 @@ body.about-page {
   width: 100%;
   height: 180px;
   border-radius: 0;
-  background: rgba(8, 8, 12, 0.65);
-  border: 1px solid rgba(84, 198, 190, 0.3);
+  background: rgba(4, 8, 16, 0.72);
+  border: 1px solid rgba(56, 232, 255, 0.3);
   margin-bottom: 18px;
   position: relative;
   overflow: hidden;
@@ -621,10 +621,10 @@ body.about-page {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background: rgba(84, 198, 190, 0.16);
-  border: 1px solid rgba(84, 198, 190, 0.45);
+  background: rgba(78, 242, 210, 0.16);
+  border: 1px solid rgba(78, 242, 210, 0.45);
   color: var(--noomo-teal);
-  font-family: var(--font-pixel);
+  font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.08em;
   padding: 3px 8px;
@@ -636,8 +636,8 @@ body.about-page {
 /* Full-width Lead Researcher Card */
 .member-card.head-card {
   grid-column: 1 / -1;
-  background: rgba(20, 14, 28, 0.72) !important;
-  border-color: rgba(242, 159, 208, 0.38) !important;
+  background: rgba(10, 18, 36, 0.76) !important;
+  border-color: rgba(56, 232, 255, 0.38) !important;
   padding: 36px 32px;
 }
 
@@ -645,8 +645,8 @@ body.about-page {
   width: 52px;
   height: 52px;
   border-radius: 0;
-  background: rgba(242, 159, 208, 0.12);
-  border: 1px solid rgba(242, 159, 208, 0.35);
+  background: rgba(56, 232, 255, 0.12);
+  border: 1px solid rgba(56, 232, 255, 0.35);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -664,21 +664,21 @@ body.about-page {
 }
 
 .avatar-placeholder-icon {
-  font-family: var(--font-pixel);
+  font-family: var(--font-mono);
   font-size: 13px;
   letter-spacing: 0.08em;
   color: var(--noomo-pink);
 }
 
 .meta-badge.status-active {
-  background: rgba(84, 198, 190, 0.14);
-  border-color: rgba(84, 198, 190, 0.38);
+  background: rgba(78, 242, 210, 0.14);
+  border-color: rgba(78, 242, 210, 0.38);
   color: var(--noomo-teal);
 }
 
 .meta-badge.status-alumni {
-  background: rgba(242, 159, 208, 0.14);
-  border-color: rgba(242, 159, 208, 0.35);
+  background: rgba(56, 232, 255, 0.14);
+  border-color: rgba(56, 232, 255, 0.35);
   color: var(--noomo-pink);
 }
 
