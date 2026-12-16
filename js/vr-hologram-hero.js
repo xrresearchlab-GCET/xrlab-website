@@ -681,34 +681,34 @@
         }
         if (occluded) continue;
 
-        // 9. Draw pure white particle
+        // 9. Draw crisp luminous white/rose-glint particle
         const twinkle = 0.55 + 0.45 * Math.sin(elapsed * p.twinkleSpeed + p.phase);
-        const alpha = 0.36 + twinkle * 0.54;
-        ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+        const alpha = 0.38 + twinkle * 0.56;
+        ctx.fillStyle = `rgba(255, 245, 246, ${alpha.toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fill();
 
         if (twinkle > 0.86 || (gravityActive && Math.hypot(mouseX - p.x, mouseY - p.y) < 180)) {
-          ctx.fillStyle = `rgba(255, 255, 255, ${(alpha * 0.24).toFixed(3)})`;
+          ctx.fillStyle = `rgba(208, 0, 24, ${(alpha * 0.34).toFixed(3)})`;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size * 2.5, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, p.size * 2.6, 0, Math.PI * 2);
           ctx.fill();
         }
       }
 
-      // Draw crisp white gravitational field indicator at cursor on left-click
+      // Draw crisp crimson-white gravitational field indicator at cursor on left-click
       if (gravityActive) {
         const grad = ctx.createRadialGradient(mouseX, mouseY, 2, mouseX, mouseY, 130);
-        grad.addColorStop(0, `rgba(255, 255, 255, ${(0.34 * gravityIntensity).toFixed(3)})`);
-        grad.addColorStop(0.45, `rgba(255, 255, 255, ${(0.12 * gravityIntensity).toFixed(3)})`);
-        grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        grad.addColorStop(0, `rgba(255, 245, 246, ${(0.38 * gravityIntensity).toFixed(3)})`);
+        grad.addColorStop(0.45, `rgba(208, 0, 24, ${(0.22 * gravityIntensity).toFixed(3)})`);
+        grad.addColorStop(1, 'rgba(208, 0, 24, 0)');
         ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.arc(mouseX, mouseY, 130, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.strokeStyle = `rgba(255, 255, 255, ${(0.55 * gravityIntensity * (1 - gravityRippleRadius / 92)).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(255, 245, 246, ${(0.6 * gravityIntensity * (1 - gravityRippleRadius / 92)).toFixed(3)})`;
         ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.arc(mouseX, mouseY, 18 + gravityRippleRadius, 0, Math.PI * 2);

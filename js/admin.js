@@ -581,11 +581,11 @@
     if (!el) return;
     el.innerHTML = `
       <div class="admin-stat-card"><div class="admin-stat-label">TOTAL PROJECTS</div><div class="admin-stat-value accent">${totalProjects}</div></div>
-      <div class="admin-stat-card" style="border-color:rgba(52,211,153,0.25)"><div class="admin-stat-label">UPCOMING EVENTS</div><div class="admin-stat-value" style="color:#34D399">${upcomingEvents}</div></div>
-      <div class="admin-stat-card" style="border-color:rgba(252,211,77,0.25)"><div class="admin-stat-label">MILESTONES</div><div class="admin-stat-value" style="color:#FCD34D">${totalMilestones}</div></div>
-      <div class="admin-stat-card" style="border-color:rgba(56,189,248,0.25)"><div class="admin-stat-label">ACTIVE MEMBERS</div><div class="admin-stat-value" style="color:#38BDF8">${presentMembers}</div></div>
-      <div class="admin-stat-card" style="border-color:rgba(167,139,250,0.25)"><div class="admin-stat-label">PUBLISHED COURSES</div><div class="admin-stat-value" style="color:#A78BFA">${publishedCourses}</div></div>
-      <div class="admin-stat-card" style="border-color:rgba(244,114,182,0.25)"><div class="admin-stat-label">RESEARCH ITEMS</div><div class="admin-stat-value" style="color:#F472B6">${publishedResearch}</div></div>
+      <div class="admin-stat-card" style="border-color:rgba(208,0,24,0.42)"><div class="admin-stat-label">UPCOMING EVENTS</div><div class="admin-stat-value" style="color:#ff2e46">${upcomingEvents}</div></div>
+      <div class="admin-stat-card" style="border-color:rgba(182,0,21,0.42)"><div class="admin-stat-label">MILESTONES</div><div class="admin-stat-value" style="color:#fff5f6">${totalMilestones}</div></div>
+      <div class="admin-stat-card" style="border-color:rgba(156,0,18,0.42)"><div class="admin-stat-label">ACTIVE MEMBERS</div><div class="admin-stat-value" style="color:#ff99a5">${presentMembers}</div></div>
+      <div class="admin-stat-card" style="border-color:rgba(130,0,15,0.42)"><div class="admin-stat-label">PUBLISHED COURSES</div><div class="admin-stat-value" style="color:#ffd6db">${publishedCourses}</div></div>
+      <div class="admin-stat-card" style="border-color:rgba(208,0,24,0.42)"><div class="admin-stat-label">RESEARCH ITEMS</div><div class="admin-stat-value" style="color:#ff2e46">${publishedResearch}</div></div>
     `;
   }
 
@@ -1233,13 +1233,13 @@
 
   function renderMilestoneRow(m) {
     const typeBadges = {
-      completed_event: { label: 'COMPLETED EVENT', color: '#60A5FA', bg: 'rgba(96,165,250,0.12)' },
-      award: { label: '★ AWARD / HACKATHON', color: '#FCD34D', bg: 'rgba(252,211,77,0.12)' },
-      publication: { label: 'SYMPOSIUM / PAPER', color: '#A78BFA', bg: 'rgba(167,139,250,0.12)' },
-      project_milestone: { label: 'PROJECT MILESTONE', color: '#34D399', bg: 'rgba(52,211,153,0.12)' },
-      lab_milestone: { label: 'LAB MILESTONE', color: '#EC4899', bg: 'rgba(236,72,153,0.12)' },
+      completed_event: { label: 'COMPLETED EVENT', color: '#ff2e46', bg: 'rgba(208,0,24,0.16)' },
+      award: { label: '★ AWARD / HACKATHON', color: '#fff5f6', bg: 'rgba(182,0,21,0.24)' },
+      publication: { label: 'SYMPOSIUM / PAPER', color: '#ff99a5', bg: 'rgba(156,0,18,0.2)' },
+      project_milestone: { label: 'PROJECT MILESTONE', color: '#ffd6db', bg: 'rgba(130,0,15,0.22)' },
+      lab_milestone: { label: 'LAB MILESTONE', color: '#ff2e46', bg: 'rgba(104,0,12,0.28)' },
     };
-    const badge = typeBadges[m.milestone_type] || { label: m.milestone_type || 'MILESTONE', color: 'var(--cin-accent-bright)', bg: 'rgba(59,130,246,0.12)' };
+    const badge = typeBadges[m.milestone_type] || { label: m.milestone_type || 'MILESTONE', color: 'var(--cin-accent-bright)', bg: 'rgba(208,0,24,0.16)' };
 
     return `
       <div class="admin-event-row" data-id="${m.id}">
@@ -1254,7 +1254,7 @@
           <div class="admin-event-meta" style="margin-top:6px;gap:12px">
             <span>📅 ${formatDate(m.completed_date)}</span>
             ${m.location ? `<span>📍 ${escapeHtml(m.location)}</span>` : ''}
-            ${m.participant_count ? `<span style="color:#60A5FA">👥 ${m.participant_count} Attendees</span>` : ''}
+            ${m.participant_count ? `<span style="color:#ff99a5">👥 ${m.participant_count} Attendees</span>` : ''}
             ${m.event_report_url ? `<span style="color:var(--cin-accent-bright)">📄 Report Linked</span>` : ''}
             ${m.video_url ? `<span style="color:#F87171">🎬 Video</span>` : ''}
             ${m.presentation_url ? `<span style="color:#A78BFA">📊 Slides</span>` : ''}
@@ -1866,7 +1866,7 @@
   }
 
   function renderProjectRow(p) {
-    const statusColors = { concept: '#FCD34D', ongoing: '#34D399', prototype: '#60A5FA', completed: '#A78BFA', archived: '#6B7280' };
+    const statusColors = { concept: '#ffd6db', ongoing: '#d00018', prototype: '#ff2e46', completed: '#ff99a5', archived: '#6B7280' };
     const typeLabels = { experiential: 'EXP', individual: 'IND', outsourcing: 'OUT', group: 'GRP' };
     const color = statusColors[p.status] || '#6B7280';
 
@@ -1878,8 +1878,8 @@
         <div class="admin-event-info">
           <h3 class="admin-event-name">${escapeHtml(p.title)}</h3>
           <p class="admin-event-meta">
-            <span style="background:rgba(59,130,246,0.1);color:var(--cin-accent-bright);padding:1px 6px;border-radius:3px;font-size:9px;letter-spacing:0.08em">${typeLabels[p.project_type] || p.project_type}</span>
-            ${p.research_division ? `<span style="background:rgba(139,92,246,0.1);color:#A78BFA;padding:1px 6px;border-radius:3px;font-size:9px">${escapeHtml(p.research_division)}</span>` : ''}
+            <span style="background:rgba(208,0,24,0.16);color:var(--cin-accent-bright);padding:1px 6px;border-radius:3px;font-size:9px;letter-spacing:0.08em">${typeLabels[p.project_type] || p.project_type}</span>
+            ${p.research_division ? `<span style="background:rgba(156,0,18,0.2);color:#ff99a5;padding:1px 6px;border-radius:3px;font-size:9px">${escapeHtml(p.research_division)}</span>` : ''}
             ${p.published ? '<span style="color:#34D399">● Published</span>' : '<span style="color:var(--cin-text-dim)">○ Unpublished</span>'}
             ${p.year ? `<span>${p.year}</span>` : ''}
           </p>
@@ -2211,7 +2211,7 @@
           <p class="admin-main-subtitle">MANAGE ACTIVE RESEARCHERS, LAB LEADERSHIP &amp; ALUMNI</p>
         </div>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-          <button class="admin-btn admin-btn-secondary admin-btn-small" onclick="window.adminApp.editLeadMember()" style="border-color:rgba(59,130,246,0.5);color:var(--cin-accent-bright)">
+          <button class="admin-btn admin-btn-secondary admin-btn-small" onclick="window.adminApp.editLeadMember()" style="border-color:rgba(208,0,24,0.5);color:var(--cin-accent-bright)">
             ★ EDIT LEAD DEVELOPER / HEAD
           </button>
           <button class="admin-btn admin-btn-primary admin-btn-small" onclick="window.adminApp.loadMemberForm()">
@@ -2277,11 +2277,11 @@
                  };
 
     bannerEl.innerHTML = `
-      <div style="background:linear-gradient(135deg, rgba(59,130,246,0.08) 0%, rgba(13,17,23,0.7) 100%);border:1px solid rgba(59,130,246,0.3);border-radius:12px;padding:20px 24px;position:relative;overflow:hidden">
+      <div style="background:linear-gradient(135deg, rgba(156,0,18,0.22) 0%, rgba(25,0,3,0.88) 100%);border:1px solid rgba(208,0,24,0.45);border-radius:12px;padding:20px 24px;position:relative;overflow:hidden">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap">
           <div style="flex:1;min-width:280px">
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
-              <span style="display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:10px;font-weight:600;letter-spacing:1px;color:#60a5fa;text-transform:uppercase;background:rgba(59,130,246,0.15);padding:3px 8px;border-radius:4px;border:1px solid rgba(59,130,246,0.3)">
+              <span style="display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:10px;font-weight:600;letter-spacing:1px;color:#fff5f6;text-transform:uppercase;background:rgba(208,0,24,0.24);padding:3px 8px;border-radius:4px;border:1px solid rgba(208,0,24,0.48)">
                 ★ LAB LEADERSHIP &amp; LEAD DEVELOPER
               </span>
               <span style="font-size:11px;color:var(--cin-text-dim)">Pinned to "Lab Leadership &amp; Mentorship" on About page</span>
@@ -2305,11 +2305,11 @@
             <div style="display:flex;gap:20px;flex-wrap:wrap;font-size:12px;color:var(--cin-text-dim);font-family:var(--font-mono)">
               ${lead.email ? `<div><span style="color:var(--cin-text-secondary)">EMAIL:</span> <span style="color:var(--cin-text)">${escapeHtml(lead.email)}</span></div>` : ''}
               ${lead.phone ? `<div><span style="color:var(--cin-text-secondary)">PHONE:</span> <span style="color:var(--cin-text)">${escapeHtml(lead.phone)}</span></div>` : ''}
-              ${lead.model_url ? `<div style="color:#38bdf8">3D MODEL CONFIGURED</div>` : ''}
+              ${lead.model_url ? `<div style="color:#ff2e46">3D MODEL CONFIGURED</div>` : ''}
             </div>
           </div>
           <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end;flex-shrink:0">
-            <button class="admin-btn admin-btn-primary admin-btn-small" onclick="window.adminApp.editLeadMember('${lead.id || ''}')" style="box-shadow:0 0 12px rgba(59,130,246,0.3)">
+            <button class="admin-btn admin-btn-primary admin-btn-small" onclick="window.adminApp.editLeadMember('${lead.id || ''}')" style="box-shadow:0 0 14px rgba(208,0,24,0.35)">
               ✏ EDIT LEAD DEVELOPER / HEAD
             </button>
             <span style="font-size:11px;color:var(--cin-text-dim)">Changes sync live to About page</span>
@@ -2346,9 +2346,9 @@
           <div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
               <strong style="font-size:15px;color:var(--cin-text)">${escapeHtml(m.full_name)}</strong>
-              ${m.member_code ? `<span class="admin-status-badge" style="background:rgba(59,130,246,0.14);color:#93c5fd;border:1px solid rgba(59,130,246,0.3)">${escapeHtml(m.member_code)}</span>` : ''}
+              ${m.member_code ? `<span class="admin-status-badge" style="background:rgba(208,0,24,0.18);color:#ff99a5;border:1px solid rgba(208,0,24,0.38)">${escapeHtml(m.member_code)}</span>` : ''}
               <span class="admin-status-badge" style="background:rgba(255,255,255,0.05);color:var(--cin-text-secondary)">${escapeHtml((m.member_type || 'student').toUpperCase())}</span>
-              ${m.is_lead ? `<span class="admin-status-badge" style="background:rgba(59,130,246,0.2);color:#60a5fa;border:1px solid rgba(59,130,246,0.4)">★ LEAD</span>` : ''}
+              ${m.is_lead ? `<span class="admin-status-badge" style="background:rgba(208,0,24,0.24);color:#fff5f6;border:1px solid rgba(208,0,24,0.48)">★ LEAD</span>` : ''}
               <span class="admin-status-badge ${m.status === 'PRESENT' ? 'admin-badge-present' : 'admin-badge-past'}">${m.status === 'PRESENT' ? 'Active' : 'Alumni'}</span>
               ${m.account_active ? `<span class="admin-status-badge" style="background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.3)">Portal Active</span>` : `<span class="admin-status-badge" style="background:rgba(245,158,11,0.12);color:#fbbf24">No Portal Login</span>`}
               ${m.model_url ? `<span class="admin-status-badge admin-badge-model">3D Model</span>` : ''}
@@ -2465,12 +2465,12 @@
               </div>
             ` : ''}
 
-            <div class="admin-field full-width" style="padding:14px 16px;background:rgba(59,130,246,0.06);border:1px solid rgba(59,130,246,0.25);border-radius:8px">
+            <div class="admin-field full-width" style="padding:14px 16px;background:rgba(208,0,24,0.12);border:1px solid rgba(208,0,24,0.35);border-radius:8px">
               <label class="admin-toggle" style="display:flex;align-items:center;gap:12px;cursor:pointer">
                 <input type="checkbox" id="mem-is-lead" ${isLead ? 'checked' : ''}>
                 <div>
                   <strong style="color:var(--cin-text);font-size:13px;display:flex;align-items:center;gap:6px">
-                    <span style="color:#60a5fa">★</span> Set as Lead Developer / Lab Head (Pins to "Lab Leadership &amp; Mentorship" on About Page)
+                    <span style="color:#ff2e46">★</span> Set as Lead Developer / Lab Head (Pins to "Lab Leadership &amp; Mentorship" on About Page)
                   </strong>
                   <div style="font-size:11px;color:var(--cin-text-secondary);margin-top:2px">
                     When enabled, this member is featured prominently in the top Leadership Card on the About page with email &amp; phone contacts.
@@ -2788,7 +2788,7 @@
               <strong style="font-size:15px;color:var(--cin-text)">${escapeHtml(c.title)}</strong>
               <span class="admin-status-badge ${c.status === 'published' ? 'admin-badge-present' : 'admin-badge-past'}">${(c.status || 'published').toUpperCase()}</span>
               <span class="admin-status-badge admin-badge-model">${escapeHtml(c.content_type || 'Tutorial')}</span>
-              <span style="font-family:var(--font-mono);font-size:11px;color:var(--cin-accent-bright);padding:2px 6px;background:rgba(56,189,248,0.1);border-radius:4px">${escapeHtml(c.difficulty || 'Beginner')}</span>
+              <span style="font-family:var(--font-mono);font-size:11px;color:var(--cin-accent-bright);padding:2px 6px;background:rgba(208,0,24,0.14);border-radius:4px">${escapeHtml(c.difficulty || 'Beginner')}</span>
               ${c.featured ? `<span style="font-size:10px;color:#FCD34D;font-family:var(--font-mono)">★ TRENDING</span>` : ''}
             </div>
             <div style="font-size:13px;color:var(--cin-text-secondary);margin-top:2px">
@@ -2796,7 +2796,7 @@
             </div>
             <div style="font-size:11px;color:var(--cin-text-dim);margin-top:4px">
               By: ${escapeHtml(c.author_name || c.instructor_name || 'XR Research Lab')} · Slug: <code>${escapeHtml(c.slug)}</code>
-              ${c.video_url ? ` · <span style="color:#38bdf8">🎥 Video</span>` : ''}
+              ${c.video_url ? ` · <span style="color:#ff2e46">🎥 Video</span>` : ''}
               ${c.external_url ? ` · <span style="color:#34d399">🔗 Resource Link</span>` : ''}
             </div>
           </div>
@@ -3237,14 +3237,14 @@
       <div class="admin-lesson-row">
         <div>
           <div style="display:flex;align-items:center;gap:8px">
-            <span style="font-family:var(--font-mono);font-size:12px;color:var(--cin-accent-bright);padding:2px 6px;background:rgba(56,189,248,0.1);border-radius:4px">
+            <span style="font-family:var(--font-mono);font-size:12px;color:var(--cin-accent-bright);padding:2px 6px;background:rgba(208,0,24,0.14);border-radius:4px">
               #${l.lesson_order ?? 0}
             </span>
             <strong style="color:var(--cin-text);font-size:14px">${escapeHtml(l.title)}</strong>
             <span class="admin-status-badge ${l.status === 'published' ? 'admin-badge-present' : 'admin-badge-past'}">${l.status}</span>
           </div>
           <div style="font-size:12px;color:var(--cin-text-secondary);margin-top:4px">
-            ${l.video_url ? `<span style="color:#38BDF8">🎥 Video attached</span> · ` : ''}
+            ${l.video_url ? `<span style="color:#ff2e46">🎥 Video attached</span> · ` : ''}
             ${l.resource_url ? `<span style="color:#34D399">📎 Resource linked</span> · ` : ''}
             ${escapeHtml(l.description ? l.description.slice(0, 80) + '...' : '')}
           </div>
@@ -3877,9 +3877,9 @@
             </div>
             <p style="font-size:13px;color:var(--cin-text-secondary);line-height:1.5;margin:0 0 10px">${escapeHtml(p.short_description || p.description || 'No description provided.')}</p>
             <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:12px">
-              ${p.concept_document_url ? `<a href="${escapeHtml(p.concept_document_url)}" target="_blank" rel="noopener" style="color:#60a5fa">📑 Concept Document / White Paper ↗</a>` : ''}
-              ${p.github_url ? `<a href="${escapeHtml(p.github_url)}" target="_blank" rel="noopener" style="color:#60a5fa">💻 GitHub ↗</a>` : ''}
-              ${p.demo_video_url ? `<a href="${escapeHtml(p.demo_video_url)}" target="_blank" rel="noopener" style="color:#60a5fa">🎬 Demo Video ↗</a>` : ''}
+              ${p.concept_document_url ? `<a href="${escapeHtml(p.concept_document_url)}" target="_blank" rel="noopener" style="color:#ff2e46">📑 Concept Document / White Paper ↗</a>` : ''}
+              ${p.github_url ? `<a href="${escapeHtml(p.github_url)}" target="_blank" rel="noopener" style="color:#ff2e46">💻 GitHub ↗</a>` : ''}
+              ${p.demo_video_url ? `<a href="${escapeHtml(p.demo_video_url)}" target="_blank" rel="noopener" style="color:#ff2e46">🎬 Demo Video ↗</a>` : ''}
               ${p.webgl_url ? `<a href="${escapeHtml(p.webgl_url)}" target="_blank" rel="noopener" style="color:#34d399">▶ WebGL Build ↗</a>` : ''}
             </div>
             ${p.review_notes ? `<div style="margin-top:8px;font-size:12px;color:#fcd34d">Review note: ${escapeHtml(p.review_notes)}</div>` : ''}
@@ -3970,7 +3970,7 @@
       $('#att-admin-stats').innerHTML = `
         <div class="admin-stat-card"><div class="admin-stat-label">TOTAL SESSIONS</div><div class="admin-stat-value accent">${st.totalRecords || 0}</div></div>
         <div class="admin-stat-card"><div class="admin-stat-label">CHECKED IN NOW</div><div class="admin-stat-value" style="color:#34D399">${st.activeNow || 0}</div></div>
-        <div class="admin-stat-card"><div class="admin-stat-label">TOTAL HOURS</div><div class="admin-stat-value" style="color:#38BDF8">${st.totalHours || 0}h</div></div>
+        <div class="admin-stat-card"><div class="admin-stat-label">TOTAL HOURS</div><div class="admin-stat-value" style="color:#ff2e46">${st.totalHours || 0}h</div></div>
         <div class="admin-stat-card"><div class="admin-stat-label">COLLEGE / WFH</div><div class="admin-stat-value" style="font-size:20px">${st.collegeCount || 0} / ${st.wfhCount || 0}</div></div>
       `;
 
@@ -3986,7 +3986,7 @@
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
                   <strong style="color:var(--cin-text);font-size:14px">${escapeHtml(r.member_name)}</strong>
                   <span class="admin-status-badge">${escapeHtml(r.member_code)}</span>
-                  <span class="admin-status-badge" style="background:${r.work_mode === 'wfh' ? 'rgba(16,185,129,0.15)' : 'rgba(59,130,246,0.15)'};color:${r.work_mode === 'wfh' ? '#34d399' : '#60a5fa'}">${r.work_mode === 'wfh' ? 'Work From Home' : 'In College'}</span>
+                  <span class="admin-status-badge" style="background:${r.work_mode === 'wfh' ? 'rgba(156,0,18,0.22)' : 'rgba(208,0,24,0.22)'};color:${r.work_mode === 'wfh' ? '#ff99a5' : '#fff5f6'}">${r.work_mode === 'wfh' ? 'Work From Home' : 'In College'}</span>
                   <span style="font-size:12px;color:var(--cin-accent-bright)">${escapeHtml(r.project_title || 'General Lab Work')}</span>
                 </div>
                 <div style="font-size:13px;color:var(--cin-text-secondary);margin-bottom:4px">${escapeHtml(r.work_summary || 'No work summary')}</div>

@@ -32,42 +32,42 @@
       title: 'ENGINEERING',
       divisionName: 'Engineering',
       description: 'Mechanical simulations, CAD model visualization, and structural digital twins built for real-time 3D engineering analysis.',
-      gradient: 'linear-gradient(135deg, #0a1628 0%, #0f1f3d 30%, #0b1223 60%, #060a12 100%)',
+      gradient: 'radial-gradient(circle at 78% 28%, rgba(208, 0, 24, 0.38) 0%, transparent 55%), linear-gradient(135deg, #330006 0%, #190003 48%, #000000 100%)',
     },
     {
       key: 'placements',
       title: 'PLACEMENTS',
       divisionName: 'Placements',
       description: 'Industry-ready training, technical skill showcases, and career placement portfolios in spatial technology.',
-      gradient: 'linear-gradient(135deg, #0d1117 0%, #161b22 30%, #0f1318 60%, #080a0e 100%)',
+      gradient: 'radial-gradient(circle at 72% 32%, rgba(182, 0, 21, 0.36) 0%, transparent 55%), linear-gradient(135deg, #4e0009 0%, #190003 52%, #000000 100%)',
     },
     {
       key: 'healthcare',
       title: 'HEALTHCARE',
       divisionName: 'Healthcare',
       description: 'Surgical VR training, medical anatomy visualization, and AR-assisted clinical simulations for next-generation healthcare.',
-      gradient: 'linear-gradient(135deg, #0a1220 0%, #0d1a2d 30%, #091018 60%, #060910 100%)',
+      gradient: 'radial-gradient(circle at 80% 24%, rgba(156, 0, 18, 0.42) 0%, transparent 58%), linear-gradient(135deg, #68000c 0%, #330006 42%, #000000 100%)',
     },
     {
       key: 'tourism',
       title: 'TOURISM & CULTURE',
       divisionName: 'Tourism & Culture',
       description: 'Heritage site preservation, virtual museum walkthroughs, and interactive cultural spatial experiences.',
-      gradient: 'linear-gradient(135deg, #120e0a 0%, #1a150d 30%, #0f0c08 60%, #0a0806 100%)',
+      gradient: 'radial-gradient(circle at 74% 30%, rgba(130, 0, 15, 0.42) 0%, transparent 56%), linear-gradient(135deg, #4e0009 0%, #330006 44%, #190003 75%, #000000 100%)',
     },
     {
       key: 'entertainment',
       title: 'ENTERTAINMENT',
       divisionName: 'Entertainment',
       description: 'Interactive 3D spatial gaming, Holo-Stage performance simulators, and live WebGL audio-visual experiences.',
-      gradient: 'linear-gradient(135deg, #12081a 0%, #1a0d24 30%, #0f0814 60%, #08050a 100%)',
+      gradient: 'radial-gradient(circle at 76% 26%, rgba(208, 0, 24, 0.44) 0%, transparent 56%), linear-gradient(135deg, #82000f 0%, #330006 45%, #000000 100%)',
     },
     {
       key: 'building',
       title: 'BUILDING & INFRASTRUCTURE',
       divisionName: 'Building & Infrastructure',
       description: 'BIM architecture walkthroughs, civil engineering visualization, and smart city digital twins.',
-      gradient: 'linear-gradient(135deg, #0e0f12 0%, #14161c 30%, #0b0c0f 60%, #07080a 100%)',
+      gradient: 'radial-gradient(circle at 70% 34%, rgba(156, 0, 18, 0.38) 0%, transparent 58%), linear-gradient(135deg, #330006 0%, #190003 55%, #000000 100%)',
     }
   ];
 
@@ -346,7 +346,7 @@
     if (!container) return;
     container.innerHTML = `
       <div class="op-empty">
-        <h3 style="color:#F87171;font-family:var(--font-display)">Unable to load ongoing projects</h3>
+        <h3 style="color:#ff2e46;font-family:var(--font-display)">Unable to load ongoing projects</h3>
         <p style="color:var(--cin-text-dim);margin-top:8px">Please check connection or browse via <a href="#project-space" style="color:var(--cin-accent-bright)">Project Space</a>.</p>
       </div>
     `;
@@ -361,7 +361,7 @@
         <div class="op-empty">
           <h3 style="font-family:var(--font-display);font-size:20px;color:var(--cin-text);margin-bottom:8px">No Ongoing Projects Listed</h3>
           <p style="color:var(--cin-text-dim);font-size:14px;margin-bottom:20px">All active developments are currently being synchronized or archived.</p>
-          <a href="#project-space" class="op-btn-details" style="display:inline-flex;border:1px solid rgba(59,130,246,0.3);padding:8px 18px;border-radius:6px;background:rgba(59,130,246,0.1)">EXPLORE ALL IN PROJECT SPACE →</a>
+          <a href="#project-space" class="op-btn-details" style="display:inline-flex;border:1px solid rgba(208,0,24,0.45);padding:8px 18px;border-radius:6px;background:rgba(208,0,24,0.14)">EXPLORE ALL IN PROJECT SPACE →</a>
         </div>
       `;
       return;
@@ -495,16 +495,16 @@
 
       const actionLinks = [];
       if (e.event_report_url) {
-        actionLinks.push(`<a href="${escapeHtml(e.event_report_url)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.3);border-radius:6px;color:var(--cin-accent-bright);font-family:var(--font-display);font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;text-decoration:none;transition:all 0.2s ease;">📄 VIEW EVENT REPORT</a>`);
+        actionLinks.push(`<a href="${escapeHtml(e.event_report_url)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;background:rgba(208,0,24,0.18);border:1px solid rgba(208,0,24,0.45);border-radius:6px;color:#fff5f6;font-family:var(--font-display);font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;text-decoration:none;transition:all 0.2s ease;">📄 VIEW EVENT REPORT</a>`);
       }
       if (e.video_url) {
-        actionLinks.push(`<a href="${escapeHtml(e.video_url)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.25);border-radius:6px;color:#F87171;font-family:var(--font-display);font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;text-decoration:none;">🎬 VIDEO RECORDING</a>`);
+        actionLinks.push(`<a href="${escapeHtml(e.video_url)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;background:rgba(156,0,18,0.22);border:1px solid rgba(182,0,21,0.45);border-radius:6px;color:#ff99a5;font-family:var(--font-display);font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;text-decoration:none;">🎬 VIDEO RECORDING</a>`);
       }
       if (e.presentation_url) {
-        actionLinks.push(`<a href="${escapeHtml(e.presentation_url)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.25);border-radius:6px;color:#A78BFA;font-family:var(--font-display);font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;text-decoration:none;">📊 SLIDE DECK</a>`);
+        actionLinks.push(`<a href="${escapeHtml(e.presentation_url)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;background:rgba(130,0,15,0.22);border:1px solid rgba(156,0,18,0.45);border-radius:6px;color:#ffd6db;font-family:var(--font-display);font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;text-decoration:none;">📊 SLIDE DECK</a>`);
       }
       if (e.external_article_url) {
-        actionLinks.push(`<a href="${escapeHtml(e.external_article_url)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.25);border-radius:6px;color:#34D399;font-family:var(--font-display);font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;text-decoration:none;">🔗 NEWS ARTICLE</a>`);
+        actionLinks.push(`<a href="${escapeHtml(e.external_article_url)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;background:rgba(78,0,9,0.35);border:1px solid rgba(208,0,24,0.42);border-radius:6px;color:#fff5f6;font-family:var(--font-display);font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;text-decoration:none;">🔗 NEWS ARTICLE</a>`);
       }
 
       let extraDetails = '';
@@ -536,13 +536,13 @@
     const container = document.getElementById('dynamic-milestones');
     if (!container) return;
     container.innerHTML = `
-      <div style="text-align:center;padding:56px 24px;background:rgba(14,18,28,0.5);border:1px solid rgba(255,255,255,0.08);border-radius:12px;margin:20px 0;width:100%">
+      <div style="text-align:center;padding:56px 24px;background:rgba(25,0,3,0.72);border:1px solid rgba(156,0,18,0.38);border-radius:12px;margin:20px 0;width:100%">
         <div style="font-size:36px;margin-bottom:12px">🏆</div>
         <h3 style="font-family:var(--font-display);font-size:20px;color:var(--cin-text);margin:0 0 8px">No Milestones Recorded Yet</h3>
         <p style="color:var(--cin-text-secondary);font-size:14px;max-width:500px;margin:0 auto 20px;line-height:1.6">
           New completed events, competition victories, and academic milestones published via the admin portal will appear here dynamically.
         </p>
-        <a href="#events" style="display:inline-flex;align-items:center;gap:6px;padding:8px 18px;background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.3);border-radius:6px;color:var(--cin-accent-bright);font-family:var(--font-display);font-size:12px;font-weight:600;letter-spacing:0.06em;text-decoration:none">EXPLORE EVENTS &amp; INITIATIVES →</a>
+        <a href="#events" style="display:inline-flex;align-items:center;gap:6px;padding:8px 18px;background:rgba(208,0,24,0.18);border:1px solid rgba(208,0,24,0.45);border-radius:6px;color:#fff5f6;font-family:var(--font-display);font-size:12px;font-weight:600;letter-spacing:0.06em;text-decoration:none">EXPLORE EVENTS &amp; INITIATIVES →</a>
       </div>
     `;
   }
@@ -661,7 +661,7 @@
 
     if (!items || !items.length) {
       grid.innerHTML = `
-        <div style="grid-column:1/-1;text-align:center;padding:48px 24px;background:rgba(14,18,28,0.4);border:1px solid rgba(255,255,255,0.08);border-radius:14px;color:var(--cin-text-secondary)">
+        <div style="grid-column:1/-1;text-align:center;padding:48px 24px;background:rgba(25,0,3,0.68);border:1px solid rgba(156,0,18,0.35);border-radius:14px;color:var(--cin-text-secondary)">
           <p style="font-size:15px;margin:0 0 6px">No research publications found matching your search.</p>
           <p style="font-size:12px;margin:0;color:var(--cin-text-dim)">Research items can be created, edited, and published in the Admin Panel.</p>
         </div>
@@ -692,7 +692,7 @@
         <div class="subpage-card" style="display:flex;flex-direction:column;cursor:pointer;transition:transform 0.25s ease,border-color 0.25s ease" onclick="window.location.href='research-detail.html?slug=${encodeURIComponent(r.slug)}'">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
             <span class="card-track-badge">${escapeHtml(trackBadge)}</span>
-            <span style="font-family:var(--font-mono);font-size:10px;color:var(--cin-accent-bright);padding:2px 8px;background:rgba(56,189,248,0.1);border-radius:4px">
+            <span style="font-family:var(--font-mono);font-size:10px;color:#fff5f6;padding:2px 8px;background:rgba(208,0,24,0.2);border:1px solid rgba(208,0,24,0.4);border-radius:4px">
               ${escapeHtml(stageBadge)}
             </span>
           </div>

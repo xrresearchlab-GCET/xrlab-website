@@ -26,8 +26,8 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse at 50% 30%, rgba(59,130,246,0.12) 0%, transparent 60%),
-    linear-gradient(180deg, #08090D 0%, #0C0E14 100%);
+    radial-gradient(ellipse at 50% 30%, rgba(208, 0, 24, 0.2) 0%, transparent 60%),
+    linear-gradient(180deg, #190003 0%, #000000 100%);
   z-index: 0;
 }
 
@@ -36,8 +36,8 @@
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    linear-gradient(rgba(208, 0, 24, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(208, 0, 24, 0.06) 1px, transparent 1px);
   background-size: 48px 48px;
   mask-image: radial-gradient(circle at 50% 35%, black 20%, transparent 70%);
   -webkit-mask-image: radial-gradient(circle at 50% 35%, black 20%, transparent 70%);
@@ -48,13 +48,13 @@
   z-index: 1;
   width: 100%;
   max-width: 420px;
-  background: rgba(12,14,22,0.85);
+  background: linear-gradient(165deg, rgba(51, 0, 6, 0.78) 0%, rgba(25, 0, 3, 0.92) 100%);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255,255,255,0.08);
+  border: 1px solid rgba(182, 0, 21, 0.45);
   border-radius: 16px;
   padding: 40px 36px;
-  box-shadow: 0 24px 64px rgba(0,0,0,0.5), 0 0 32px rgba(59,130,246,0.1);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75), 0 0 36px rgba(208, 0, 24, 0.18);
 }
 
 .admin-login-brand {
@@ -117,8 +117,8 @@
 .admin-field textarea {
   width: 100%;
   padding: 12px 16px;
-  background: rgba(8,9,13,0.8);
-  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(25, 0, 3, 0.85);
+  border: 1px solid rgba(156, 0, 18, 0.38);
   border-radius: 8px;
   color: var(--cin-text);
   font-family: var(--font-body);
@@ -130,8 +130,8 @@
 .admin-field input:focus,
 .admin-field select:focus,
 .admin-field textarea:focus {
-  border-color: var(--cin-accent);
-  box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+  border-color: #d00018;
+  box-shadow: 0 0 0 3px rgba(208, 0, 24, 0.22);
 }
 
 .admin-field input::placeholder,
@@ -147,7 +147,7 @@
 .admin-field select {
   cursor: pointer;
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%2360A5FA' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%23ff99a5' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 14px center;
   padding-right: 40px;
@@ -169,15 +169,15 @@
   font-size: 24px;
   font-weight: 700;
   color: var(--cin-accent-bright);
-  background: rgba(8,9,13,0.9);
-  border: 2px solid rgba(255,255,255,0.1);
+  background: rgba(25, 0, 3, 0.92);
+  border: 2px solid rgba(156, 0, 18, 0.42);
   border-radius: 10px;
   transition: all 0.2s ease;
 }
 
 .admin-otp-inputs input:focus {
-  border-color: var(--cin-accent);
-  box-shadow: 0 0 12px rgba(59,130,246,0.3);
+  border-color: #d00018;
+  box-shadow: 0 0 14px rgba(208, 0, 24, 0.4);
 }
 
 /* Buttons */
@@ -200,15 +200,15 @@
 }
 
 .admin-btn-primary {
-  background: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%);
+  background: linear-gradient(135deg, #d00018 0%, #82000f 100%);
   color: #fff;
-  box-shadow: 0 0 20px rgba(59,130,246,0.3);
+  box-shadow: 0 0 22px rgba(208, 0, 24, 0.35);
   width: 100%;
 }
 
 .admin-btn-primary:hover {
   transform: translateY(-1px);
-  box-shadow: 0 0 32px rgba(59,130,246,0.5);
+  box-shadow: 0 0 34px rgba(208, 0, 24, 0.58);
 }
 
 .admin-btn-primary:disabled {
@@ -252,9 +252,9 @@
 }
 
 .admin-btn-icon:hover {
-  background: rgba(59,130,246,0.1);
-  border-color: var(--cin-accent);
-  color: var(--cin-accent-bright);
+  background: rgba(208, 0, 24, 0.16);
+  border-color: #d00018;
+  color: #fff5f6;
 }
 
 /* Error / Success messages */
@@ -295,7 +295,7 @@
 
 .admin-sidebar {
   width: 260px;
-  background: rgba(10,12,18,0.95);
+  background: linear-gradient(180deg, rgba(25, 0, 3, 0.96) 0%, rgba(0, 0, 0, 0.98) 100%);
   border-right: 1px solid var(--cin-border);
   padding: 24px 0 32px;
   display: flex;
@@ -310,7 +310,7 @@
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+  scrollbar-color: rgba(182, 0, 21, 0.35) transparent;
 }
 
 .admin-sidebar::-webkit-scrollbar {
@@ -382,13 +382,13 @@
 }
 
 .admin-nav-item:hover {
-  background: rgba(255,255,255,0.04);
+  background: rgba(156, 0, 18, 0.18);
   color: var(--cin-text);
 }
 
 .admin-nav-item.active {
-  background: rgba(59,130,246,0.12);
-  color: var(--cin-accent-bright);
+  background: rgba(208, 0, 24, 0.22);
+  color: #fff5f6;
 }
 
 .admin-nav-item svg {
@@ -455,15 +455,15 @@
 }
 
 .admin-stat-card {
-  background: rgba(14,18,28,0.55);
-  border: 1px solid rgba(255,255,255,0.06);
+  background: linear-gradient(160deg, rgba(51, 0, 6, 0.52) 0%, rgba(25, 0, 3, 0.84) 100%);
+  border: 1px solid rgba(156, 0, 18, 0.35);
   border-radius: 12px;
   padding: 20px;
   transition: all 0.25s ease;
 }
 
 .admin-stat-card:hover {
-  border-color: rgba(59,130,246,0.3);
+  border-color: rgba(208, 0, 24, 0.65);
 }
 
 .admin-stat-label {
@@ -532,15 +532,15 @@
   align-items: center;
   gap: 16px;
   padding: 16px 20px;
-  background: rgba(14,18,28,0.45);
-  border: 1px solid rgba(255,255,255,0.06);
+  background: rgba(25, 0, 3, 0.72);
+  border: 1px solid rgba(156, 0, 18, 0.3);
   border-radius: 10px;
   transition: all 0.25s ease;
 }
 
 .admin-event-row:hover {
-  background: rgba(20,26,42,0.6);
-  border-color: rgba(59,130,246,0.25);
+  background: rgba(51, 0, 6, 0.85);
+  border-color: rgba(208, 0, 24, 0.55);
 }
 
 .admin-event-info {
@@ -579,9 +579,9 @@
 }
 
 .admin-status-badge.draft { background: rgba(156,163,175,0.15); color: #9ca3af; border: 1px solid rgba(156,163,175,0.3); }
-.admin-status-badge.upcoming { background: rgba(59,130,246,0.15); color: #60A5FA; border: 1px solid rgba(59,130,246,0.3); }
-.admin-status-badge.ongoing { background: rgba(34,197,94,0.15); color: #86efac; border: 1px solid rgba(34,197,94,0.3); }
-.admin-status-badge.completed { background: rgba(168,85,247,0.15); color: #c084fc; border: 1px solid rgba(168,85,247,0.3); }
+.admin-status-badge.upcoming { background: rgba(208,0,24,0.18); color: #ff99a5; border: 1px solid rgba(208,0,24,0.4); }
+.admin-status-badge.ongoing { background: rgba(182,0,21,0.24); color: #fff5f6; border: 1px solid rgba(255,46,70,0.45); }
+.admin-status-badge.completed { background: rgba(130,0,15,0.24); color: #ffd6db; border: 1px solid rgba(156,0,18,0.45); }
 .admin-status-badge.cancelled { background: rgba(239,68,68,0.15); color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
 .admin-status-badge.archived { background: rgba(107,114,128,0.15); color: #9ca3af; border: 1px solid rgba(107,114,128,0.2); }
 
@@ -654,8 +654,8 @@
 }
 
 .admin-security-card {
-  background: rgba(14,18,28,0.55);
-  border: 1px solid rgba(255,255,255,0.06);
+  background: rgba(25, 0, 3, 0.76);
+  border: 1px solid rgba(156, 0, 18, 0.34);
   border-radius: 12px;
   padding: 24px;
 }
@@ -719,7 +719,7 @@
 .admin-confirm-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(8,9,13,0.85);
+  background: rgba(0, 0, 0, 0.86);
   backdrop-filter: blur(8px);
   z-index: 10000;
   display: flex;
@@ -729,13 +729,13 @@
 }
 
 .admin-confirm-dialog {
-  background: rgba(14,18,28,0.95);
-  border: 1px solid rgba(255,255,255,0.1);
+  background: linear-gradient(165deg, #330006 0%, #190003 100%);
+  border: 1px solid rgba(208, 0, 24, 0.45);
   border-radius: 16px;
   padding: 32px;
   max-width: 420px;
   width: 100%;
-  box-shadow: 0 24px 64px rgba(0,0,0,0.6);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
 }
 
 .admin-confirm-dialog h3 {
@@ -802,8 +802,8 @@
   left: 16px;
   z-index: 200;
   padding: 10px;
-  background: rgba(14,18,28,0.9);
-  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(25, 0, 3, 0.92);
+  border: 1px solid rgba(156, 0, 18, 0.45);
   border-radius: 8px;
   color: var(--cin-text);
   cursor: pointer;
@@ -811,8 +811,8 @@
 
 /* Preview card */
 .admin-preview-card {
-  background: rgba(14,18,28,0.55);
-  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(25, 0, 3, 0.78);
+  border: 1px solid rgba(156, 0, 18, 0.36);
   border-radius: 16px;
   padding: 32px;
   max-width: 800px;
@@ -874,7 +874,7 @@
 }
 
 .admin-toggle input[type="checkbox"]:checked {
-  background: rgba(59,130,246,0.3);
+  background: rgba(208, 0, 24, 0.35);
 }
 
 .admin-toggle input[type="checkbox"]:checked::after {
@@ -977,9 +977,9 @@
 }
 
 .admin-badge-model {
-  background: rgba(56, 189, 248, 0.15);
-  color: #38bdf8;
-  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(208, 0, 24, 0.18);
+  color: #ff2e46;
+  border: 1px solid rgba(208, 0, 24, 0.42);
 }
 
 .admin-lesson-list {
@@ -1005,13 +1005,13 @@
 }
 
 .admin-code-box {
-  background: rgba(0, 0, 0, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(0, 0, 0, 0.72);
+  border: 1px solid rgba(156, 0, 18, 0.4);
   border-radius: 8px;
   padding: 14px;
   font-family: var(--font-mono);
   font-size: 12px;
-  color: #38bdf8;
+  color: #ff99a5;
   word-break: break-all;
   user-select: all;
   margin-top: 8px;

@@ -121,14 +121,14 @@
 
     // Background gradient
     const grad = ctx.createLinearGradient(0, 0, w, h);
-    grad.addColorStop(0, '#070b14');
-    grad.addColorStop(1, '#101a33');
+    grad.addColorStop(0, '#190003');
+    grad.addColorStop(1, '#4e0009');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
 
     // Subtle noise lines
     for (let i = 0; i < 6; i++) {
-      ctx.strokeStyle = `rgba(96, 165, 250, ${0.15 + Math.random() * 0.25})`;
+      ctx.strokeStyle = `rgba(208, 0, 24, ${0.22 + Math.random() * 0.28})`;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(Math.random() * w, Math.random() * h);
@@ -145,7 +145,7 @@
       ctx.translate(x, y);
       ctx.rotate(angle);
       ctx.font = 'bold 24px "JetBrains Mono", monospace';
-      ctx.fillStyle = i % 2 === 0 ? '#60A5FA' : '#34D399';
+      ctx.fillStyle = i % 2 === 0 ? '#fff5f6' : '#ff2e46';
       ctx.fillText(captchaCode[i], 0, 0);
       ctx.restore();
     }
@@ -435,17 +435,17 @@
           <div class="admin-stat-label">TODAY WORKED</div>
           <div class="admin-stat-value accent">${escapeHtml(formatShortHours(stats.todayMinutes))}</div>
         </div>
-        <div class="admin-stat-card" style="border-color:rgba(56,189,248,0.25)">
+        <div class="admin-stat-card" style="border-color:rgba(208,0,24,0.42)">
           <div class="admin-stat-label">THIS WEEK (7D)</div>
-          <div class="admin-stat-value" style="color:#38BDF8">${escapeHtml(formatShortHours(stats.weekMinutes))}</div>
+          <div class="admin-stat-value" style="color:#ff2e46">${escapeHtml(formatShortHours(stats.weekMinutes))}</div>
         </div>
-        <div class="admin-stat-card" style="border-color:rgba(52,211,153,0.25)">
+        <div class="admin-stat-card" style="border-color:rgba(182,0,21,0.42)">
           <div class="admin-stat-label">IN COLLEGE / WFH</div>
-          <div class="admin-stat-value" style="color:#34D399;font-size:20px">${escapeHtml(formatShortHours(stats.collegeMinutes))} / ${escapeHtml(formatShortHours(stats.wfhMinutes))}</div>
+          <div class="admin-stat-value" style="color:#fff5f6;font-size:20px">${escapeHtml(formatShortHours(stats.collegeMinutes))} / ${escapeHtml(formatShortHours(stats.wfhMinutes))}</div>
         </div>
-        <div class="admin-stat-card" style="border-color:rgba(167,139,250,0.25)">
+        <div class="admin-stat-card" style="border-color:rgba(156,0,18,0.42)">
           <div class="admin-stat-label">MY PROJECTS</div>
-          <div class="admin-stat-value" style="color:#A78BFA">${(portalData.myProjects || []).length}</div>
+          <div class="admin-stat-value" style="color:#ff99a5">${(portalData.myProjects || []).length}</div>
         </div>
       </div>
 
@@ -610,7 +610,7 @@
     // Average line (like Digital Wellbeing daily average / goal)
     const avgY = padTop + plotHeight - (Math.min(avgMins, maxHoursCeil * 60) / (maxHoursCeil * 60)) * plotHeight;
     const avgLineSvg = avgMins > 0 ? `
-      <line x1="${padLeft}" y1="${avgY}" x2="${svgWidth - padRight}" y2="${avgY}" stroke="#FBBF24" stroke-width="1.2" stroke-dasharray="4 4"/>
+      <line x1="${padLeft}" y1="${avgY}" x2="${svgWidth - padRight}" y2="${avgY}" stroke="#fff5f6" stroke-width="1.2" stroke-dasharray="4 4"/>
     ` : '';
 
     // Bars
@@ -627,14 +627,14 @@
 
       return `
         <g class="wb-bar-group" data-day="${b.key}" style="cursor:pointer">
-          <rect x="${padLeft + i * colWidth}" y="${padTop}" width="${colWidth}" height="${plotHeight}" fill="${isSelected ? 'rgba(59,130,246,0.08)' : 'transparent'}" rx="6"/>
+          <rect x="${padLeft + i * colWidth}" y="${padTop}" width="${colWidth}" height="${plotHeight}" fill="${isSelected ? 'rgba(208,0,24,0.14)' : 'transparent'}" rx="6"/>
           ${total > 0 ? `
-            ${wfhH > 0 ? `<rect x="${x}" y="${yWfh}" width="${barWidth}" height="${Math.max(3, wfhH)}" rx="4" fill="#10B981"><title>${escapeHtml(b.fullLabel)}: ${formatDuration(b.wfhMins)} WFH</title></rect>` : ''}
-            ${collegeH > 0 ? `<rect x="${x}" y="${yCollege}" width="${barWidth}" height="${Math.max(3, collegeH)}" rx="4" fill="#3B82F6"><title>${escapeHtml(b.fullLabel)}: ${formatDuration(b.collegeMins)} In College</title></rect>` : ''}
+            ${wfhH > 0 ? `<rect x="${x}" y="${yWfh}" width="${barWidth}" height="${Math.max(3, wfhH)}" rx="4" fill="#9c0012"><title>${escapeHtml(b.fullLabel)}: ${formatDuration(b.wfhMins)} WFH</title></rect>` : ''}
+            ${collegeH > 0 ? `<rect x="${x}" y="${yCollege}" width="${barWidth}" height="${Math.max(3, collegeH)}" rx="4" fill="#d00018"><title>${escapeHtml(b.fullLabel)}: ${formatDuration(b.collegeMins)} In College</title></rect>` : ''}
           ` : `
             <rect x="${x}" y="${padTop + plotHeight - 3}" width="${barWidth}" height="3" rx="1.5" fill="rgba(255,255,255,0.08)"/>
           `}
-          ${b.label ? `<text x="${padLeft + i * colWidth + colWidth / 2}" y="${chartHeight - 8}" text-anchor="middle" fill="${isSelected ? '#60A5FA' : '#94a3b8'}" font-size="10" font-family="JetBrains Mono, monospace">${escapeHtml(b.label)}</text>` : ''}
+          ${b.label ? `<text x="${padLeft + i * colWidth + colWidth / 2}" y="${chartHeight - 8}" text-anchor="middle" fill="${isSelected ? '#ff2e46' : '#ff99a5'}" font-size="10" font-family="JetBrains Mono, monospace">${escapeHtml(b.label)}</text>` : ''}
         </g>
       `;
     }).join('');
@@ -673,9 +673,9 @@
       </div>
 
       <div class="wellbeing-legend">
-        <span><span class="wellbeing-dot" style="background:#3B82F6"></span>In College (XR Lab)</span>
-        <span><span class="wellbeing-dot" style="background:#10B981"></span>Work From Home</span>
-        <span><span class="wellbeing-dot" style="background:#FBBF24"></span>Daily Average (${escapeHtml(formatDuration(avgMins))})</span>
+        <span><span class="wellbeing-dot" style="background:#d00018"></span>In College (XR Lab)</span>
+        <span><span class="wellbeing-dot" style="background:#9c0012"></span>Work From Home</span>
+        <span><span class="wellbeing-dot" style="background:#fff5f6"></span>Daily Average (${escapeHtml(formatDuration(avgMins))})</span>
         <span style="margin-left:auto;color:var(--cin-text-dim);font-size:11px">Click any bar to inspect that day's work</span>
       </div>
 
@@ -961,7 +961,7 @@
       <div class="admin-stats-grid" style="margin-bottom:24px">
         <div class="admin-stat-card"><div class="admin-stat-label">TOTAL SESSIONS</div><div class="admin-stat-value accent">${stats.sessionCount || 0}</div></div>
         <div class="admin-stat-card"><div class="admin-stat-label">TOTAL HOURS (90D)</div><div class="admin-stat-value">${escapeHtml(formatShortHours(stats.totalMinutes))}</div></div>
-        <div class="admin-stat-card"><div class="admin-stat-label">IN COLLEGE</div><div class="admin-stat-value" style="color:#60A5FA">${escapeHtml(formatShortHours(stats.collegeMinutes))}</div></div>
+        <div class="admin-stat-card"><div class="admin-stat-label">IN COLLEGE</div><div class="admin-stat-value" style="color:#ff2e46">${escapeHtml(formatShortHours(stats.collegeMinutes))}</div></div>
         <div class="admin-stat-card"><div class="admin-stat-label">WORK FROM HOME</div><div class="admin-stat-value" style="color:#34D399">${escapeHtml(formatShortHours(stats.wfhMinutes))}</div></div>
       </div>
 
@@ -1127,7 +1127,7 @@
           <div class="portal-cal-card">
             <h3 style="margin:0 0 12px;font-family:var(--font-display);font-size:15px">🤝 Collaboration Requests (${incomingPending.length})</h3>
             ${incomingPending.length ? incomingPending.map(c => `
-              <div style="padding:12px;border-radius:10px;background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.25);margin-bottom:10px">
+              <div style="padding:12px;border-radius:10px;background:rgba(208,0,24,0.14);border:1px solid rgba(208,0,24,0.35);margin-bottom:10px">
                 <div style="font-weight:600;font-size:13px;color:var(--cin-text)">${escapeHtml(c.deadline_title)}</div>
                 <div style="font-size:12px;color:var(--cin-accent-bright);margin:2px 0">${escapeHtml(c.project_title)}</div>
                 <div style="font-size:11px;color:var(--cin-text-secondary);margin-bottom:8px">
@@ -1163,7 +1163,7 @@
                 <div>
                   <div style="font-weight:600;font-size:13px;color:var(--cin-text)">${escapeHtml(d.title)}</div>
                   <div style="font-size:11px;color:var(--cin-text-dim)">${escapeHtml(d.project_title)} · Due ${escapeHtml(d.deadline_date)}</div>
-                  ${d.collaborators?.length ? `<div style="font-size:10px;color:#60A5FA;margin-top:2px">Collaborators: ${d.collaborators.map(c => `${escapeHtml(c.target_name)} (${escapeHtml(c.status)})`).join(', ')}</div>` : ''}
+                  ${d.collaborators?.length ? `<div style="font-size:10px;color:#ff99a5;margin-top:2px">Collaborators: ${d.collaborators.map(c => `${escapeHtml(c.target_name)} (${escapeHtml(c.status)})`).join(', ')}</div>` : ''}
                 </div>
                 <span class="portal-badge ${d.status === 'completed' ? 'approved' : 'college'}">${escapeHtml(d.status)}</span>
               </div>
@@ -1515,7 +1515,7 @@
           <h3 class="admin-form-heading">Resource URLs &amp; Concept Document / White Paper</h3>
           <p style="font-size:12px;color:var(--cin-text-dim);margin-bottom:16px">External HTTPS links (Google Drive, GitHub, YouTube, etc.).</p>
           <div class="admin-form-grid">
-            <div class="admin-field full" style="background:rgba(59,130,246,0.06);border:1px solid rgba(59,130,246,0.25);padding:12px;border-radius:8px">
+            <div class="admin-field full" style="background:rgba(208,0,24,0.12);border:1px solid rgba(208,0,24,0.35);padding:12px;border-radius:8px">
               <label class="admin-label" style="color:var(--cin-accent-bright)">Concept Document / White Paper Link *</label>
               <input type="url" class="admin-input" name="concept_document_url" placeholder="https://drive.google.com/... or white paper PDF link">
             </div>
