@@ -1,8 +1,11 @@
 /**
- * XR Research Lab — 3D Deep-Space Multi-Colored Star-Orb Background
- * Steady non-blinking pastel star orbs with 3D depth parallax,
- * scroll-coupled stellar motion, mobile gyroscope tilt, and left-click gravitational pull.
- * Runs cleanly behind all text, cards, and media like a 3D space backdrop.
+ * XR Research Lab — 3D Deep-Space Sand-Clock (Hourglass) Star-Orb Backdrop
+ * Inspired by NGC 6302 (Butterfly Nebula):
+ * - Stars start at the bottom of the screen, flow upward, pinch & twist through
+ *   the middle waist, and fan out into the upper sand-clock lobe.
+ * - Steady non-blinking light multi-colored glowing orbs (pearl, lavender, rose,
+ *   soft teal, warm amber-gold, starlight blue) layered behind all UI content.
+ * - Preserves full left-click gravitational pull, scroll 3D parallax, and mobile gyro.
  */
 (function () {
   'use strict';
@@ -24,7 +27,6 @@
     const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const isDesktop = () => window.innerWidth >= 768;
 
-    // Optional Hero 3D Scroll Ref (on index.html)
     const heroIntroContainer = document.getElementById('hero-intro-container');
     const heroSection = document.getElementById('home');
 
@@ -47,15 +49,17 @@
     resizeCanvas();
 
     // -----------------------------------------------------------------------
-    // B. PRE-RENDERED LIGHT MULTI-COLORED ORB SPRITES (NO BLINKING)
+    // B. PRE-RENDERED NON-BLINKING MULTI-COLORED ORB SPRITES (NEBULA PALETTE)
     // -----------------------------------------------------------------------
+    // 0: Icy Pearl-White (waist/core), 1: Pale Lavender, 2: Soft Cosmic Pink,
+    // 3: Soft Stellar Teal, 4: Warm Amber-Gold (outer wings), 5: Starlight Blue (deep space)
     const ORB_PALETTES = [
-      { core: 'rgba(255, 255, 255, 0.96)', mid: 'rgba(176, 222, 255, 0.68)', outer: 'rgba(130, 195, 255, 0)' }, // Light Starlight Blue
-      { core: 'rgba(255, 255, 255, 0.96)', mid: 'rgba(218, 196, 255, 0.68)', outer: 'rgba(186, 158, 255, 0)' }, // Light Nebula Violet
-      { core: 'rgba(255, 255, 255, 0.96)', mid: 'rgba(178, 246, 228, 0.68)', outer: 'rgba(132, 232, 206, 0)' }, // Light Stellar Mint
-      { core: 'rgba(255, 255, 255, 0.96)', mid: 'rgba(255, 232, 184, 0.68)', outer: 'rgba(255, 210, 142, 0)' }, // Light Warm Gold
-      { core: 'rgba(255, 255, 255, 0.96)', mid: 'rgba(255, 204, 224, 0.68)', outer: 'rgba(255, 170, 202, 0)' }, // Light Cosmic Rose
-      { core: 'rgba(255, 255, 255, 0.96)', mid: 'rgba(226, 236, 255, 0.66)', outer: 'rgba(200, 216, 255, 0)' }  // Soft Pearl
+      { core: 'rgba(255, 255, 255, 0.98)', mid: 'rgba(235, 232, 255, 0.72)', outer: 'rgba(215, 208, 255, 0)' }, // 0 Pearl-Lavender
+      { core: 'rgba(255, 255, 255, 0.96)', mid: 'rgba(222, 198, 255, 0.70)', outer: 'rgba(190, 156, 255, 0)' }, // 1 Soft Lavender
+      { core: 'rgba(255, 255, 255, 0.96)', mid: 'rgba(255, 192, 224, 0.70)', outer: 'rgba(255, 152, 204, 0)' }, // 2 Cosmic Rose-Pink
+      { core: 'rgba(255, 255, 255, 0.96)', mid: 'rgba(168, 240, 232, 0.68)', outer: 'rgba(120, 220, 212, 0)' }, // 3 Nebula Teal
+      { core: 'rgba(255, 248, 235, 0.95)', mid: 'rgba(255, 196, 134, 0.68)', outer: 'rgba(235, 136, 72, 0)' },  // 4 Warm Amber-Copper
+      { core: 'rgba(255, 255, 255, 0.96)', mid: 'rgba(182, 222, 255, 0.68)', outer: 'rgba(136, 196, 255, 0)' }  // 5 Starlight Blue
     ];
 
     const SPRITE_SIZE = 64;
@@ -200,7 +204,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // E. 3D SCROLL PARALLAX
+    // E. HERO 3D SCROLL PARALLAX
     // -----------------------------------------------------------------------
     let lastScrollY = window.scrollY || 0;
     let pendingScrollDelta = 0;
@@ -234,38 +238,105 @@
     updateHeroScroll(lastScrollY);
 
     // -----------------------------------------------------------------------
-    // F. 3D STELLAR ORB SIMULATION (STEADY NON-BLINKING STARS)
+    // F. 3D SAND-CLOCK (HOURGLASS) TWISTING UPWARD STAR-ORB SYSTEM
     // -----------------------------------------------------------------------
-    const STAR_COUNT = isDesktop() ? 320 : 180;
-    // Uniform cosmic drift direction with depth-scaled parallax speed
-    const driftAngle = -0.35; // Gentle diagonal drift across space
-    const driftDirX = Math.cos(driftAngle);
-    const driftDirY = Math.sin(driftAngle);
+    const TOTAL_STARS = isDesktop() ? 420 : 230;
+    const STREAM_COUNT = Math.floor(TOTAL_STARS * 0.84); // 84% form the upward twisting sand-clock stream
 
-    const stars = Array.from({ length: STAR_COUNT }, () => {
-      const depth = 0.22 + Math.random() * 0.95; // 3D z-depth factor
-      const cruiseSpeed = (8 + Math.random() * 14) * depth;
-      const baseVx = driftDirX * cruiseSpeed + (Math.random() - 0.5) * 4 * depth;
-      const baseVy = driftDirY * cruiseSpeed + (Math.random() - 0.5) * 4 * depth;
+    // Compute 3D hourglass target position for normalized height u in [0 (bottom), 1 (top)]
+    function getHourglassTarget(u, theta, radialFactor, swirlPhase) {
+      // d = -1 at bottom, 0 at pinched middle waist, +1 at top
+      const d = 2 * u - 1;
+      const lobeRadius = Math.min(width * 0.36, 440);
+      const waistRadius = Math.min(width * 0.03, 30);
 
+      // Smooth bipolar hyperboloid sand-clock curve pinching tightly in the center
+      const rEnvelope = waistRadius + (lobeRadius - waistRadius) * Math.pow(Math.abs(d), 1.32);
+      const r = rEnvelope * radialFactor;
+
+      // 3D cylindrical projection around center axis
+      const x3d = Math.cos(theta) * r;
+      const z3d = Math.sin(theta) * r; // +z is closer to camera, -z is farther
+
+      // Gentle 3D tilt & vertical mapping from bottom (u=0) -> top (u=1)
+      const margin = 44;
+      const spanH = height + margin * 2;
+      const baseY = (height + margin) - u * spanH;
+
+      // Slight perspective bow along z3d so the twist reads clearly in 3D
+      const perspScale = 1 + (z3d / Math.max(400, lobeRadius)) * 0.14;
+      const targetX = width * 0.5 + x3d * perspScale + Math.sin(u * Math.PI * 2 + swirlPhase) * 6 * radialFactor;
+      const targetY = baseY + z3d * 0.085;
+
+      return { targetX, targetY, z3d, lobeRadius, d };
+    }
+
+    function pickStreamSprite(radialFactor) {
+      // Match Butterfly Nebula palette layers: core pearl/lavender/pink -> mid teal/rose -> outer warm copper-gold
+      if (radialFactor < 0.34) {
+        return Math.random() < 0.65 ? orbSprites[0] : orbSprites[1];
+      }
+      if (radialFactor < 0.64) {
+        const r = Math.random();
+        if (r < 0.42) return orbSprites[2];
+        if (r < 0.72) return orbSprites[1];
+        return orbSprites[3];
+      }
+      return Math.random() < 0.68 ? orbSprites[4] : orbSprites[2];
+    }
+
+    const stars = Array.from({ length: TOTAL_STARS }, (_, idx) => {
+      const isStream = idx < STREAM_COUNT;
+
+      if (isStream) {
+        // Initial launch: concentrate stars starting from the bottom rising upward into the pinch
+        // so the initial motion visibly streams upward from bottom -> middle twist -> upper lobe
+        const u = Math.pow(Math.random(), 1.38) * 0.96;
+        const theta = Math.random() * Math.PI * 2;
+        // Core-to-wing distribution
+        const radialFactor = 0.14 + Math.pow(Math.random(), 0.85) * 0.92;
+        const swirlPhase = Math.random() * Math.PI * 2;
+        const upSpeed = 0.055 + Math.random() * 0.055; // normalized height per second (bottom -> top in ~10-18s)
+        const baseSpin = 0.35 + Math.random() * 0.35;
+
+        const initPos = getHourglassTarget(u, theta, radialFactor, swirlPhase);
+        const depthNorm = clamp(0.55 + (initPos.z3d / Math.max(260, initPos.lobeRadius)) * 0.45, 0.25, 1.0);
+
+        return {
+          isStream: true,
+          u,
+          theta,
+          radialFactor,
+          swirlPhase,
+          upSpeed,
+          baseSpin,
+          x: initPos.targetX,
+          y: initPos.targetY,
+          vx: 0,
+          vy: -upSpeed * height,
+          orbRadius: (2.3 + depthNorm * 3.8) + (radialFactor < 0.38 ? 1.4 : 0),
+          alpha: clamp(0.46 + depthNorm * 0.48, 0.4, 0.95),
+          depth: depthNorm,
+          sprite: pickStreamSprite(radialFactor)
+        };
+      }
+
+      // Deep-space distant field stars outside the sand-clock stream
+      const depth = 0.2 + Math.random() * 0.65;
       return {
+        isStream: false,
         x: Math.random() * width,
         y: Math.random() * height,
-        vx: baseVx,
-        vy: baseVy,
-        baseVx,
-        baseVy,
+        vx: (Math.random() - 0.5) * 4,
+        vy: -(4 + Math.random() * 8) * depth,
+        baseVx: (Math.random() - 0.5) * 4,
+        baseVy: -(4 + Math.random() * 8) * depth,
+        orbRadius: 1.7 + depth * 2.5,
+        alpha: clamp(0.35 + depth * 0.5, 0.32, 0.85),
         depth,
-        // Glowing orb diameter (radius * 2) scaled by 3D depth
-        orbRadius: 2.2 + depth * 4.4 + (Math.random() > 0.88 ? 2.6 : 0),
-        // Steady constant luminance (no blinking!)
-        alpha: clamp(0.42 + depth * 0.5, 0.38, 0.95),
-        sprite: orbSprites[Math.floor(Math.random() * orbSprites.length)]
+        sprite: Math.random() < 0.65 ? orbSprites[5] : orbSprites[0]
       };
     });
-
-    // Sort back-to-front by depth so closer stars layer naturally over distant ones
-    stars.sort((a, b) => a.depth - b.depth);
 
     let prevTime = performance.now();
 
@@ -295,74 +366,132 @@
       const scrollImpulse = clamp(pendingScrollDelta, -120, 120);
       pendingScrollDelta = 0;
 
-      const wrapMargin = 36;
-      const relaxRate = 1 - Math.pow(0.18, dt); // Smoothly settles back to cosmic drift after gravity
+      const wrapMargin = 44;
+
+      // Sort back-to-front by depth each frame so 3D twist overlaps naturally
+      stars.sort((a, b) => a.depth - b.depth);
 
       for (let i = 0; i < stars.length; i++) {
         const s = stars[i];
 
         if (!prefersReducedMotion) {
-          // 1. Gentle relaxation toward steady stellar drift velocity
-          s.vx = lerp(s.vx, s.baseVx, relaxRate);
-          s.vy = lerp(s.vy, s.baseVy, relaxRate);
-
-          // 2. Mobile gyroscope 3D depth parallax tilt
-          if (gyroActive) {
-            s.vx += smoothGyroX * 420 * s.depth * dt;
-            s.vy += smoothGyroY * 420 * s.depth * dt;
-          }
-
-          // 3. 3D movie-credits scroll parallax (near stars move faster than distant stars)
-          if (scrollImpulse !== 0) {
-            s.y -= scrollImpulse * 0.24 * s.depth;
-          }
-
-          // 4. High-power left-click gravitational pull toward mouse cursor
-          if (gravityActive) {
-            const dx = mouseX - s.x;
-            const dy = mouseY - s.y;
-            const dist = Math.hypot(dx, dy) || 1;
-            const invDist = 1 / dist;
-
-            const force = gravityIntensity * (2200 + 260000 / (dist + 55));
-            const dirX = dx * invDist;
-            const dirY = dy * invDist;
-            const tangX = -dirY;
-            const tangY = dirX;
-
-            s.vx += (dirX * force + tangX * force * 0.36) * dt * (0.7 + s.depth * 0.5);
-            s.vy += (dirY * force + tangY * force * 0.36) * dt * (0.7 + s.depth * 0.5);
-
-            if (dist < 48) {
-              s.vx *= 0.91;
-              s.vy *= 0.91;
+          if (s.isStream) {
+            // 1. Advance upward from bottom (u=0) -> top (u=1)
+            s.u += s.upSpeed * dt;
+            if (s.u > 1) {
+              // Seamless recycle back to the bottom of the sand clock
+              s.u -= 1;
+              const resetPos = getHourglassTarget(s.u, s.theta, s.radialFactor, s.swirlPhase);
+              s.x = resetPos.targetX;
+              s.y = resetPos.targetY;
+              s.vx = 0;
+              s.vy = -s.upSpeed * height;
             }
+
+            // 2. Twist rapidly as the star passes through the pinched middle waist (d = 0)
+            const d = 2 * s.u - 1;
+            const waistTwistBoost = 3.4 * Math.exp(-12 * d * d);
+            s.theta += (s.baseSpin + waistTwistBoost) * dt;
+
+            const target = getHourglassTarget(s.u, s.theta, s.radialFactor, s.swirlPhase);
+            s.depth = clamp(0.55 + (target.z3d / Math.max(260, target.lobeRadius)) * 0.45, 0.25, 1.0);
+            s.alpha = clamp(0.42 + s.depth * 0.52, 0.38, 0.96);
+
+            if (gravityActive) {
+              // Left-click gravitational pull overrides sand-clock stream temporarily
+              const dx = mouseX - s.x;
+              const dy = mouseY - s.y;
+              const dist = Math.hypot(dx, dy) || 1;
+              const invDist = 1 / dist;
+
+              const force = gravityIntensity * (2200 + 260000 / (dist + 55));
+              const dirX = dx * invDist;
+              const dirY = dy * invDist;
+              const tangX = -dirY;
+              const tangY = dirX;
+
+              s.vx += (dirX * force + tangX * force * 0.36) * dt * (0.7 + s.depth * 0.5);
+              s.vy += (dirY * force + tangY * force * 0.36) * dt * (0.7 + s.depth * 0.5);
+
+              if (dist < 48) {
+                s.vx *= 0.91;
+                s.vy *= 0.91;
+              }
+            } else {
+              // Smoothly guide star-orb back onto the twisting upward sand-clock stream
+              const pullK = 5.5;
+              s.vx = lerp(s.vx, (target.targetX - s.x) * pullK, 1 - Math.exp(-7 * dt));
+              s.vy = lerp(s.vy, (target.targetY - s.y) * pullK - s.upSpeed * height * 0.35, 1 - Math.exp(-7 * dt));
+            }
+
+            if (gyroActive) {
+              s.vx += smoothGyroX * 360 * s.depth * dt;
+              s.vy += smoothGyroY * 360 * s.depth * dt;
+            }
+            if (scrollImpulse !== 0) {
+              s.y -= scrollImpulse * 0.22 * s.depth;
+            }
+
+            const speedSq = s.vx * s.vx + s.vy * s.vy;
+            const maxSpeed = gravityActive ? 1900 : 720;
+            if (speedSq > maxSpeed * maxSpeed) {
+              const sc = maxSpeed / Math.sqrt(speedSq);
+              s.vx *= sc;
+              s.vy *= sc;
+            }
+
+            s.x += s.vx * dt;
+            s.y += s.vy * dt;
+          } else {
+            // Background deep-space stars
+            const relax = 1 - Math.pow(0.18, dt);
+            s.vx = lerp(s.vx, s.baseVx, relax);
+            s.vy = lerp(s.vy, s.baseVy, relax);
+
+            if (gyroActive) {
+              s.vx += smoothGyroX * 260 * s.depth * dt;
+              s.vy += smoothGyroY * 260 * s.depth * dt;
+            }
+            if (scrollImpulse !== 0) {
+              s.y -= scrollImpulse * 0.18 * s.depth;
+            }
+
+            if (gravityActive) {
+              const dx = mouseX - s.x;
+              const dy = mouseY - s.y;
+              const dist = Math.hypot(dx, dy) || 1;
+              const invDist = 1 / dist;
+
+              const force = gravityIntensity * (1900 + 220000 / (dist + 55));
+              const dirX = dx * invDist;
+              const dirY = dy * invDist;
+              const tangX = -dirY;
+              const tangY = dirX;
+
+              s.vx += (dirX * force + tangX * force * 0.34) * dt * (0.7 + s.depth * 0.5);
+              s.vy += (dirY * force + tangY * force * 0.34) * dt * (0.7 + s.depth * 0.5);
+
+              if (dist < 48) {
+                s.vx *= 0.91;
+                s.vy *= 0.91;
+              }
+            }
+
+            s.x += s.vx * dt;
+            s.y += s.vy * dt;
+
+            if (s.x < -wrapMargin) s.x = width + wrapMargin;
+            else if (s.x > width + wrapMargin) s.x = -wrapMargin;
+            if (s.y < -wrapMargin) s.y = height + wrapMargin;
+            else if (s.y > height + wrapMargin) s.y = -wrapMargin;
           }
-
-          // 5. Speed clamp
-          const speedSq = s.vx * s.vx + s.vy * s.vy;
-          const maxSpeed = gravityActive ? 1900 : 420;
-          if (speedSq > maxSpeed * maxSpeed) {
-            const scale = maxSpeed / Math.sqrt(speedSq);
-            s.vx *= scale;
-            s.vy *= scale;
-          }
-
-          s.x += s.vx * dt;
-          s.y += s.vy * dt;
-
-          // 6. Seamless toroidal space wrap (infinite starfield)
-          if (s.x < -wrapMargin) s.x = width + wrapMargin;
-          else if (s.x > width + wrapMargin) s.x = -wrapMargin;
-
-          if (s.y < -wrapMargin) s.y = height + wrapMargin;
-          else if (s.y > height + wrapMargin) s.y = -wrapMargin;
         }
 
-        // 7. Draw steady non-blinking light multi-colored orb
-        const drawSize = s.orbRadius * 2;
+        // Draw steady non-blinking light multi-colored orb
+        const r = s.isStream ? s.orbRadius * (0.78 + s.depth * 0.42) : s.orbRadius;
+        const drawSize = r * 2;
         ctx.globalAlpha = s.alpha;
-        ctx.drawImage(s.sprite, s.x - s.orbRadius, s.y - s.orbRadius, drawSize, drawSize);
+        ctx.drawImage(s.sprite, s.x - r, s.y - r, drawSize, drawSize);
       }
 
       ctx.globalAlpha = 1;
@@ -370,15 +499,15 @@
       // Subtle gravitational singularity ring at cursor when pulling stars
       if (gravityActive) {
         const grad = ctx.createRadialGradient(mouseX, mouseY, 2, mouseX, mouseY, 130);
-        grad.addColorStop(0, `rgba(210, 230, 255, ${(0.28 * gravityIntensity).toFixed(3)})`);
-        grad.addColorStop(0.45, `rgba(180, 200, 255, ${(0.1 * gravityIntensity).toFixed(3)})`);
-        grad.addColorStop(1, 'rgba(180, 200, 255, 0)');
+        grad.addColorStop(0, `rgba(225, 220, 255, ${(0.28 * gravityIntensity).toFixed(3)})`);
+        grad.addColorStop(0.45, `rgba(255, 195, 225, ${(0.12 * gravityIntensity).toFixed(3)})`);
+        grad.addColorStop(1, 'rgba(200, 180, 255, 0)');
         ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.arc(mouseX, mouseY, 130, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.strokeStyle = `rgba(235, 245, 255, ${(0.48 * gravityIntensity * (1 - gravityRippleRadius / 92)).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(240, 238, 255, ${(0.48 * gravityIntensity * (1 - gravityRippleRadius / 92)).toFixed(3)})`;
         ctx.lineWidth = 1.25;
         ctx.beginPath();
         ctx.arc(mouseX, mouseY, 18 + gravityRippleRadius, 0, Math.PI * 2);
