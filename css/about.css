@@ -34,19 +34,10 @@ body.about-page {
 
 /* Subtle Ambient Gradient Vignette (Leaves center clear to see 3D world) */
 .about-ambient-vignette {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background: radial-gradient(
-    circle at 50% 40%,
-    rgba(8, 9, 13, 0.15) 0%,
-    rgba(8, 9, 13, 0.45) 60%,
-    rgba(8, 9, 13, 0.8) 100%
-  );
+  display: none;
 }
 
-/* Content Container Layer */
+/* Content Container Layer (Above 3D Starfield Canvas) */
 .about-content-layer {
   position: relative;
   z-index: 5;
@@ -57,16 +48,16 @@ body.about-page {
 }
 
 /* ==========================================================================
-   GLOSSY GLASSMORPHISM SYSTEM (Core "See The World Behind" Style)
+   SPACESHIP DARK-GRAY PANELS (For Required Structural Cards)
    ========================================================================== */
 
 .glossy-glass {
-  background: rgba(12, 14, 18, 0.62) !important;
-  backdrop-filter: blur(18px) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
-  border: 1px solid rgba(244, 241, 234, 0.09) !important;
+  background: rgba(20, 22, 26, 0.88) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
   border-radius: 12px;
-  box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.55) !important;
+  box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.75) !important;
   position: relative;
   overflow: hidden;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -79,9 +70,9 @@ body.about-page {
 .vm-card:hover,
 .member-card:hover,
 .grid5 .cell:hover {
-  background: rgba(12, 22, 42, 0.86) !important;
-  border-color: rgba(56, 232, 255, 0.55) !important;
-  box-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.7), 0 0 22px rgba(56, 232, 255, 0.16) !important;
+  background: rgba(28, 31, 37, 0.94) !important;
+  border-color: rgba(255, 255, 255, 0.36) !important;
+  box-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.85) !important;
   transform: translateY(-3px);
 }
 
@@ -126,27 +117,30 @@ body.about-page {
 }
 
 .about-hero-tag em {
-  color: var(--noomo-butter);
-  font-style: italic;
-  font-weight: 500;
+  color: #ffffff;
+  font-style: normal;
+  font-weight: 600;
 }
 
 .about-index-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1px;
-  background: rgba(56, 232, 255, 0.2);
-  border: 1px solid rgba(56, 232, 255, 0.28);
+  gap: 24px;
+  background: transparent;
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 0;
-  overflow: hidden;
+  overflow: visible;
   margin-bottom: 72px;
+  padding: 20px 0;
 }
 
 .about-index-cell {
-  background: rgba(7, 12, 24, 0.8);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  padding: 22px 24px;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 6px 0;
 }
 
 .about-index-label {
@@ -154,7 +148,7 @@ body.about-page {
   font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--noomo-teal);
+  color: rgba(255, 255, 255, 0.6);
   margin-bottom: 8px;
 }
 
@@ -552,25 +546,25 @@ body.about-page {
   text-transform: uppercase;
   padding: 8px 18px;
   border-radius: 0;
-  background: rgba(7, 12, 24, 0.76);
-  border: 1px solid rgba(56, 232, 255, 0.24);
-  color: var(--cin-text-secondary);
+  background: rgba(20, 22, 26, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.72);
   cursor: pointer;
   transition: all 0.25s ease;
   backdrop-filter: blur(10px);
 }
 
 .about-team-filter-btn:hover {
-  border-color: var(--noomo-pink);
-  color: var(--noomo-cream);
+  border-color: rgba(255, 255, 255, 0.42);
+  color: #ffffff;
   transform: translateY(-1px);
 }
 
 .about-team-filter-btn.active {
-  background: rgba(78, 242, 210, 0.16);
-  border-color: var(--noomo-teal);
-  color: var(--noomo-teal);
-  box-shadow: 0 0 16px rgba(56, 232, 255, 0.24);
+  background: #242830;
+  border-color: #ffffff;
+  color: #ffffff;
+  box-shadow: none;
 }
 
 .member-grid {
@@ -581,16 +575,16 @@ body.about-page {
 }
 
 .member-card {
-  background: rgba(7, 12, 24, 0.72) !important;
-  backdrop-filter: blur(18px) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
-  border: 1px solid rgba(56, 232, 255, 0.22) !important;
+  background: rgba(20, 22, 26, 0.88) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
   border-radius: 0;
   padding: 28px 24px;
   position: relative;
   overflow: hidden;
   transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.75);
   display: flex;
   flex-direction: column;
 }
@@ -600,8 +594,8 @@ body.about-page {
   width: 100%;
   height: 180px;
   border-radius: 0;
-  background: rgba(4, 8, 16, 0.72);
-  border: 1px solid rgba(56, 232, 255, 0.3);
+  background: rgba(12, 13, 16, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   margin-bottom: 18px;
   position: relative;
   overflow: hidden;
@@ -621,9 +615,9 @@ body.about-page {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background: rgba(78, 242, 210, 0.16);
-  border: 1px solid rgba(78, 242, 210, 0.45);
-  color: var(--noomo-teal);
+  background: rgba(28, 31, 37, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.08em;
@@ -636,8 +630,8 @@ body.about-page {
 /* Full-width Lead Researcher Card */
 .member-card.head-card {
   grid-column: 1 / -1;
-  background: rgba(10, 18, 36, 0.76) !important;
-  border-color: rgba(56, 232, 255, 0.38) !important;
+  background: rgba(24, 27, 32, 0.9) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
   padding: 36px 32px;
 }
 
@@ -645,8 +639,8 @@ body.about-page {
   width: 52px;
   height: 52px;
   border-radius: 0;
-  background: rgba(56, 232, 255, 0.12);
-  border: 1px solid rgba(56, 232, 255, 0.35);
+  background: rgba(30, 34, 40, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -667,19 +661,19 @@ body.about-page {
   font-family: var(--font-mono);
   font-size: 13px;
   letter-spacing: 0.08em;
-  color: var(--noomo-pink);
+  color: #ffffff;
 }
 
 .meta-badge.status-active {
-  background: rgba(78, 242, 210, 0.14);
-  border-color: rgba(78, 242, 210, 0.38);
-  color: var(--noomo-teal);
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
 }
 
 .meta-badge.status-alumni {
-  background: rgba(56, 232, 255, 0.14);
-  border-color: rgba(56, 232, 255, 0.35);
-  color: var(--noomo-pink);
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.72);
 }
 
 .member-name {

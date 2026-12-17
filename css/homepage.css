@@ -1,48 +1,49 @@
 /* ==========================================================================
-   XR RESEARCH LAB — HOLOGRAPHIC 3D SPATIAL COMPUTING DESIGN SYSTEM
-   Deep Obsidian Void, Volumetric Cyan & Electric Indigo Hologram Aesthetics
-   Typography: Space Grotesk (Geometric Display) + Inter (UI) + IBM Plex Mono
+   XR RESEARCH LAB — DEEP SPACE STARFIELD DESIGN SYSTEM
+   Pitch Black (#000000) Void, Spaceship Dark Gray (#14161a) Panels, Bright Sans
+   Typography: Microsoft Sans Serif
    ========================================================================== */
 
 /* ---------- DESIGN TOKENS ---------- */
 :root {
-  /* Core Dark Space & Obsidian Palette */
-  --cin-bg: #03050a;
-  --cin-bg-alt: #060a14;
-  --cin-surface: rgba(7, 12, 24, 0.72);
-  --cin-surface-hover: rgba(12, 22, 42, 0.88);
+  /* Core Pitch Black & Spaceship Dark Gray Palette */
+  --cin-bg: #000000;
+  --cin-bg-alt: #0b0c0e;
+  --cin-surface: rgba(20, 22, 26, 0.88);
+  --cin-surface-hover: rgba(30, 34, 40, 0.94);
 
-  /* Signature Holographic Accents (VIVE Focus ONE Hologram Aesthetic) */
-  --noomo-pink: #38e8ff;
-  --noomo-lavender: #7c8cff;
-  --noomo-teal: #4ef2d2;
-  --noomo-olive: #3b82f6;
-  --noomo-butter: #a5f3fc;
-  --noomo-cream: #edf6ff;
-  --noomo-plum: rgba(7, 13, 28, 0.82);
+  /* Spaceship Hull & Bright White Accents */
+  --noomo-pink: #ffffff;
+  --noomo-lavender: #c4cbd6;
+  --noomo-teal: #e2e8f0;
+  --noomo-olive: #2a2f38;
+  --noomo-butter: #e5e7eb;
+  --noomo-cream: #ffffff;
+  --noomo-plum: rgba(20, 22, 26, 0.92);
 
   /* Mapped Tokens (keeps admin.css, portal.css, subpages.css consistent) */
-  --cin-accent: #38e8ff;
-  --cin-accent-bright: #80f2ff;
-  --cin-accent-dim: rgba(56, 232, 255, 0.14);
-  --cin-accent-glow: rgba(56, 232, 255, 0.28);
-  --cin-slate: #4ef2d2;
+  --cin-accent: #2c313a;
+  --cin-accent-bright: #ffffff;
+  --cin-accent-dim: rgba(255, 255, 255, 0.08);
+  --cin-accent-glow: rgba(255, 255, 255, 0.16);
+  --cin-slate: #9ca3af;
+  --cin-error: #f87171;
 
-  /* Text */
-  --cin-text: #edf6ff;
-  --cin-text-secondary: rgba(214, 232, 255, 0.74);
-  --cin-text-dim: rgba(168, 198, 235, 0.48);
+  /* Text — Bright Clean Sans */
+  --cin-text: #ffffff;
+  --cin-text-secondary: rgba(255, 255, 255, 0.80);
+  --cin-text-dim: rgba(255, 255, 255, 0.56);
 
-  /* Hairline Borders */
-  --cin-border: rgba(56, 232, 255, 0.18);
-  --cin-border-hover: rgba(78, 242, 210, 0.52);
+  /* Spaceship Metallic Hairline Borders */
+  --cin-border: rgba(255, 255, 255, 0.14);
+  --cin-border-hover: rgba(255, 255, 255, 0.36);
 
-  /* Typography */
-  --font-pixel: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-serif: 'Space Grotesk', Georgia, serif;
-  --font-body: 'Inter', 'Raleway', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'IBM Plex Mono', monospace;
+  /* Typography — Microsoft Sans Serif across the entire site */
+  --font-pixel: 'Microsoft Sans Serif', 'MS Sans Serif', Arial, Helvetica, sans-serif;
+  --font-display: 'Microsoft Sans Serif', 'MS Sans Serif', Arial, Helvetica, sans-serif;
+  --font-serif: 'Microsoft Sans Serif', 'MS Sans Serif', Arial, Helvetica, sans-serif;
+  --font-body: 'Microsoft Sans Serif', 'MS Sans Serif', Arial, Helvetica, sans-serif;
+  --font-mono: 'Microsoft Sans Serif', 'MS Sans Serif', Arial, Helvetica, sans-serif;
 
   /* Spacing */
   --cin-nav-height: 74px;
@@ -97,107 +98,39 @@ button {
 /* Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
-  background: var(--cin-bg);
+  background: #000000;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(56, 232, 255, 0.28);
+  background: #2b2f38;
   border-radius: 0;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--noomo-teal);
+  background: #4b5260;
 }
 
 /* ==========================================================================
-   0. HOLOGRAPHIC 3D ATMOSPHERE: AMBIENT GLOWS, PERSPECTIVE GRID & CURSOR
+   0. PITCH-BLACK 3D SPACE VOID & STARFIELD BACKDROP
    ========================================================================== */
 
-/* Subtle Atmospheric Sensor Grain (#grain) */
+/* Disable film grain over pitch-black space */
 #grain,
 .noomo-grain {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  pointer-events: none;
-  z-index: 9990;
-  opacity: 0.035;
-  mix-blend-mode: screen;
+  display: none !important;
 }
 
-/* Soft Radial Ambient Blurs (Hologram Cyan + Electric Indigo) */
+/* Pure Pitch Black Space Background */
 .noomo-ambient-bg {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 42%, #070d1a 0%, #03050a 74%, #020307 100%);
+  background: #000000;
 }
 
-.noomo-glow-orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(130px);
-  will-change: transform;
-  transition: transform 0.6s var(--cin-ease-out);
-}
-
-.noomo-glow-orb.teal {
-  width: 58vw;
-  height: 58vw;
-  max-width: 820px;
-  max-height: 820px;
-  top: -16%;
-  left: -10%;
-  background: radial-gradient(circle, rgba(56, 232, 255, 0.16) 0%, rgba(56, 232, 255, 0) 70%);
-}
-
-.noomo-glow-orb.pink {
-  width: 56vw;
-  height: 56vw;
-  max-width: 800px;
-  max-height: 800px;
-  top: 18%;
-  right: -14%;
-  background: radial-gradient(circle, rgba(91, 124, 255, 0.18) 0%, rgba(91, 124, 255, 0) 70%);
-}
-
-.noomo-glow-orb.butter {
-  width: 44vw;
-  height: 44vw;
-  max-width: 640px;
-  max-height: 640px;
-  bottom: -14%;
-  left: 24%;
-  background: radial-gradient(circle, rgba(78, 242, 210, 0.11) 0%, rgba(78, 242, 210, 0) 70%);
-}
-
-/* Receding Perspective Floor Grid */
+.noomo-glow-orb,
 .noomo-floor-grid {
-  position: absolute;
-  left: -15%;
-  right: -15%;
-  bottom: 0;
-  height: 46vh;
-  min-height: 260px;
-  pointer-events: none;
-  z-index: 1;
-  perspective: 540px;
-  overflow: hidden;
-  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.85) 36%, rgba(0, 0, 0, 0.85) 68%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.85) 36%, rgba(0, 0, 0, 0.85) 68%, transparent 100%);
-}
-
-.noomo-floor-grid-plane {
-  position: absolute;
-  inset: -40% 0 0 0;
-  transform-origin: center bottom;
-  transform: rotateX(68deg);
-  background-image:
-    linear-gradient(to right, rgba(56, 232, 255, 0.10) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(56, 232, 255, 0.10) 1px, transparent 1px);
-  background-size: 64px 48px;
-  animation: floorGridDrift 14s linear infinite;
+  display: none !important;
 }
 
 @keyframes floorGridDrift {
@@ -251,7 +184,7 @@ button {
   position: fixed;
   inset: 0;
   z-index: 100000;
-  background: #03050a;
+  background: #000000;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -265,29 +198,9 @@ button {
   pointer-events: none;
 }
 
-.bg-cells-wrapper-preload {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background-image:
-    linear-gradient(to right, rgba(56, 232, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(91, 124, 255, 0.06) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(circle at 50% 48%, black 15%, transparent 72%);
-  -webkit-mask-image: radial-gradient(circle at 50% 48%, black 15%, transparent 72%);
-}
-
+.bg-cells-wrapper-preload,
 .top-preloader-blur {
-  position: absolute;
-  width: 480px;
-  height: 480px;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(56, 232, 255, 0.22) 0%, rgba(91, 124, 255, 0.14) 45%, transparent 72%);
-  filter: blur(60px);
-  z-index: 1;
+  display: none;
 }
 
 .preloader-wrapper {
@@ -306,12 +219,12 @@ button {
   font-family: var(--font-pixel);
   font-size: clamp(54px, 8vw, 96px);
   line-height: 1;
-  color: var(--noomo-cream);
+  color: #ffffff;
   letter-spacing: 0.04em;
 }
 
 .preloader-percentage {
-  color: var(--noomo-pink);
+  color: rgba(255, 255, 255, 0.72);
   font-size: 0.6em;
 }
 
@@ -321,10 +234,10 @@ button {
   font-weight: 500;
   letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: var(--noomo-teal);
+  color: rgba(255, 255, 255, 0.72);
 }
 
-/* Bottom-Right 14-Square Scroll Progress + UP Control */
+/* Bottom-Right 14-Square Scroll Progress + UP Control (Spaceship Dark Gray) */
 .noomo-scroll-hud {
   position: fixed;
   right: clamp(16px, 3vw, 34px);
@@ -345,10 +258,10 @@ button {
   flex-direction: column;
   align-items: flex-end;
   gap: 6px;
-  background: rgba(6, 10, 20, 0.78);
+  background: rgba(20, 22, 26, 0.9);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(56, 232, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   padding: 8px 11px;
 }
 
@@ -356,7 +269,7 @@ button {
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.1em;
-  color: var(--noomo-cream);
+  color: #ffffff;
   text-transform: uppercase;
 }
 
@@ -369,15 +282,14 @@ button {
 .scroll-sq {
   width: 8px;
   height: 8px;
-  background: rgba(56, 232, 255, 0.12);
-  border: 1px solid rgba(56, 232, 255, 0.18);
-  transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  transition: background 0.18s ease, border-color 0.18s ease;
 }
 
 .scroll-sq.filled {
-  background: var(--noomo-pink);
-  border-color: var(--noomo-pink);
-  box-shadow: 0 0 8px rgba(56, 232, 255, 0.65);
+  background: #ffffff;
+  border-color: #ffffff;
 }
 
 .noomo-up-btn {
@@ -385,11 +297,11 @@ button {
   align-items: center;
   gap: 6px;
   padding: 9px 13px;
-  background: rgba(6, 10, 20, 0.84);
+  background: rgba(20, 22, 26, 0.92);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(56, 232, 255, 0.38);
-  color: var(--noomo-pink);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #ffffff;
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.1em;
@@ -407,8 +319,8 @@ button {
 }
 
 .noomo-up-btn:hover {
-  background: var(--noomo-pink);
-  color: #03050a;
+  background: #ffffff;
+  color: #000000;
 }
 
 @media (max-width: 640px) {
@@ -427,67 +339,42 @@ button {
 }
 
 /* ==========================================================================
-   HOLOGRAPHIC SELECTION FRAME & GRADIENT BORDER BUTTONS
+   SIMPLISTIC BORDERLESS DISPLAY TEXT (NO BOXES AROUND TEXT)
    ========================================================================== */
 
-.xr-sel-box {
-  position: relative;
-  display: inline-block;
-  padding: 2px 14px 4px;
-  margin: 0 4px;
-  background: rgba(56, 232, 255, 0.09);
-  border: 1px solid rgba(56, 232, 255, 0.72);
-  color: var(--noomo-pink);
-  vertical-align: baseline;
-  line-height: 1.04;
-  box-shadow: 0 0 24px rgba(56, 232, 255, 0.14);
-}
-
+.xr-sel-box,
 .xr-sel-box.teal {
-  background: rgba(124, 140, 255, 0.11);
-  border-color: rgba(78, 242, 210, 0.78);
-  color: var(--noomo-teal);
-  box-shadow: 0 0 24px rgba(78, 242, 210, 0.14);
+  position: relative;
+  display: inline;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  vertical-align: baseline;
+  line-height: inherit;
+  box-shadow: none;
 }
 
 .xr-sel-handle {
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  background: var(--noomo-pink);
-  border: 1px solid #03050a;
-  pointer-events: none;
+  display: none !important;
 }
 
-.xr-sel-box.teal .xr-sel-handle {
-  background: var(--noomo-teal);
-}
-
-.xr-sel-handle.tl { top: -3.5px; left: -3.5px; }
-.xr-sel-handle.tr { top: -3.5px; right: -3.5px; }
-.xr-sel-handle.bl { bottom: -3.5px; left: -3.5px; }
-.xr-sel-handle.br { bottom: -3.5px; right: -3.5px; }
-
-/* Outlined Hologram Display Text */
+/* Outlined Display Text */
 .xr-pixel-outline {
-  color: transparent;
-  -webkit-text-stroke: 1.4px var(--noomo-pink);
+  color: #ffffff;
+  -webkit-text-stroke: 0;
 }
 
-/* Hand-Drawn Double Ellipse Accent */
+/* Remove Ellipse Wrap around Milestones */
 .xr-ellipse-wrap {
   position: relative;
-  display: inline-block;
-  padding: 0 12px;
+  display: inline;
+  padding: 0;
 }
 
 .xr-ellipse-svg {
-  position: absolute;
-  inset: -10px -14px;
-  width: calc(100% + 28px);
-  height: calc(100% + 20px);
-  pointer-events: none;
-  overflow: visible;
+  display: none !important;
 }
 
 /* Bracketed Section Eyebrow Tag */
@@ -498,11 +385,11 @@ button {
   font-weight: 500;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--noomo-pink);
+  color: rgba(255, 255, 255, 0.68);
   margin-bottom: 14px;
 }
 
-/* Holographic Gradient-Bordered Rectangular CTA Button */
+/* Spaceship Dark-Gray CTA Button */
 .noomo-grad-btn {
   position: relative;
   display: inline-flex;
@@ -513,46 +400,28 @@ button {
   font-family: var(--font-body);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--noomo-cream);
-  background: transparent;
-  border: 1px solid transparent;
-  background-image:
-    linear-gradient(var(--cin-bg), var(--cin-bg)),
-    linear-gradient(90deg, var(--noomo-olive) 0%, var(--noomo-pink) 100%);
-  background-origin: border-box;
-  background-clip: padding-box, border-box;
+  color: #ffffff;
+  background: #181a1f;
+  border: 1px solid rgba(255, 255, 255, 0.24);
   overflow: hidden;
-  transition: color 0.3s ease, transform 0.25s var(--cin-ease);
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s var(--cin-ease);
 }
 
 .noomo-grad-btn::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgba(59, 130, 246, 0.85) 0%, rgba(56, 232, 255, 0.9) 100%);
-  opacity: 0;
-  transition: opacity 0.32s var(--cin-ease);
-  z-index: 0;
-}
-
-.noomo-grad-btn > * {
-  position: relative;
-  z-index: 1;
+  display: none;
 }
 
 .noomo-grad-btn:hover {
-  color: #03050a;
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #000000;
   transform: translateY(-2px);
 }
 
-.noomo-grad-btn:hover::before {
-  opacity: 1;
-}
-
 .noomo-grad-btn:hover .btn-arrow {
-  color: #03050a;
+  color: #000000;
   transform: translateX(4px);
 }
 
@@ -570,10 +439,10 @@ button {
 }
 
 .cin-header.scrolled {
-  background: rgba(3, 5, 10, 0.84);
+  background: rgba(12, 13, 16, 0.86);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 1px 0 rgba(56, 232, 255, 0.16);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .cin-nav {
@@ -600,14 +469,14 @@ button {
   font-weight: 700;
   font-size: 22px;
   letter-spacing: 0.04em;
-  color: var(--noomo-pink);
-  text-shadow: 0 0 18px rgba(56, 232, 255, 0.45);
+  color: #ffffff;
+  text-shadow: none;
 }
 
 .brand-sep {
   width: 1px;
   height: 18px;
-  background: rgba(56, 232, 255, 0.28);
+  background: rgba(255, 255, 255, 0.28);
 }
 
 .brand-text {
@@ -616,10 +485,10 @@ button {
   font-size: 12px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--noomo-cream);
+  color: #ffffff;
 }
 
-/* Nav Links — Raleway tracked with Noomo [ ] bracket accents */
+/* Nav Links — Simplistic Bright Sans */
 .cin-nav-links {
   display: flex;
   align-items: center;
@@ -630,9 +499,9 @@ button {
   font-family: var(--font-body);
   font-weight: 500;
   font-size: 12.5px;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: lowercase;
-  color: var(--cin-text-secondary);
+  color: rgba(255, 255, 255, 0.76);
   padding: 8px 14px;
   position: relative;
   transition: color 0.25s ease;
@@ -643,33 +512,14 @@ button {
   border: none;
 }
 
-.cin-nav-link::before {
-  content: '[';
-  color: var(--noomo-pink);
-  opacity: 0.45;
-  margin-right: 2px;
-  transition: opacity 0.25s ease, transform 0.25s ease;
-}
-
+.cin-nav-link::before,
 .cin-nav-link::after {
-  content: ']';
-  color: var(--noomo-pink);
-  opacity: 0.45;
-  margin-left: 2px;
-  transition: opacity 0.25s ease, transform 0.25s ease;
+  display: none;
 }
 
 .cin-nav-link:hover,
 .cin-nav-link.active {
-  color: var(--noomo-cream);
-}
-
-.cin-nav-link:hover::before,
-.cin-nav-link.active::before,
-.cin-nav-link:hover::after,
-.cin-nav-link.active::after {
-  opacity: 1;
-  color: var(--noomo-teal);
+  color: #ffffff;
 }
 
 .dropdown-chevron,
@@ -677,7 +527,7 @@ button {
   transition: transform 0.3s ease;
 }
 
-/* Universal Desktop Nav Dropdowns (Explore, Connect) */
+/* Universal Desktop Nav Dropdowns (Spaceship Dark Gray) */
 .cin-nav-dropdown {
   position: relative;
 }
@@ -687,8 +537,8 @@ button {
   top: calc(100% + 10px);
   right: 0;
   min-width: 226px;
-  background: rgba(6, 10, 20, 0.96);
-  border: 1px solid rgba(56, 232, 255, 0.35);
+  background: rgba(20, 22, 26, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 0;
   padding: 8px 0;
   opacity: 0;
@@ -697,7 +547,7 @@ button {
   transition: opacity 0.25s ease, visibility 0.25s ease, transform 0.25s var(--cin-ease);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(78, 242, 210, 0.14);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.85);
   z-index: 100;
 }
 
@@ -725,28 +575,28 @@ button {
   font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--cin-text-secondary);
+  color: rgba(255, 255, 255, 0.78);
   transition: color 0.25s ease, background 0.25s ease;
 }
 
 .cin-dropdown-item:hover,
 .cin-dropdown-item.active {
-  color: var(--noomo-cream);
-  background: rgba(56, 232, 255, 0.09);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .dropdown-indicator {
   width: 6px;
   height: 6px;
   background: transparent;
-  border: 1px solid rgba(56, 232, 255, 0.38);
+  border: 1px solid rgba(255, 255, 255, 0.38);
   transition: background 0.25s ease, border-color 0.25s ease;
 }
 
 .cin-dropdown-item:hover .dropdown-indicator,
 .cin-dropdown-item.active .dropdown-indicator {
-  background: var(--noomo-teal);
-  border-color: var(--noomo-teal);
+  background: #ffffff;
+  border-color: #ffffff;
 }
 
 /* Hamburger */
@@ -788,7 +638,7 @@ button {
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background: rgba(3, 5, 10, 0.97);
+  background: rgba(0, 0, 0, 0.97);
   backdrop-filter: blur(28px);
   -webkit-backdrop-filter: blur(28px);
   opacity: 0;
@@ -878,30 +728,30 @@ button {
 
 
 /* ==========================================================================
-   3. FULLSCREEN AIR PARTICLE CONTAINER + TEXT HERO + 3D GEODESIC HORIZON
+   3. FULLSCREEN 3D STARFIELD BACKDROP + HERO LAYER
    ========================================================================== */
 
-/* Fullscreen Fixed Air-Particle Canvas (Screen = Container) */
+/* Fullscreen Fixed 3D Star-Orb Canvas (Behind all text, boxes & media) */
 #holo-particles-canvas {
   position: fixed;
   inset: 0;
   width: 100vw;
   height: 100vh;
   pointer-events: none;
-  z-index: 15;
+  z-index: 1;
   display: block;
 }
 
 .cin-intro-section {
   position: relative;
-  z-index: 2;
+  z-index: 5;
   width: 100%;
   min-height: 100vh;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 110px clamp(24px, 5vw, 72px) 120px;
+  padding: 110px clamp(24px, 5vw, 72px) 90px;
   background: transparent;
   overflow: hidden;
   text-align: left;
@@ -910,7 +760,7 @@ button {
 
 .intro-container {
   position: relative;
-  z-index: 5;
+  z-index: 6;
   max-width: 1320px;
   width: 100%;
   margin: 0 auto;
@@ -922,18 +772,9 @@ button {
   will-change: transform, opacity;
 }
 
-/* 3D Geodesic Earth-Curvature Horizon Scroll Bridge (Left End -> Right End) */
+/* Remove circular wrap bridge */
 .geodesic-horizon-bridge {
-  position: relative;
-  z-index: 3;
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
-  height: clamp(130px, 17vw, 230px);
-  margin-top: -72px;
-  margin-bottom: -24px;
-  pointer-events: none;
-  overflow: visible;
-  perspective: 1100px;
+  display: none !important;
 }
 
 .geodesic-3d-stage {
@@ -1034,12 +875,12 @@ button {
 }
 
 .intro-lead em {
-  color: var(--noomo-butter);
-  font-style: italic;
-  font-weight: 500;
+  color: #ffffff;
+  font-style: normal;
+  font-weight: 600;
 }
 
-/* Action Buttons */
+/* Action Buttons (Sleek Spaceship Dark Gray) */
 .intro-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1056,47 +897,29 @@ button {
   align-items: center;
   gap: 12px;
   padding: 14px 28px;
-  background: transparent;
-  border: 1px solid transparent;
-  background-image:
-    linear-gradient(var(--cin-bg), var(--cin-bg)),
-    linear-gradient(90deg, var(--noomo-olive) 0%, var(--noomo-pink) 100%);
-  background-origin: border-box;
-  background-clip: padding-box, border-box;
+  background: #181a1f;
+  border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: 0;
-  color: var(--noomo-cream);
+  color: #ffffff;
   font-family: var(--font-body);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  transition: all 0.3s var(--cin-ease);
+  transition: all 0.25s var(--cin-ease);
   text-decoration: none;
   overflow: hidden;
 }
 
 .intro-btn-primary::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgba(59, 130, 246, 0.88) 0%, rgba(56, 232, 255, 0.9) 100%);
-  opacity: 0;
-  transition: opacity 0.32s var(--cin-ease);
-  z-index: 0;
-}
-
-.intro-btn-primary > * {
-  position: relative;
-  z-index: 1;
+  display: none;
 }
 
 .intro-btn-primary:hover {
-  color: #03050a;
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #000000;
   transform: translateY(-2px);
-}
-
-.intro-btn-primary:hover::before {
-  opacity: 1;
 }
 
 .btn-arrow {
@@ -1105,7 +928,7 @@ button {
 
 .intro-btn-primary:hover .btn-arrow {
   transform: translateX(4px);
-  color: #03050a;
+  color: #000000;
 }
 
 .intro-btn-secondary {
@@ -1113,24 +936,24 @@ button {
   align-items: center;
   gap: 8px;
   padding: 14px 26px;
-  background: rgba(56, 232, 255, 0.06);
+  background: rgba(20, 22, 26, 0.72);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(56, 232, 255, 0.38);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 0;
-  color: var(--noomo-pink);
+  color: rgba(255, 255, 255, 0.88);
   font-family: var(--font-body);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  transition: all 0.28s ease;
+  transition: all 0.25s ease;
   text-decoration: none;
 }
 
 .intro-btn-secondary:hover {
-  background: rgba(56, 232, 255, 0.16);
-  border-color: var(--noomo-pink);
+  background: #22262e;
+  border-color: rgba(255, 255, 255, 0.45);
   color: #ffffff;
   transform: translateY(-2px);
 }
@@ -1396,26 +1219,16 @@ button {
   inset: 0;
   z-index: 1;
   background: linear-gradient(180deg,
-    rgba(9, 9, 13, 0.5) 0%,
-    rgba(9, 9, 13, 0.2) 35%,
-    rgba(9, 9, 13, 0.4) 65%,
-    rgba(9, 9, 13, 0.92) 100%
+    rgba(12, 13, 16, 0.45) 0%,
+    rgba(12, 13, 16, 0.2) 35%,
+    rgba(12, 13, 16, 0.5) 65%,
+    rgba(12, 13, 16, 0.94) 100%
   );
   pointer-events: none;
 }
 
 .cin-hero-scanlines {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background: repeating-linear-gradient(
-    0deg,
-    transparent,
-    transparent 2px,
-    rgba(56, 232, 255, 0.025) 2px,
-    rgba(56, 232, 255, 0.025) 4px
-  );
-  pointer-events: none;
+  display: none;
 }
 
 .cin-hero-content {
@@ -1454,44 +1267,27 @@ button {
   font-family: var(--font-body);
   font-weight: 600;
   font-size: 12px;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--noomo-cream);
+  color: #ffffff;
   padding: 14px 28px;
-  border: 1px solid transparent;
-  background-image:
-    linear-gradient(var(--cin-bg), var(--cin-bg)),
-    linear-gradient(90deg, var(--noomo-olive) 0%, var(--noomo-pink) 100%);
-  background-origin: border-box;
-  background-clip: padding-box, border-box;
+  background: #181a1f;
+  border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: 0;
   position: relative;
   overflow: hidden;
-  transition: color 0.3s ease, transform 0.25s var(--cin-ease);
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s var(--cin-ease);
 }
 
 .cin-hero-cta::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgba(59, 130, 246, 0.88) 0%, rgba(56, 232, 255, 0.9) 100%);
-  opacity: 0;
-  transition: opacity 0.32s var(--cin-ease);
-  z-index: 0;
-}
-
-.cin-hero-cta > * {
-  position: relative;
-  z-index: 1;
+  display: none;
 }
 
 .cin-hero-cta:hover {
-  color: #03050a;
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #000000;
   transform: translateY(-2px);
-}
-
-.cin-hero-cta:hover::before {
-  opacity: 1;
 }
 
 .cta-arrow {
@@ -1503,7 +1299,7 @@ button {
   transform: translateX(4px);
 }
 
-/* Bottom Research Division Selector Capsules */
+/* Bottom Research Division Selector Capsules (Spaceship Dark Gray) */
 .cin-division-selector {
   position: absolute;
   bottom: 0;
@@ -1544,40 +1340,40 @@ button {
   gap: 10px;
   cursor: pointer;
   position: relative;
-  background: rgba(7, 12, 24, 0.82);
+  background: rgba(20, 22, 26, 0.88);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(56, 232, 255, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 0;
   transition: all 0.28s var(--cin-ease);
   outline: none;
 }
 
 .cin-division-item:hover {
-  background: rgba(56, 232, 255, 0.12);
-  border-color: var(--noomo-pink);
+  background: rgba(34, 38, 45, 0.94);
+  border-color: rgba(255, 255, 255, 0.36);
   transform: translateY(-2px);
 }
 
 .cin-division-item.active {
-  background: rgba(78, 242, 210, 0.16);
-  border-color: var(--noomo-teal);
-  box-shadow: 0 0 18px rgba(56, 232, 255, 0.25);
+  background: rgba(42, 46, 54, 0.96);
+  border-color: #ffffff;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
   transform: translateY(-2px);
 }
 
 .division-number {
   font-family: var(--font-mono);
   font-size: 11px;
-  color: var(--noomo-pink);
-  background: rgba(56, 232, 255, 0.14);
+  color: rgba(255, 255, 255, 0.84);
+  background: rgba(255, 255, 255, 0.1);
   padding: 2px 7px;
   line-height: 1.2;
 }
 
 .cin-division-item.active .division-number {
-  background: var(--noomo-teal);
-  color: #03050a;
+  background: #ffffff;
+  color: #000000;
 }
 
 .division-name {
@@ -1603,8 +1399,8 @@ button {
 .cin-footer {
   position: relative;
   z-index: 10;
-  background: #03050a;
-  border-top: 1px solid rgba(56, 232, 255, 0.2);
+  background: #000000;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .cin-footer-inner {
@@ -1623,11 +1419,11 @@ button {
   font-size: 16px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--noomo-cream);
+  color: #ffffff;
 }
 
 .footer-xr {
-  color: var(--noomo-pink);
+  color: #ffffff;
 }
 
 .cin-footer-info {
@@ -1646,12 +1442,12 @@ button {
 .cin-footer-contact a {
   font-family: var(--font-mono);
   font-size: 12px;
-  color: var(--noomo-teal);
+  color: rgba(255, 255, 255, 0.85);
   transition: color 0.25s ease;
 }
 
 .cin-footer-contact a:hover {
-  color: var(--noomo-pink);
+  color: #ffffff;
 }
 
 .cin-footer-social {
@@ -1669,20 +1465,13 @@ button {
   transition: color 0.25s ease;
 }
 
-.cin-footer-social a::before {
-  content: '[ ';
-  color: var(--noomo-pink);
-  opacity: 0.5;
-}
-
+.cin-footer-social a::before,
 .cin-footer-social a::after {
-  content: ' ]';
-  color: var(--noomo-pink);
-  opacity: 0.5;
+  display: none;
 }
 
 .cin-footer-social a:hover {
-  color: var(--noomo-teal);
+  color: #ffffff;
 }
 
 

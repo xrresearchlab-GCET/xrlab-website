@@ -22,11 +22,8 @@
 
 <body>
 
-  <div class="noomo-ambient-bg" aria-hidden="true">
-    <div class="noomo-glow-orb teal"></div>
-    <div class="noomo-glow-orb pink"></div>
-    <div class="noomo-glow-orb butter"></div>
-  </div>
+  <div class="noomo-ambient-bg" aria-hidden="true"></div>
+  <canvas id="holo-particles-canvas" aria-hidden="true"></canvas>
 
   <!-- Cinematic Transparent Navigation -->
   <header class="cin-header" id="cin-header">
@@ -213,7 +210,7 @@
       <!-- Left Content: Tutorials Catalog -->
       <div id="tutorials-catalog-grid" class="epic-tutorials-grid">
         <div class="epic-state-box">
-          <div class="cin-spinner" style="margin:0 auto 16px;width:34px;height:34px;border:2px solid rgba(56,189,248,0.2);border-top-color:var(--cin-accent-bright);border-radius:50%;animation:cin-spin 0.8s linear infinite"></div>
+          <div class="cin-spinner" style="margin:0 auto 16px;width:34px;height:34px;border:2px solid rgba(255,255,255,0.16);border-top-color:#ffffff;border-radius:50%;animation:cin-spin 0.8s linear infinite"></div>
           <div class="epic-state-title" style="font-size:16px;">Loading Dev Community Tutorials...</div>
           <div style="font-family:var(--font-mono);font-size:12px;color:var(--cin-text-dim);letter-spacing:0.08em">CONNECTING TO XR RESEARCH LAB ARCHIVE</div>
         </div>
@@ -405,6 +402,7 @@
   </footer>
 
   <script src="js/noomo-fx.js"></script>
+  <script src="js/vr-hologram-hero.js?v=6"></script>
   <script src="js/homepage.js"></script>
   <script src="js/media-utils.js"></script>
   <script>
@@ -422,30 +420,25 @@
       function getEngineBadge(category) {
         const cat = (category || '').toLowerCase();
         if (cat.includes('unreal') || cat.includes('ue5') || cat.includes('ue')) {
-          return '<span class="epic-engine-badge" style="background:#0e131d;border-color:#38bdf8;color:#38bdf8" title="Unreal Engine">U</span>';
+          return '<span class="epic-engine-badge" style="background:#181a1f;border-color:rgba(255,255,255,0.3);color:#ffffff" title="Unreal Engine">U</span>';
         }
         if (cat.includes('unity')) {
-          return '<span class="epic-engine-badge" style="background:#161a24;border-color:#a855f7;color:#c084fc" title="Unity 3D">⬢</span>';
+          return '<span class="epic-engine-badge" style="background:#181a1f;border-color:rgba(255,255,255,0.3);color:#ffffff" title="Unity 3D">⬢</span>';
         }
         if (cat.includes('webxr') || cat.includes('three')) {
-          return '<span class="epic-engine-badge" style="background:#111827;border-color:#34d399;color:#34d399" title="WebXR">XR</span>';
+          return '<span class="epic-engine-badge" style="background:#181a1f;border-color:rgba(255,255,255,0.3);color:#ffffff" title="WebXR">XR</span>';
         }
         if (cat.includes('3d') || cat.includes('blender') || cat.includes('shader')) {
-          return '<span class="epic-engine-badge" style="background:#1a1523;border-color:#fb923c;color:#fb923c" title="Blender 3D">3D</span>';
+          return '<span class="epic-engine-badge" style="background:#181a1f;border-color:rgba(255,255,255,0.3);color:#ffffff" title="Blender 3D">3D</span>';
         }
         if (cat.includes('ai') || cat.includes('vision')) {
-          return '<span class="epic-engine-badge" style="background:#1e1b2e;border-color:#f43f5e;color:#f43f5e" title="Spatial AI">AI</span>';
+          return '<span class="epic-engine-badge" style="background:#181a1f;border-color:rgba(255,255,255,0.3);color:#ffffff" title="Spatial AI">AI</span>';
         }
-        return '<span class="epic-engine-badge" style="background:#0e131d;border-color:#38bdf8;color:#38bdf8">U</span>';
+        return '<span class="epic-engine-badge" style="background:#181a1f;border-color:rgba(255,255,255,0.3);color:#ffffff">U</span>';
       }
 
       function getPillBadge(t) {
-        const type = (t.content_type || 'Tutorial').toUpperCase();
-        let bg = 'rgba(14, 165, 233, 0.85)';
-        if (type.includes('COMMUNITY')) bg = 'rgba(168, 85, 247, 0.85)';
-        if (type.includes('KNOWLEDGE') || type.includes('KB')) bg = 'rgba(16, 185, 129, 0.85)';
-        if (type.includes('SNIPPET')) bg = 'rgba(249, 115, 22, 0.85)';
-        if (type.includes('LIVE') || type.includes('WORKSHOP')) bg = 'rgba(239, 68, 68, 0.85)';
+        const bg = 'rgba(24, 27, 32, 0.92)';
 
         let label = t.content_type || 'Tutorial';
         if (label === 'Tutorial' && (t.category || '').toLowerCase().includes('unreal')) label = 'UE Tutorial';
@@ -457,7 +450,7 @@
         if (!grid) return;
         grid.innerHTML = `
           <div class="epic-state-box">
-            <div class="cin-spinner" style="margin:0 auto 16px;width:34px;height:34px;border:2px solid rgba(56,189,248,0.2);border-top-color:var(--cin-accent-bright);border-radius:50%;animation:cin-spin 0.8s linear infinite"></div>
+            <div class="cin-spinner" style="margin:0 auto 16px;width:34px;height:34px;border:2px solid rgba(255,255,255,0.16);border-top-color:#ffffff;border-radius:50%;animation:cin-spin 0.8s linear infinite"></div>
             <div class="epic-state-title" style="font-size:16px;">Loading Dev Community Tutorials...</div>
             <div style="font-family:var(--font-mono);font-size:12px;color:var(--cin-text-dim);letter-spacing:0.08em">CONNECTING TO XR RESEARCH LAB ARCHIVE</div>
           </div>
@@ -815,11 +808,11 @@
 
         // Meta strip
         metaStrip.innerHTML = `
-          <span style="color:#38bdf8;font-weight:600">${escapeHtml(t.category?.toUpperCase() || 'SPATIAL XR')}</span>
+          <span style="color:#ffffff;font-weight:600">${escapeHtml(t.category?.toUpperCase() || 'SPATIAL XR')}</span>
           <span>·</span>
           <span>${escapeHtml(t.content_type?.toUpperCase() || 'TUTORIAL')}</span>
           <span>·</span>
-          <span style="color:#a855f7">${escapeHtml(t.difficulty?.toUpperCase() || 'BEGINNER')}</span>
+          <span style="color:rgba(255,255,255,0.8)">${escapeHtml(t.difficulty?.toUpperCase() || 'BEGINNER')}</span>
           ${t.estimated_duration ? `<span>·</span><span>⏱ ${escapeHtml(t.estimated_duration)}</span>` : ''}
           <span>·</span>
           <span>BY ${escapeHtml((t.author_name || 'XR RESEARCH LAB').toUpperCase())}</span>
@@ -835,7 +828,7 @@
         if (t.technologies && t.technologies.length) {
           techPills.style.display = 'flex';
           techPills.innerHTML = t.technologies.map(tech => `
-            <span style="font-family:var(--font-mono);font-size:11px;padding:3px 8px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.25);border-radius:4px;color:var(--cin-accent-bright)">
+            <span style="font-family:var(--font-mono);font-size:11px;padding:3px 8px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);border-radius:4px;color:#ffffff">
               ${escapeHtml(tech)}
             </span>
           `).join('');

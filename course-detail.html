@@ -21,9 +21,11 @@
 
   <style>
     .course-detail-container {
+      position: relative;
+      z-index: 5;
       max-width: 1040px;
       margin: 0 auto;
-      padding: 40px 24px 100px;
+      padding: 120px 24px 100px;
     }
 
     .course-hero-badge {
@@ -31,12 +33,12 @@
       align-items: center;
       gap: 8px;
       padding: 6px 14px;
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 20px;
       font-family: var(--font-mono);
       font-size: 11px;
-      color: #38bdf8;
+      color: #ffffff;
       margin-bottom: 20px;
     }
 
@@ -88,8 +90,8 @@
     }
 
     .course-section-block {
-      background: rgba(14, 18, 28, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(20, 22, 26, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 14px;
       padding: 28px;
       margin-bottom: 24px;
@@ -107,8 +109,8 @@
     }
 
     .lesson-item-card {
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 10px;
       padding: 18px;
       margin-bottom: 14px;
@@ -116,7 +118,7 @@
     }
 
     .lesson-item-card:hover {
-      border-color: rgba(56, 189, 248, 0.3);
+      border-color: rgba(255, 255, 255, 0.32);
     }
 
     .lesson-header-row {
@@ -129,8 +131,8 @@
     .lesson-order-num {
       font-family: var(--font-mono);
       font-size: 11px;
-      color: var(--cin-accent-bright);
-      background: rgba(56, 189, 248, 0.1);
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.1);
       padding: 2px 8px;
       border-radius: 4px;
     }
@@ -152,11 +154,8 @@
 
 <body>
 
-  <div class="noomo-ambient-bg" aria-hidden="true">
-    <div class="noomo-glow-orb teal"></div>
-    <div class="noomo-glow-orb pink"></div>
-    <div class="noomo-glow-orb butter"></div>
-  </div>
+  <div class="noomo-ambient-bg" aria-hidden="true"></div>
+  <canvas id="holo-particles-canvas" aria-hidden="true"></canvas>
 
   <!-- Cinematic Transparent Navigation -->
   <header class="cin-header" id="cin-header">
@@ -294,7 +293,7 @@
             <div id="c-tech-list"></div>
           </div>
 
-          <div class="course-section-block" style="background:rgba(56,189,248,0.04);border-color:rgba(56,189,248,0.2)">
+          <div class="course-section-block" style="background:rgba(20,22,26,0.9);border-color:rgba(255,255,255,0.16)">
             <h3 style="font-family:var(--font-display);font-size:15px;color:var(--cin-text);margin-bottom:8px">Have Questions?</h3>
             <p style="font-size:13px;color:var(--cin-text-secondary);line-height:1.6;margin-bottom:14px">
               Curricula are coordinated directly in the lab. Reach out to the instructor or visit during lab open hours.
@@ -318,6 +317,7 @@
   </footer>
 
   <script src="js/noomo-fx.js"></script>
+  <script src="js/vr-hologram-hero.js?v=6"></script>
   <script src="js/homepage.js"></script>
   <script src="js/media-utils.js"></script>
   <script>
@@ -407,7 +407,7 @@
               <p style="font-size:13px;color:var(--cin-text-secondary);line-height:1.6;margin-bottom:12px">${l.description || ''}</p>
               ${l.video_url ? `
                 <div style="margin-top:10px" id="lesson-vid-${l.id}">
-                  <a href="${l.video_url}" target="_blank" rel="noopener" style="font-size:12px;color:#38bdf8;text-decoration:none">
+                  <a href="${l.video_url}" target="_blank" rel="noopener" style="font-size:12px;color:#ffffff;text-decoration:none">
                     ▶ Watch Lesson Stream
                   </a>
                 </div>

@@ -121,10 +121,10 @@
       cursor.setAttribute('aria-hidden', 'true');
       cursor.innerHTML = `
         <svg class="cursor-default" width="24" height="24" viewBox="0 0 24 24" fill="none">
-          <path d="M3 2L3 19L8 14L11.5 21L14.5 19.5L11 12.5L18 12.5L3 2Z" fill="#03050a" stroke="#edf6ff" stroke-width="1.5" shape-rendering="crispEdges"/>
+          <path d="M3 2L3 19L8 14L11.5 21L14.5 19.5L11 12.5L18 12.5L3 2Z" fill="#000000" stroke="#ffffff" stroke-width="1.5" shape-rendering="crispEdges"/>
         </svg>
         <svg class="cursor-hover" width="24" height="24" viewBox="0 0 24 24" fill="none">
-          <path d="M3 2L3 19L8 14L11.5 21L14.5 19.5L11 12.5L18 12.5L3 2Z" fill="#38e8ff" stroke="#ffffff" stroke-width="1.4" shape-rendering="crispEdges"/>
+          <path d="M3 2L3 19L8 14L11.5 21L14.5 19.5L11 12.5L18 12.5L3 2Z" fill="#ffffff" stroke="#000000" stroke-width="1.4" shape-rendering="crispEdges"/>
         </svg>
       `;
       document.body.appendChild(cursor);

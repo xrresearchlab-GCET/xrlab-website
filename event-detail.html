@@ -20,11 +20,8 @@
 
 <body>
 
-  <div class="noomo-ambient-bg" aria-hidden="true">
-    <div class="noomo-glow-orb teal"></div>
-    <div class="noomo-glow-orb pink"></div>
-    <div class="noomo-glow-orb butter"></div>
-  </div>
+  <div class="noomo-ambient-bg" aria-hidden="true"></div>
+  <canvas id="holo-particles-canvas" aria-hidden="true"></canvas>
 
   <!-- Cinematic Transparent Navigation -->
   <header class="cin-header" id="cin-header">
@@ -140,8 +137,9 @@
       font-size: 10px;
       font-weight: 600;
       letter-spacing: 0.16em;
-      color: var(--cin-accent-bright);
-      background: rgba(59,130,246,0.12);
+      color: #ffffff;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.2);
       padding: 4px 12px;
       border-radius: 4px;
       display: inline-block;
@@ -212,8 +210,8 @@
       gap: 16px;
     }
     .speaker-card {
-      background: rgba(14,18,28,0.45);
-      border: 1px solid rgba(255,255,255,0.06);
+      background: #14161a;
+      border: 1px solid rgba(255,255,255,0.14);
       border-radius: 10px;
       padding: 20px;
     }
@@ -232,8 +230,8 @@
       align-items: center;
       gap: 10px;
       padding: 14px 32px;
-      background: linear-gradient(135deg,#3B82F6 0%,#1D4ED8 100%);
-      border: 1px solid rgba(255,255,255,0.2);
+      background: #1c2026;
+      border: 1px solid rgba(255,255,255,0.28);
       border-radius: 8px;
       color: #fff;
       font-family: var(--font-display);
@@ -242,12 +240,13 @@
       letter-spacing: 0.1em;
       text-transform: uppercase;
       text-decoration: none;
-      box-shadow: 0 0 24px rgba(59,130,246,0.4);
+      box-shadow: none;
       transition: all 0.25s ease;
     }
     .event-detail-cta:hover {
+      background: #ffffff;
+      color: #000000;
       transform: translateY(-2px);
-      box-shadow: 0 0 36px rgba(59,130,246,0.6);
     }
     .event-detail-back {
       display: inline-flex;
@@ -276,6 +275,7 @@
   </style>
 
   <script src="js/noomo-fx.js"></script>
+  <script src="js/vr-hologram-hero.js?v=6"></script>
   <script src="js/homepage.js"></script>
   <script>
     (function() {

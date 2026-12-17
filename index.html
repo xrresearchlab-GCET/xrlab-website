@@ -19,9 +19,9 @@
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
   <script src="js/media-utils.js"></script>
 
-  <link rel="stylesheet" href="css/homepage.css?v=4">
-  <link rel="stylesheet" href="css/about.css">
-  <link rel="stylesheet" href="css/subpages.css">
+  <link rel="stylesheet" href="css/homepage.css?v=6">
+  <link rel="stylesheet" href="css/about.css?v=6">
+  <link rel="stylesheet" href="css/subpages.css?v=6">
 
   <style>
     @keyframes spin { to { transform: rotate(360deg); } }
@@ -39,14 +39,14 @@
 
     .sp-content-sections {
       position: relative;
-      z-index: 2;
+      z-index: 5;
     }
 
     .sp-section {
       max-width: 1280px;
       margin: 0 auto;
       padding: 96px clamp(20px, 4vw, 48px) 84px;
-      border-top: 1px solid rgba(56, 232, 255, 0.16);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
       scroll-margin-top: var(--cin-nav-height);
     }
 
@@ -102,9 +102,9 @@
       line-height: 1.65;
     }
     .ps-header-lead em {
-      color: var(--noomo-butter);
-      font-style: italic;
-      font-weight: 500;
+      color: #ffffff;
+      font-style: normal;
+      font-weight: 600;
     }
 
     .ps-sim-wrapper {
@@ -117,8 +117,9 @@
       max-height: 680px;
       border-radius: 0;
       overflow: hidden;
-      border: 1px solid rgba(56, 232, 255, 0.28);
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 36px rgba(56, 232, 255, 0.08);
+      background: #14161a;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
@@ -153,7 +154,7 @@
       margin-bottom: 32px;
       position: relative;
       padding-bottom: 18px;
-      border-bottom: 1px solid rgba(56, 232, 255, 0.16);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
     }
     .ps-section-title {
       font-family: var(--font-display);
@@ -186,38 +187,38 @@
     .ps-loading-spinner {
       width: 28px;
       height: 28px;
-      border: 2px solid rgba(56, 232, 255, 0.15);
-      border-top-color: var(--noomo-pink);
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      border-top-color: #ffffff;
       border-radius: 50%;
       animation: spin 0.6s linear infinite;
       margin: 0 auto 14px;
     }
 
     .ps-card {
-      background: rgba(7, 12, 24, 0.72);
+      background: rgba(20, 22, 26, 0.88);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(56, 232, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 0;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.7);
       text-decoration: none;
       color: inherit;
     }
     .ps-card:hover {
-      background: rgba(12, 22, 42, 0.88);
-      border-color: var(--noomo-teal);
+      background: rgba(28, 31, 37, 0.94);
+      border-color: rgba(255, 255, 255, 0.38);
       transform: translateY(-4px);
-      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6), 0 0 24px rgba(56, 232, 255, 0.18);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.85);
     }
     .ps-card-media {
       width: 100%;
       height: 200px;
       position: relative;
-      background: #050914;
+      background: #101216;
       overflow: hidden;
     }
     .ps-card-img {
@@ -235,11 +236,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at 50% 50%, rgba(56, 232, 255, 0.12) 0%, rgba(3, 5, 10, 0.96) 75%);
+      background: linear-gradient(135deg, #1b1e24 0%, #0d0e11 100%);
     }
     .ps-card-placeholder svg {
       opacity: 0.35;
-      color: var(--noomo-pink);
+      color: #ffffff;
     }
     .ps-card-body {
       padding: 22px;
@@ -260,17 +261,17 @@
       letter-spacing: 0.1em;
       text-transform: uppercase;
       padding: 3px 8px;
-      background: rgba(78, 242, 210, 0.14);
-      color: var(--noomo-teal);
-      border: 1px solid rgba(78, 242, 210, 0.35);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
     }
     .ps-tag-div {
       font-family: var(--font-mono);
       font-size: 10px;
       padding: 3px 8px;
-      background: rgba(56, 232, 255, 0.12);
-      color: var(--noomo-pink);
-      border: 1px solid rgba(56, 232, 255, 0.3);
+      background: rgba(255, 255, 255, 0.05);
+      color: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.14);
     }
     .ps-tag-status {
       font-family: var(--font-mono);
@@ -280,10 +281,10 @@
       padding: 3px 8px;
       margin-left: auto;
     }
-    .ps-tag-status.concept { color: var(--noomo-butter); background: rgba(165, 243, 252, 0.12); border: 1px solid rgba(165, 243, 252, 0.3); }
-    .ps-tag-status.ongoing { color: var(--noomo-teal); background: rgba(78, 242, 210, 0.14); border: 1px solid rgba(78, 242, 210, 0.35); }
-    .ps-tag-status.prototype { color: var(--noomo-pink); background: rgba(56, 232, 255, 0.12); border: 1px solid rgba(56, 232, 255, 0.3); }
-    .ps-tag-status.completed { color: var(--noomo-lavender); background: rgba(124, 140, 255, 0.14); border: 1px solid rgba(124, 140, 255, 0.32); }
+    .ps-tag-status.concept,
+    .ps-tag-status.ongoing,
+    .ps-tag-status.prototype,
+    .ps-tag-status.completed { color: #ffffff; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); }
     .ps-tag-status.archived { color: var(--cin-text-dim); background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); }
 
     .ps-card-title {
@@ -316,13 +317,13 @@
       font-family: var(--font-mono);
       font-size: 10px;
       padding: 2px 7px;
-      background: rgba(56, 232, 255, 0.05);
-      border: 1px solid rgba(56, 232, 255, 0.15);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       color: var(--cin-text-secondary);
     }
     .ps-card-footer {
       padding-top: 14px;
-      border-top: 1px solid rgba(56, 232, 255, 0.14);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -330,16 +331,16 @@
     .ps-card-year {
       font-family: var(--font-mono);
       font-size: 12px;
-      color: var(--noomo-butter);
+      color: rgba(255, 255, 255, 0.72);
     }
     .ps-btn-launch {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       padding: 6px 14px;
-      background: rgba(78, 242, 210, 0.14);
-      border: 1px solid rgba(78, 242, 210, 0.45);
-      color: var(--noomo-teal);
+      background: #242830;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
       font-family: var(--font-body);
       font-size: 11px;
       font-weight: 600;
@@ -349,14 +350,14 @@
       transition: all 0.2s ease;
     }
     .ps-btn-launch:hover {
-      background: var(--noomo-teal);
-      color: #03050a;
+      background: #ffffff;
+      color: #000000;
     }
     .ps-btn-view {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      color: var(--noomo-pink);
+      color: #ffffff;
       font-family: var(--font-body);
       font-size: 11px;
       font-weight: 600;
@@ -366,7 +367,7 @@
       transition: color 0.2s ease;
     }
     .ps-card:hover .ps-btn-view {
-      color: var(--noomo-teal);
+      color: rgba(255, 255, 255, 0.8);
     }
 
     .ps-division-view {
@@ -382,17 +383,17 @@
       font-weight: 600;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: var(--noomo-teal);
-      background: rgba(78, 242, 210, 0.1);
-      border: 1px solid rgba(78, 242, 210, 0.35);
+      color: #ffffff;
+      background: #181a1f;
+      border: 1px solid rgba(255, 255, 255, 0.24);
       padding: 9px 18px;
       cursor: pointer;
       margin-bottom: 32px;
       transition: all 0.2s ease;
     }
     .ps-back-btn:hover {
-      background: rgba(78, 242, 210, 0.22);
-      color: #ffffff;
+      background: #ffffff;
+      color: #000000;
       transform: translateX(-2px);
     }
     .ps-clean-header {
@@ -418,8 +419,8 @@
       grid-column: 1 / -1;
       text-align: center;
       padding: 60px 24px;
-      background: rgba(7, 12, 24, 0.55);
-      border: 1px dashed rgba(56, 232, 255, 0.28);
+      background: rgba(20, 22, 26, 0.85);
+      border: 1px dashed rgba(255, 255, 255, 0.2);
     }
     .ps-empty-box h4 {
       font-family: var(--font-display);
@@ -433,7 +434,7 @@
     }
 
     /* =========================================================================
-       ONGOING PROJECTS STYLES (Holographic Spatial Palette)
+       ONGOING PROJECTS STYLES (Spaceship Dark Gray)
        ========================================================================= */
     .op-grid {
       display: grid;
@@ -444,29 +445,29 @@
       .op-grid { grid-template-columns: 1fr; }
     }
     .op-card {
-      background: rgba(7, 12, 24, 0.72);
+      background: rgba(20, 22, 26, 0.88);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(56, 232, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 0;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.72);
     }
     .op-card:hover {
-      background: rgba(12, 22, 42, 0.88);
-      border-color: var(--noomo-teal);
+      background: rgba(28, 31, 37, 0.94);
+      border-color: rgba(255, 255, 255, 0.36);
       transform: translateY(-4px);
-      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6), 0 0 24px rgba(56, 232, 255, 0.16);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.85);
     }
     .op-card-img-wrap {
       position: relative;
       width: 100%;
       height: 210px;
       overflow: hidden;
-      background: #050914;
+      background: #101216;
     }
     .op-card-img {
       width: 100%;
@@ -483,11 +484,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(135deg, rgba(56, 232, 255, 0.12) 0%, rgba(124, 140, 255, 0.1) 100%);
+      background: linear-gradient(135deg, #1b1e24 0%, #0d0e11 100%);
       font-family: var(--font-mono);
       font-size: 13px;
       letter-spacing: 0.14em;
-      color: var(--noomo-pink);
+      color: rgba(255, 255, 255, 0.72);
     }
     .op-card-body {
       padding: 22px;
@@ -509,15 +510,15 @@
       padding: 3px 10px;
     }
     .op-badge-division {
-      color: var(--noomo-pink);
-      background: rgba(56, 232, 255, 0.12);
-      border: 1px solid rgba(56, 232, 255, 0.3);
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
     }
     .op-badge-status {
       margin-left: auto;
-      color: var(--noomo-teal);
-      background: rgba(78, 242, 210, 0.12);
-      border: 1px solid rgba(78, 242, 210, 0.32);
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.24);
     }
     .op-card-title {
       font-family: var(--font-display);
@@ -546,8 +547,8 @@
       font-size: 12.5px;
       line-height: 1.5;
       color: var(--cin-text-secondary);
-      background: rgba(245, 239, 230, 0.03);
-      border-left: 2px solid var(--noomo-teal);
+      background: rgba(255, 255, 255, 0.04);
+      border-left: 2px solid rgba(255, 255, 255, 0.45);
       padding: 8px 12px;
       margin-bottom: 16px;
     }
@@ -556,7 +557,7 @@
       font-size: 10px;
       letter-spacing: 0.1em;
       text-transform: uppercase;
-      color: var(--noomo-butter);
+      color: #ffffff;
       display: block;
       margin-bottom: 2px;
     }
@@ -570,13 +571,13 @@
       font-family: var(--font-mono);
       font-size: 10px;
       padding: 3px 8px;
-      background: rgba(56, 232, 255, 0.08);
-      border: 1px solid rgba(56, 232, 255, 0.22);
-      color: var(--noomo-pink);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: rgba(255, 255, 255, 0.85);
     }
     .op-card-footer {
       padding-top: 14px;
-      border-top: 1px solid rgba(56, 232, 255, 0.14);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -589,7 +590,7 @@
       font-weight: 600;
       letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: var(--noomo-pink);
+      color: #ffffff;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
@@ -597,16 +598,16 @@
       transition: color 0.2s ease;
     }
     .op-btn-details:hover {
-      color: var(--noomo-teal);
+      color: rgba(255, 255, 255, 0.78);
     }
     .op-launch-btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       padding: 6px 14px;
-      background: rgba(78, 242, 210, 0.12);
-      border: 1px solid rgba(78, 242, 210, 0.35);
-      color: var(--noomo-teal);
+      background: #242830;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #ffffff;
       font-family: var(--font-body);
       font-size: 10.5px;
       font-weight: 600;
@@ -616,8 +617,8 @@
       transition: all 0.2s ease;
     }
     .op-launch-btn:hover {
-      background: var(--noomo-teal);
-      color: #03050a;
+      background: #ffffff;
+      color: #000000;
     }
     .op-dev-badge {
       display: inline-flex;
@@ -627,9 +628,9 @@
       font-size: 10px;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--noomo-butter);
-      background: rgba(165, 243, 252, 0.1);
-      border: 1px solid rgba(165, 243, 252, 0.28);
+      color: rgba(255, 255, 255, 0.84);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       padding: 4px 10px;
     }
     .op-loading, .op-empty {
@@ -641,34 +642,34 @@
     .op-spinner {
       width: 28px;
       height: 28px;
-      border: 2px solid rgba(56, 232, 255, 0.15);
-      border-top-color: var(--noomo-pink);
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      border-top-color: #ffffff;
       border-radius: 50%;
       animation: spin 0.6s linear infinite;
       margin: 0 auto 16px;
     }
 
     /* =========================================================================
-       EVENTS CARD STYLES (Holographic Spatial Palette)
+       EVENTS CARD STYLES (Spaceship Dark Gray)
        ========================================================================= */
     .event-card {
-      background: rgba(7, 12, 24, 0.72);
+      background: rgba(20, 22, 26, 0.88);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(56, 232, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 0;
       overflow: hidden;
       transition: all 0.35s cubic-bezier(0.16,1,0.3,1);
-      box-shadow: 0 12px 36px rgba(0,0,0,0.45);
+      box-shadow: 0 12px 36px rgba(0,0,0,0.72);
       text-decoration: none;
       color: inherit;
       display: block;
     }
     .event-card:hover {
-      background: rgba(12, 22, 42, 0.88);
-      border-color: var(--noomo-teal);
+      background: rgba(28, 31, 37, 0.94);
+      border-color: rgba(255, 255, 255, 0.36);
       transform: translateY(-4px);
-      box-shadow: 0 20px 48px rgba(0,0,0,0.6), 0 0 24px rgba(56, 232, 255, 0.18);
+      box-shadow: 0 20px 48px rgba(0,0,0,0.85);
     }
     .event-card-image {
       width: 100%;
@@ -679,20 +680,20 @@
     .event-card-image-placeholder {
       width: 100%;
       height: 180px;
-      background: linear-gradient(135deg, rgba(56, 232, 255, 0.14) 0%, rgba(7, 12, 24, 0.9) 100%);
+      background: linear-gradient(135deg, #1b1e24 0%, #0d0e11 100%);
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    .event-card-image-placeholder svg { opacity: 0.3; color: var(--noomo-pink); }
+    .event-card-image-placeholder svg { opacity: 0.35; color: #ffffff; }
     .event-card-body { padding: 24px; }
     .event-card-category {
       font-family: var(--font-mono);
       font-size: 11px;
       letter-spacing: 0.14em;
-      color: var(--noomo-teal);
-      background: rgba(78, 242, 210, 0.14);
-      border: 1px solid rgba(78, 242, 210, 0.3);
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       padding: 3px 9px;
       display: inline-block;
       margin-bottom: 12px;
@@ -720,15 +721,15 @@
       color: var(--noomo-butter);
     }
     .event-card-meta span { display: flex; align-items: center; gap: 5px; }
-    .event-card-actions { margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(56, 232, 255, 0.14); }
+    .event-card-actions { margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
     .event-card-btn {
       display: inline-flex;
       align-items: center;
       gap: 8px;
       padding: 8px 18px;
-      background: rgba(56, 232, 255, 0.12);
-      border: 1px solid rgba(56, 232, 255, 0.38);
-      color: var(--noomo-pink);
+      background: #242830;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #ffffff;
       font-family: var(--font-body);
       font-size: 11px;
       font-weight: 600;
@@ -738,13 +739,13 @@
       transition: all 0.25s ease;
     }
     .event-card-btn:hover {
-      background: var(--noomo-pink);
-      color: #03050a;
-      border-color: var(--noomo-pink);
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
     }
 
     /* =========================================================================
-       INSTITUTIONAL LEADERSHIP CARDS (Chairman, Vice Chairman, Director)
+       INSTITUTIONAL LEADERSHIP CARDS (Spaceship Dark Gray)
        ========================================================================= */
     .institution-lead-grid {
       display: grid;
@@ -763,29 +764,29 @@
       }
     }
     .institution-lead-card {
-      background: rgba(7, 12, 24, 0.72);
+      background: rgba(20, 22, 26, 0.88);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(56, 232, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       overflow: hidden;
       display: flex;
       flex-direction: column;
       transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, box-shadow 0.35s ease;
-      box-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.72);
     }
     .institution-lead-card:hover {
-      background: rgba(12, 22, 42, 0.88);
-      border-color: var(--noomo-teal);
+      background: rgba(28, 31, 37, 0.94);
+      border-color: rgba(255, 255, 255, 0.36);
       transform: translateY(-4px);
-      box-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.7), 0 0 22px rgba(56, 232, 255, 0.18);
+      box-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.85);
     }
     .inst-photo-wrap {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 10;
       overflow: hidden;
-      background: #050914;
-      border-bottom: 1px solid rgba(56, 232, 255, 0.18);
+      background: #101216;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
     }
     .inst-photo-wrap img {
       width: 100%;
@@ -807,19 +808,16 @@
       letter-spacing: 0.1em;
       text-transform: uppercase;
       padding: 4px 10px;
-      background: rgba(3, 5, 10, 0.86);
-      border: 1px solid rgba(56, 232, 255, 0.45);
-      color: var(--noomo-pink);
+      background: rgba(20, 22, 26, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #ffffff;
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
     }
-    .institution-lead-card.teal .inst-role-pill {
-      border-color: rgba(78, 242, 210, 0.5);
-      color: var(--noomo-teal);
-    }
+    .institution-lead-card.teal .inst-role-pill,
     .institution-lead-card.butter .inst-role-pill {
-      border-color: rgba(165, 243, 252, 0.45);
-      color: var(--noomo-butter);
+      border-color: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
     }
     .inst-card-body {
       padding: 22px 22px 24px;
@@ -869,14 +867,10 @@
     </div>
   </div>
 
-  <!-- Atmospheric Ambient Blurs (Deep Obsidian + Hologram Cyan + Electric Indigo) -->
-  <div class="noomo-ambient-bg" aria-hidden="true">
-    <div class="noomo-glow-orb teal"></div>
-    <div class="noomo-glow-orb pink"></div>
-    <div class="noomo-glow-orb butter"></div>
-  </div>
+  <!-- Pure Pitch-Black Space Void -->
+  <div class="noomo-ambient-bg" aria-hidden="true"></div>
 
-  <!-- Fullscreen Air-Particle Container Canvas (White Particles + Left-Click Gravity + Text/Box Walls) -->
+  <!-- Fullscreen 3D Star-Orb Background Canvas (Runs behind all text, boxes & media) -->
   <canvas id="holo-particles-canvas" aria-hidden="true"></canvas>
 
   <!-- Navigation (Top Headings Preserved, Redirecting to In-Page Sections) -->
@@ -976,8 +970,7 @@
 
       <h1 class="intro-headline">
         THE FUTURE OF<br>
-        <span class="xr-sel-box">SPATIAL<span class="xr-sel-handle tl"></span><span class="xr-sel-handle tr"></span><span class="xr-sel-handle bl"></span><span class="xr-sel-handle br"></span></span>
-        <span class="xr-sel-box teal">COMPUTING<span class="xr-sel-handle tl"></span><span class="xr-sel-handle tr"></span><span class="xr-sel-handle bl"></span><span class="xr-sel-handle br"></span></span>
+        SPATIAL COMPUTING
       </h1>
 
       <p class="intro-lead">
@@ -993,73 +986,11 @@
         </a>
 
         <a href="#about" class="intro-btn-secondary">
-          <span>[ ABOUT LAB ]</span>
+          <span>ABOUT LAB</span>
         </a>
       </div>
     </div>
-
-    <!-- Receding Perspective Floor Grid -->
-    <div class="noomo-floor-grid" aria-hidden="true">
-      <div class="noomo-floor-grid-plane"></div>
-    </div>
   </main>
-
-  <!-- 3D Geodesic Earth-Curvature Horizon Scroll Bridge (Left End -> Right End) -->
-  <section class="geodesic-horizon-bridge" id="geodesic-horizon-bridge" aria-hidden="true">
-    <div class="geodesic-3d-stage" id="geodesic-3d-stage">
-      <svg class="geodesic-svg" viewBox="0 0 1440 240" preserveAspectRatio="none">
-        <defs>
-          <linearGradient id="geoHorizonGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#38e8ff" stop-opacity="0.15"/>
-            <stop offset="25%" stop-color="#38e8ff" stop-opacity="0.88"/>
-            <stop offset="50%" stop-color="#edf6ff" stop-opacity="1"/>
-            <stop offset="75%" stop-color="#7c8cff" stop-opacity="0.88"/>
-            <stop offset="100%" stop-color="#4ef2d2" stop-opacity="0.15"/>
-          </linearGradient>
-          <linearGradient id="geoAtmosphereGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#38e8ff" stop-opacity="0.18"/>
-            <stop offset="45%" stop-color="#7c8cff" stop-opacity="0.06"/>
-            <stop offset="100%" stop-color="#03050a" stop-opacity="0"/>
-          </linearGradient>
-          <filter id="geoGlow" x="-10%" y="-40%" width="120%" height="180%">
-            <feGaussianBlur stdDeviation="5" result="blur"/>
-            <feMerge>
-              <feMergeNode in="blur"/>
-              <feMergeNode in="SourceGraphic"/>
-            </feMerge>
-          </filter>
-          <!-- Sweeping geodesic Earth-curvature arcs spanning left end to right end -->
-          <path id="geodesicArcMain" d="M -20,210 Q 720,16 1460,210"/>
-          <path id="geodesicArcText" d="M -20,192 Q 720,0 1460,192"/>
-          <path id="geodesicArcSub1" d="M -20,226 Q 720,44 1460,226"/>
-          <path id="geodesicArcSub2" d="M -20,242 Q 720,76 1460,242"/>
-        </defs>
-
-        <!-- Atmospheric curvature fill -->
-        <path d="M -20,210 Q 720,16 1460,210 L 1460,240 L -20,240 Z" fill="url(#geoAtmosphereGrad)"/>
-
-        <!-- Geodesic latitude/wireframe curvature lines -->
-        <use href="#geodesicArcSub1" fill="none" stroke="rgba(56,232,255,0.22)" stroke-width="1" stroke-dasharray="6 8"/>
-        <use href="#geodesicArcSub2" fill="none" stroke="rgba(124,140,255,0.16)" stroke-width="1"/>
-
-        <!-- Primary glowing Earth-curvature horizon arc -->
-        <use href="#geodesicArcMain" fill="none" stroke="url(#geoHorizonGrad)" stroke-width="2.2" filter="url(#geoGlow)"/>
-
-        <!-- Scroll-driven curved typography along geodesic horizon -->
-        <text class="geodesic-arc-text" fill="#edf6ff" fill-opacity="0.82" font-family="Space Grotesk, sans-serif" font-size="16" font-weight="600" letter-spacing="5">
-          <textPath id="geodesic-textpath" href="#geodesicArcText" startOffset="8%">
-            LET'S IMAGINE OUR FUTURE WITH XR  ✦  SPATIAL COMPUTING  ✦  DIGITAL TWINS  ✦  XR RESEARCH LAB GCET  ✦
-          </textPath>
-        </text>
-
-        <!-- Scroll-coupled luminous pulse travelling left end -> right end along the geodesic curve -->
-        <g id="geodesic-pulse-group" filter="url(#geoGlow)">
-          <circle id="geodesic-pulse-halo" cx="-20" cy="210" r="14" fill="rgba(56, 232, 255, 0.24)"/>
-          <circle id="geodesic-pulse-core" cx="-20" cy="210" r="4.5" fill="#ffffff"/>
-        </g>
-      </svg>
-    </div>
-  </section>
 
   <!-- Unified Content Sections -->
   <div class="sp-content-sections">
@@ -1071,7 +1002,7 @@
       <header class="about-hero">
         <span class="noomo-bracket-tag">[ CHAPTER 01 // CREATING OUR OWN WORLD ]</span>
         <h2 class="about-hero-title">
-          WHO <span class="xr-sel-box">WE ARE<span class="xr-sel-handle tl"></span><span class="xr-sel-handle tr"></span><span class="xr-sel-handle bl"></span><span class="xr-sel-handle br"></span></span>
+          WHO WE ARE
         </h2>
         <p class="about-hero-tag">
           An interdisciplinary spatial computing group at GCET building <em>real-time 3D simulations</em>, <em>digital twins</em>, and <em>human-centered XR systems</em>.
@@ -1158,7 +1089,7 @@
       <div class="about-section" id="team">
         <span class="noomo-bracket-tag">[ A HAVEN FOR SPATIAL BUILDERS &amp; RESEARCHERS ]</span>
         <h3 class="section-title">
-          LAB <span class="xr-sel-box teal">RESEARCHERS<span class="xr-sel-handle tl"></span><span class="xr-sel-handle tr"></span><span class="xr-sel-handle bl"></span><span class="xr-sel-handle br"></span></span>
+          LAB RESEARCHERS
         </h3>
 
         <div class="about-team-filter-bar" role="tablist" aria-label="Filter Team Members">
@@ -1169,7 +1100,7 @@
 
         <div class="member-grid" id="about-member-grid">
           <div style="grid-column: 1 / -1; text-align: center; padding: 48px 24px; color: var(--cin-text-secondary);">
-            <div style="display:inline-block;width:28px;height:28px;border:2px solid rgba(56,232,255,0.2);border-top-color:var(--noomo-pink);border-radius:50%;animation:spin 0.8s linear infinite"></div>
+            <div style="display:inline-block;width:28px;height:28px;border:2px solid rgba(255,255,255,0.16);border-top-color:#ffffff;border-radius:50%;animation:spin 0.8s linear infinite"></div>
           </div>
         </div>
       </div>
@@ -1183,7 +1114,7 @@
         <div class="ps-header-hero">
           <span class="noomo-bracket-tag">[ CHAPTER 02 // A REVOLUTION IN SPATIAL BUILDS ]</span>
           <h2>
-            PROJECT <span class="xr-sel-box">SPACE<span class="xr-sel-handle tl"></span><span class="xr-sel-handle tr"></span><span class="xr-sel-handle bl"></span><span class="xr-sel-handle br"></span></span>
+            PROJECT SPACE
           </h2>
           <p class="ps-header-lead">
             <em>Experiential simulations</em>, <em>student prototypes</em>, and <em>industry builds</em> engineered across our research divisions.
@@ -1285,7 +1216,7 @@
       <div class="subpage-hero">
         <span class="noomo-bracket-tag">[ CHAPTER 03 // ACTIVE DEVELOPMENTS ]</span>
         <h2 class="subpage-title">
-          ONGOING <span class="xr-sel-box teal">PROJECTS<span class="xr-sel-handle tl"></span><span class="xr-sel-handle tr"></span><span class="xr-sel-handle bl"></span><span class="xr-sel-handle br"></span></span>
+          ONGOING PROJECTS
         </h2>
         <p class="subpage-lead">
           Active <em>spatial prototypes</em> and builds currently in development across the lab.
@@ -1309,7 +1240,7 @@
       <div class="subpage-hero">
         <span class="noomo-bracket-tag">[ CHAPTER 04 // NEVER FORGET A VICTORY ]</span>
         <h2 class="subpage-title">
-          LAB <span class="xr-ellipse-wrap"><span class="gradient-text">MILESTONES</span><svg class="xr-ellipse-svg" viewBox="0 0 260 72" fill="none" aria-hidden="true"><ellipse cx="130" cy="36" rx="124" ry="26" stroke="#38e8ff" stroke-width="1.8" transform="rotate(-2 130 36)"/><ellipse cx="132" cy="38" rx="120" ry="24" stroke="#4ef2d2" stroke-width="1.2" stroke-opacity="0.6" transform="rotate(2 132 38)"/></svg></span>
+          LAB MILESTONES
         </h2>
         <p class="subpage-lead">
           Completed events, <em>national hackathon victories</em>, and academic records.
@@ -1330,7 +1261,7 @@
       <div class="subpage-hero">
         <span class="noomo-bracket-tag">[ CHAPTER 05 // NEW WAYS TO CONNECT ]</span>
         <h2 class="subpage-title">
-          UPCOMING <span class="xr-sel-box">EVENTS<span class="xr-sel-handle tl"></span><span class="xr-sel-handle tr"></span><span class="xr-sel-handle bl"></span><span class="xr-sel-handle br"></span></span>
+          UPCOMING EVENTS
         </h2>
         <p class="subpage-lead">
           Hands-on <em>XR workshops</em>, technical seminars, and open lab sessions.
@@ -1340,7 +1271,7 @@
       <div class="subpage-section">
         <div class="subpage-cards-grid" id="events-grid">
           <div style="grid-column:1/-1;text-align:center;padding:60px 0;color:var(--cin-text-dim)">
-            <div style="width:24px;height:24px;border:2px solid rgba(56,232,255,0.15);border-top-color:var(--noomo-pink);border-radius:50%;animation:adminSpin 0.6s linear infinite;margin:0 auto 16px"></div>
+            <div style="width:24px;height:24px;border:2px solid rgba(255,255,255,0.16);border-top-color:#ffffff;border-radius:50%;animation:adminSpin 0.6s linear infinite;margin:0 auto 16px"></div>
             Loading events...
           </div>
         </div>
@@ -1359,7 +1290,7 @@
       <div class="subpage-hero">
         <span class="noomo-bracket-tag">[ CHAPTER 06 // TECHNICAL DISCLOSURES ]</span>
         <h2 class="subpage-title">
-          LAB <span class="xr-sel-box teal">RESEARCH<span class="xr-sel-handle tl"></span><span class="xr-sel-handle tr"></span><span class="xr-sel-handle bl"></span><span class="xr-sel-handle br"></span></span>
+          LAB RESEARCH
         </h2>
         <p class="subpage-lead">
           Peer-reviewed <em>papers</em>, technical notes, and spatial computing benchmarks.
@@ -1368,14 +1299,14 @@
 
       <div style="margin:0 0 36px;">
         <div style="position:relative;width:100%;max-width:380px">
-          <input type="text" id="res-search" placeholder="Search papers, topics..." style="width:100%;background:rgba(7,12,24,0.78);border:1px solid rgba(56,232,255,0.32);border-radius:0;padding:12px 18px;color:var(--noomo-cream);font-family:var(--font-body);font-size:13.5px;outline:none">
+          <input type="text" id="res-search" placeholder="Search papers, topics..." style="width:100%;background:#14161a;border:1px solid rgba(255,255,255,0.2);border-radius:0;padding:12px 18px;color:#ffffff;font-family:var(--font-body);font-size:13.5px;outline:none">
         </div>
       </div>
 
       <div class="subpage-section">
         <div class="subpage-cards-grid" id="research-cards-grid">
           <div style="grid-column:1/-1;text-align:center;padding:48px 24px;color:var(--cin-text-secondary)">
-            <div class="cin-spinner" style="margin:0 auto 16px;width:32px;height:32px;border:2px solid rgba(56,232,255,0.2);border-top-color:var(--noomo-teal);border-radius:50%;animation:cin-spin 0.8s linear infinite"></div>
+            <div class="cin-spinner" style="margin:0 auto 16px;width:32px;height:32px;border:2px solid rgba(255,255,255,0.16);border-top-color:#ffffff;border-radius:50%;animation:cin-spin 0.8s linear infinite"></div>
             <div style="font-family:var(--font-mono);font-size:12px;letter-spacing:0.14em">LOADING RESEARCH PAPERS...</div>
           </div>
         </div>
@@ -1399,7 +1330,7 @@
   </footer>
 
   <script src="js/noomo-fx.js"></script>
-  <script src="js/vr-hologram-hero.js?v=5"></script>
+  <script src="js/vr-hologram-hero.js?v=6"></script>
   <script src="js/homepage.js"></script>
   <script src="js/about-members.js"></script>
   <script src="js/main-page.js"></script>

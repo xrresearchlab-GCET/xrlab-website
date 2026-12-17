@@ -63,21 +63,19 @@
       padding: 4px 12px;
       border-radius: 4px;
     }
-    .pd-badge-type {
-      color: var(--cin-accent-bright);
-      background: rgba(59,130,246,0.12);
-    }
-    .pd-badge-division {
-      color: #A78BFA;
-      background: rgba(139,92,246,0.1);
+    .pd-badge-type,
+    .pd-badge-division,
+    .pd-badge-status.concept,
+    .pd-badge-status.ongoing,
+    .pd-badge-status.prototype,
+    .pd-badge-status.completed {
+      color: #ffffff;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.18);
     }
     .pd-badge-status {
       margin-left: auto;
     }
-    .pd-badge-status.concept { color: #FCD34D; background: rgba(252,211,77,0.1); }
-    .pd-badge-status.ongoing { color: #34D399; background: rgba(52,211,153,0.1); }
-    .pd-badge-status.prototype { color: #60A5FA; background: rgba(96,165,250,0.1); }
-    .pd-badge-status.completed { color: #A78BFA; background: rgba(167,139,250,0.1); }
     .pd-badge-status.archived { color: var(--cin-text-dim); background: rgba(255,255,255,0.04); }
 
     .pd-title {
@@ -124,9 +122,9 @@
       font-size: 11px;
       padding: 5px 12px;
       border-radius: 5px;
-      background: rgba(59,130,246,0.06);
-      border: 1px solid rgba(59,130,246,0.15);
-      color: var(--cin-accent-bright);
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.16);
+      color: #ffffff;
     }
 
     .pd-team-grid {
@@ -138,8 +136,8 @@
       font-size: 14px;
       color: var(--cin-text-secondary);
       padding: 10px 14px;
-      background: rgba(14,18,28,0.4);
-      border: 1px solid rgba(255,255,255,0.04);
+      background: #14161a;
+      border: 1px solid rgba(255,255,255,0.14);
       border-radius: 8px;
     }
 
@@ -153,8 +151,8 @@
       align-items: center;
       gap: 10px;
       padding: 14px 18px;
-      background: rgba(14,18,28,0.5);
-      border: 1px solid rgba(255,255,255,0.06);
+      background: #14161a;
+      border: 1px solid rgba(255,255,255,0.14);
       border-radius: 10px;
       text-decoration: none;
       color: var(--cin-text-secondary);
@@ -164,9 +162,9 @@
       transition: all 0.25s ease;
     }
     .pd-resource-link:hover {
-      background: rgba(59,130,246,0.08);
-      border-color: rgba(59,130,246,0.25);
-      color: var(--cin-accent-bright);
+      background: #1c2026;
+      border-color: rgba(255,255,255,0.36);
+      color: #ffffff;
     }
     .pd-resource-icon {
       width: 32px;
@@ -174,7 +172,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(59,130,246,0.1);
+      background: rgba(255,255,255,0.08);
       border-radius: 8px;
       flex-shrink: 0;
     }
@@ -184,8 +182,8 @@
       align-items: center;
       gap: 10px;
       padding: 16px 36px;
-      background: linear-gradient(135deg, #059669 0%, #047857 100%);
-      border: 1px solid rgba(255,255,255,0.15);
+      background: #1c2026;
+      border: 1px solid rgba(255,255,255,0.28);
       border-radius: 10px;
       color: #fff;
       font-family: var(--font-display);
@@ -194,12 +192,13 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
       text-decoration: none;
-      box-shadow: 0 0 24px rgba(5,150,105,0.3);
+      box-shadow: none;
       transition: all 0.25s ease;
     }
     .pd-launch-btn:hover {
+      background: #ffffff;
+      color: #000000;
       transform: translateY(-2px);
-      box-shadow: 0 0 36px rgba(5,150,105,0.5);
     }
 
     .pd-dev-badge {
@@ -207,13 +206,13 @@
       align-items: center;
       gap: 8px;
       padding: 12px 24px;
-      background: rgba(252,211,77,0.06);
-      border: 1px solid rgba(252,211,77,0.2);
+      background: #14161a;
+      border: 1px solid rgba(255,255,255,0.2);
       border-radius: 8px;
       font-family: var(--font-display);
       font-size: 13px;
       font-weight: 600;
-      color: #FCD34D;
+      color: #ffffff;
       letter-spacing: 0.06em;
     }
 
@@ -225,11 +224,8 @@
 
 <body>
 
-  <div class="noomo-ambient-bg" aria-hidden="true">
-    <div class="noomo-glow-orb teal"></div>
-    <div class="noomo-glow-orb pink"></div>
-    <div class="noomo-glow-orb butter"></div>
-  </div>
+  <div class="noomo-ambient-bg" aria-hidden="true"></div>
+  <canvas id="holo-particles-canvas" aria-hidden="true"></canvas>
 
   <!-- Navigation -->
   <header class="cin-header" id="cin-header">
@@ -321,6 +317,7 @@
   </footer>
 
   <script src="js/noomo-fx.js"></script>
+  <script src="js/vr-hologram-hero.js?v=6"></script>
   <script src="js/homepage.js"></script>
   <script>
     (function() {
