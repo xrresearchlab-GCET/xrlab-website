@@ -1,30 +1,35 @@
 /**
- * Real-Time 3D Interactive Galaxy Starfield (Three.js ES Module)
+ * Real-Time 3D VR Headset Particle Intro & Drifting Starfield (Three.js)
  * -----------------------------------------------------------------------------
- * Loads a vertex-cloud `.glb` asset (`/galaxy_stars.glb`, with Draco support)
- * and renders every vertex + a deep-space gliding field in a single
- * `THREE.InstancedMesh` draw call with a custom additive inner-core +
- * outer-halo `ShaderMaterial` and subtle `UnrealBloomPass`.
+ * Single-draw-call `THREE.InstancedMesh` shader particle experience:
  *
- * Interactive Timeline & Features:
- *   1. Stage 1 — Initial Entrance: Random staggered scale-in & fade-in at each
- *      star's exact `.glb` galaxy position over ~3.5 seconds.
- *   2. Stage 2 — Scroll-Driven Outward Scattering: Smoothly damped scroll
- *      progress disperses stars outward along precomputed scatter vectors with
- *      swirl and curl drift; scrolling back up reassembles the exact galaxy.
- *   3. Stage 3 — Window Gliding Flow: Once scattered past the hero, stars
- *      seamlessly transition into a continuous upward-gliding deep-space drift
- *      wrapping across the full viewport behind every page section (paired with
- *      ambient background stars gliding from frame 1).
- *   4. Interactive Gravity Well & Gyroscope: Left-click / touch-hold pulls stars
- *      into a swirling gravitational singularity with a glowing expanding ring
- *      ripple. Also preserves scroll-velocity impulse, mouse parallax, mobile
- *      gyroscope tilt, and 3D hero headline scroll parallax.
+ *   Stage 1 — VR Headset Materialization (at scroll = 0, pure black void):
+ *     With nothing else on screen, glowing additive star particles (hot-white
+ *     inner core + cosmic colored outer halo + subtle UnrealBloomPass) appear
+ *     smoothly and randomly across the curved faces of a sculpted 3D VR headset
+ *     (wraparound visor, nose bridge cutout, recessed dual optical lenses,
+ *     tapered housing shell, sweeping temple straps, top arch strap, rear
+ *     cradle pad, and hinge/crown accents) over ~3.1 seconds.
+ *
+ *   Stage 2 — Scroll-Driven Outward Scattering (scrolling past #vr-intro-stage):
+ *     As the user scrolls down toward the hero section (#home), particles
+ *     explode/scatter outward in random 3D directions with swirl and curl
+ *     drift while the navigation header and hero content fade into view.
+ *     Scrolling back to the very top smoothly reassembles the VR headset.
+ *
+ *   Stage 3 — Visible Deep-Space Starfield Drift (hero & all lower sections):
+ *     Once scattered, the particles smoothly become background stars drifting
+ *     visibly across the viewport window with depth parallax and seamless
+ *     wraparound behind every section of the page.
+ *
+ *   Interactive Features Preserved:
+ *     - Left-click / touch-hold gravitational pull + orbital swirl + glowing
+ *       expanding singularity ripple ring.
+ *     - Scroll-velocity impulse, mouse parallax tilt, mobile gyroscope support,
+ *       and 3D hero headline scroll parallax.
  */
 
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -33,19 +38,12 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 // =============================================================================
 // TWEAKABLE PARAMETERS
 // =============================================================================
-export const STAR_SCALE = 0.135;          // Base world-space radius of each star sphere
-export const GLOW_INTENSITY = 1.6;        // Overall additive core + halo brightness multiplier
-export const ENTRANCE_DURATION = 3.5;     // Total Stage 1 staggered entrance duration (seconds)
-export const SCATTER_DISTANCE = 19.0;     // Maximum outward scatter distance at full scatter
-export const SCROLL_DAMPING = 0.08;       // Scroll interpolation damping factor (0..1 per 60fps frame)
-
-// Asset & Scene Tuning
-const MODEL_URL = '/galaxy_stars.glb';
-const DRACO_DECODER_PATH = 'https://www.gstatic.com/draco/versioned/decoders/1.5.7/';
-const TARGET_MODEL_RADIUS = 7.8;          // Normalized bounding radius for loaded .glb galaxies
-const MAX_GALAXY_STARS = 2600;            // Upper cap for vertex-cloud stars
-const PROCEDURAL_FALLBACK_COUNT = 1900;   // Used when .glb is missing or contains 0 vertices
-const AMBIENT_GLIDE_STARS = 300;          // Extra deep-space stars gliding across the window from t=0
+export const STAR_SCALE = 0.088;          // Base world-space radius (sharp for VR headset faces)
+export const DRIFT_SCALE_MULT = 1.48;     // Scale boost once scattered into drifting background stars
+export const GLOW_INTENSITY = 1.65;       // Overall additive core + halo brightness multiplier
+export const ENTRANCE_DURATION = 3.1;     // Total Stage 1 VR headset formation time (seconds)
+export const SCATTER_DISTANCE = 17.5;     // Outward scatter distance during scroll transition
+export const SCROLL_DAMPING = 0.08;       // Smooth scroll damping factor (0..1 per 60fps frame)
 
 // Cosmic Star Palette (Cool Blue, Cyan, Warm White, Soft Yellow, Warm Orange/Red)
 const COSMIC_PALETTE = [
@@ -56,9 +54,12 @@ const COSMIC_PALETTE = [
   '#ff704d', // Warm Orange / Red
 ];
 
+// Lens / accent colors for subtle holographic depth inside the VR visor
+const LENS_PALETTE = ['#66ffff', '#4da6ff', '#ffffff'];
+
 // Post-Processing Bloom Tuning
 const BLOOM_STRENGTH = 0.42;
-const BLOOM_RADIUS = 0.58;
+const BLOOM_RADIUS = 0.56;
 const BLOOM_THRESHOLD = 0.28;
 
 // =============================================================================
@@ -119,7 +120,6 @@ const STAR_FRAGMENT_SHADER = /* glsl */ `
     float facing = clamp(dot(normalize(vViewNormal), normalize(vViewDir)), 0.0, 1.0);
 
     // Exact projected radial distance from star center (0.0 center -> 1.0 outer edge)
-    // Scaled slightly inward so alpha reaches 0.0 cleanly inside the mesh silhouette
     float radialDist = clamp(sqrt(max(0.0, 1.0 - facing * facing)) / 0.92, 0.0, 1.0);
 
     // Inner Core (0% - 25% radius): intense hot white core
@@ -130,7 +130,7 @@ const STAR_FRAGMENT_SHADER = /* glsl */ `
     float rimFade = 1.0 - smoothstep(0.68, 1.0, radialDist);
     float halo = exp(-3.0 * radialDist) * rimFade;
 
-    // Exact 0.0 alpha at outer edge so overlapping stars add light with zero hard seams
+    // Clean 0.0 alpha at the outer edge for seamless additive overlap
     float alpha = clamp(halo * 0.94 + coreMask * 0.90, 0.0, 1.0) * vAlpha;
     if (alpha <= 0.002) discard;
 
@@ -158,12 +158,12 @@ const RIPPLE_FRAGMENT_SHADER = /* glsl */ `
   void main() {
     if (uIntensity <= 0.005) discard;
     vec2 centered = vUv - 0.5;
-    float d = length(centered) * 2.0; // 0 center -> 1 edge
+    float d = length(centered) * 2.0;
 
     float core = exp(-d * 4.2) * 0.36;
     float ringPos = 0.14 + uRipple * 0.72;
     float ringWidth = 0.032;
-    float ring = exp(-pow((d - ringPos) / ringWidth, 2.0)) * (1.0 - uRipple) * 0.82;
+    float ring = exp(-pow((d - ringPos) / ringWidth, 2.0)) * (1.0 - uRipple) * 0.85;
 
     float outerFade = 1.0 - smoothstep(0.85, 1.0, d);
     vec3 col = mix(vec3(0.76, 0.72, 1.0), vec3(1.0, 0.78, 0.92), smoothstep(0.0, 0.65, d));
@@ -190,153 +190,226 @@ function smoothstep(edge0, edge1, x) {
   return t * t * (3 - 2 * t);
 }
 
-/**
- * Traverse a loaded GLTF scene (meshes and point clouds) and extract all
- * world-space vertex positions into an array of `THREE.Vector3` targets.
- */
-function extractVerticesFromScene(root) {
-  const positions = [];
-  const tempVec = new THREE.Vector3();
+// =============================================================================
+// PROCEDURAL 3D VR HEADSET FACE SAMPLER (~2,550 particles)
+// Sculpted sleek modern XR headset: curved wraparound visor + nose bridge arch +
+// recessed dual optical lenses + tapered housing shell + sweeping temple straps +
+// top arch stabilizer + rear cradle pad + hinge dial & digital crown details.
+// =============================================================================
+function generateVRHeadsetParticles(palette, isCompact = false) {
+  const points = [];
+  const scaleFactor = isCompact ? 0.65 : 1.0;
+  const density = isCompact ? 0.72 : 1.0;
+  const count = (n) => Math.max(12, Math.round(n * density));
 
-  root.updateMatrixWorld(true);
-  root.traverse((child) => {
-    if (!child.isMesh && !child.isPoints) return;
-    const posAttr = child.geometry?.attributes?.position;
-    if (!posAttr || posAttr.count === 0) return;
+  const visorA = 2.48;      // half-width
+  const visorB = 1.18;      // half-height
+  const superP = 3.2;       // rounded-rectangle superellipse exponent
+  const housingDepth = 1.48;
 
-    for (let i = 0; i < posAttr.count; i++) {
-      tempVec.fromBufferAttribute(posAttr, i);
-      tempVec.applyMatrix4(child.matrixWorld);
-      if (Number.isFinite(tempVec.x) && Number.isFinite(tempVec.y) && Number.isFinite(tempVec.z)) {
-        positions.push(tempVec.clone());
-      }
+  const pickCosmic = () => palette[Math.floor(Math.random() * palette.length)];
+  const pickLens = () => LENS_PALETTE[Math.floor(Math.random() * LENS_PALETTE.length)];
+
+  // Curved wraparound Z profile for visor front surface
+  function visorFrontZ(x, y) {
+    const nx = x / visorA;
+    const ny = y / visorB;
+    const rSq = clamp(nx * nx + ny * ny, 0, 1.4);
+    return 1.55 - 0.165 * x * x - 0.065 * y * y + 0.24 * Math.max(0, 1 - rSq);
+  }
+
+  // Smooth bottom-center nose bridge arch height
+  function noseCutY(x) {
+    return -1.24 + 0.84 * Math.exp(-Math.pow(x / 0.56, 2));
+  }
+
+  function isInsideVisor(x, y) {
+    const superVal =
+      Math.pow(Math.abs(x) / visorA, superP) + Math.pow(Math.abs(y) / visorB, superP);
+    if (superVal > 1.0) return false;
+    if (y < noseCutY(x)) return false;
+    return true;
+  }
+
+  // Superellipse perimeter point for angle t in [0, 2pi)
+  function visorPerimeter(t, scale = 1.0) {
+    const ct = Math.cos(t);
+    const st = Math.sin(t);
+    const exp = 2.0 / superP;
+    const x = Math.sign(ct) * Math.pow(Math.abs(ct), exp) * visorA * scale;
+    let y = Math.sign(st) * Math.pow(Math.abs(st), exp) * visorB * scale;
+    // Hug the curved nose bridge cutout smoothly on the bottom rim
+    const nyCut = noseCutY(x) * scale;
+    if (y < nyCut) y = nyCut;
+    return { x, y };
+  }
+
+  function pushPoint(x, y, z, colorHex, size = 1.0) {
+    points.push({ x, y, z, colorHex, size });
+  }
+
+  // 1. Curved Front Glass Visor Faces (random uniform sampling across front surface)
+  const frontFaceTarget = count(640);
+  let attempts = 0;
+  let added = 0;
+  while (added < frontFaceTarget && attempts < frontFaceTarget * 6) {
+    attempts++;
+    const x = (Math.random() * 2 - 1) * visorA;
+    const y = (Math.random() * 2 - 1) * visorB;
+    if (!isInsideVisor(x, y)) continue;
+    const z = visorFrontZ(x, y);
+    pushPoint(x, y, z, pickCosmic(), 0.72 + Math.random() * 0.5);
+    added++;
+  }
+
+  // 2. Crisp Front Visor Bezel Rim (gives razor-sharp hologram silhouette)
+  const frontRimCount = count(240);
+  for (let i = 0; i < frontRimCount; i++) {
+    const t = (i / frontRimCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.015;
+    const { x, y } = visorPerimeter(t, 1.0);
+    const z = visorFrontZ(x, y) - 0.02;
+    pushPoint(x, y, z, Math.random() < 0.45 ? '#ffffff' : pickCosmic(), 0.85 + Math.random() * 0.45);
+  }
+
+  // 3. Secondary Bevel Rim (subtle glass depth step right behind front edge)
+  const bevelCount = count(120);
+  for (let i = 0; i < bevelCount; i++) {
+    const t = (i / bevelCount) * Math.PI * 2;
+    const { x, y } = visorPerimeter(t, 0.99);
+    const z = visorFrontZ(x, y) - 0.24;
+    pushPoint(x, y, z, pickCosmic(), 0.7 + Math.random() * 0.35);
+  }
+
+  // 4. Tapered Main Housing Side / Top / Bottom Faces
+  const shellFaceCount = count(540);
+  for (let i = 0; i < shellFaceCount; i++) {
+    const t = Math.random() * Math.PI * 2;
+    const u = Math.random(); // 0 = front bezel -> 1 = rear face-gasket rim
+    const taper = lerp(1.0, 0.90, u);
+    const { x, y } = visorPerimeter(t, taper);
+    const zFront = visorFrontZ(x / taper, y / taper);
+    const z = zFront - u * housingDepth;
+    pushPoint(x, y, z, pickCosmic(), 0.66 + Math.random() * 0.44);
+  }
+
+  // 5. Rear Facial Interface / Cushion Rim
+  const rearRimCount = count(190);
+  for (let i = 0; i < rearRimCount; i++) {
+    const t = (i / rearRimCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.02;
+    const { x, y } = visorPerimeter(t, 0.90);
+    const z = visorFrontZ(x / 0.90, y / 0.90) - housingDepth;
+    pushPoint(x, y, z, pickCosmic(), 0.76 + Math.random() * 0.38);
+  }
+
+  // 6. Dual Recessed Optical Lenses (instant VR headset recognition!)
+  const lensCenters = [-1.02, 1.02];
+  for (const cx of lensCenters) {
+    const outerR = 0.58;
+    const innerR = 0.34;
+    const baseZ = 0.88;
+
+    // Outer glowing optical ring
+    const outerRingCount = count(64);
+    for (let i = 0; i < outerRingCount; i++) {
+      const a = (i / outerRingCount) * Math.PI * 2;
+      const x = cx + Math.cos(a) * outerR;
+      const y = -0.02 + Math.sin(a) * outerR;
+      pushPoint(x, y, baseZ, pickLens(), 0.88 + Math.random() * 0.42);
     }
-  });
 
-  if (positions.length > MAX_GALAXY_STARS * 1.25) {
-    const seen = new Set();
-    const deduped = [];
-    const quant = 1000;
-    for (let i = 0; i < positions.length; i++) {
-      const p = positions[i];
-      const key = `${Math.round(p.x * quant)},${Math.round(p.y * quant)},${Math.round(p.z * quant)}`;
-      if (!seen.has(key)) {
-        seen.add(key);
-        deduped.push(p);
-      }
+    // Inner lens ring
+    const innerRingCount = count(36);
+    for (let i = 0; i < innerRingCount; i++) {
+      const a = (i / innerRingCount) * Math.PI * 2;
+      const x = cx + Math.cos(a) * innerR;
+      const y = -0.02 + Math.sin(a) * innerR;
+      pushPoint(x, y, baseZ + 0.06, Math.random() < 0.55 ? '#ffffff' : '#66ffff', 0.82 + Math.random() * 0.35);
     }
-    if (deduped.length > 0) {
-      positions.length = 0;
-      positions.push(...deduped);
+
+    // Random points across lens dome face
+    const domeCount = count(36);
+    for (let i = 0; i < domeCount; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const r = Math.sqrt(Math.random()) * outerR;
+      const x = cx + Math.cos(a) * r;
+      const y = -0.02 + Math.sin(a) * r;
+      const z = baseZ + 0.14 * (1 - (r / outerR) * (r / outerR));
+      pushPoint(x, y, z, pickLens(), 0.68 + Math.random() * 0.35);
     }
   }
 
-  if (positions.length > MAX_GALAXY_STARS) {
-    const sampled = [];
-    const step = positions.length / MAX_GALAXY_STARS;
-    for (let i = 0; i < MAX_GALAXY_STARS; i++) {
-      sampled.push(positions[Math.floor(i * step)]);
-    }
-    return sampled;
-  }
+  // 7. Left & Right Rigid Sweeping Side Headband Straps
+  const strapPtsPerSide = count(155);
+  for (const side of [-1, 1]) {
+    const p0 = new THREE.Vector3(side * 2.26, 0.08, 0.25);
+    const p1 = new THREE.Vector3(side * 2.66, 0.06, -1.15);
+    const p2 = new THREE.Vector3(side * 2.38, -0.10, -2.55);
+    const p3 = new THREE.Vector3(side * 1.42, -0.18, -3.28);
+    const curve = new THREE.CubicBezierCurve3(p0, p1, p2, p3);
 
-  return positions;
-}
-
-/**
- * Center the extracted vertex cloud at the origin and normalize its radius.
- */
-function normalizePositions(positions, targetRadius = TARGET_MODEL_RADIUS) {
-  if (positions.length === 0) return positions;
-
-  const box = new THREE.Box3();
-  for (let i = 0; i < positions.length; i++) {
-    box.expandByPoint(positions[i]);
-  }
-
-  const center = new THREE.Vector3();
-  box.getCenter(center);
-
-  let maxDistSq = 0;
-  for (let i = 0; i < positions.length; i++) {
-    positions[i].sub(center);
-    const dSq = positions[i].lengthSq();
-    if (dSq > maxDistSq) maxDistSq = dSq;
-  }
-
-  const maxDist = Math.sqrt(maxDistSq);
-  if (maxDist > 1e-5) {
-    const scale = targetRadius / maxDist;
-    for (let i = 0; i < positions.length; i++) {
-      positions[i].multiplyScalar(scale);
+    for (let i = 0; i < strapPtsPerSide; i++) {
+      const u = Math.random();
+      const pos = curve.getPoint(u);
+      const strapH = lerp(0.46, 0.34, u);
+      const vOff = (Math.random() - 0.5) * strapH;
+      const thickOff = (Math.random() - 0.5) * 0.14;
+      pushPoint(pos.x + side * thickOff, pos.y + vOff, pos.z, pickCosmic(), 0.68 + Math.random() * 0.42);
     }
   }
 
-  return positions;
-}
-
-/**
- * Generates a 3D spiral galaxy vertex cloud as a graceful fallback when
- * `/galaxy_stars.glb` is missing or contains 0 mesh/point vertices.
- */
-function generateFallbackGalaxy(count = PROCEDURAL_FALLBACK_COUNT) {
-  const positions = [];
-  const arms = 4;
-  const maxRadius = TARGET_MODEL_RADIUS;
-  const tilt = new THREE.Euler(THREE.MathUtils.degToRad(56), THREE.MathUtils.degToRad(-10), THREE.MathUtils.degToRad(-22));
-
-  for (let i = 0; i < count; i++) {
-    const p = new THREE.Vector3();
-    const roll = Math.random();
-
-    if (roll < 0.16) {
-      // Luminous galactic core bulge
-      const r = Math.pow(Math.random(), 2.1) * (maxRadius * 0.27);
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
-      p.set(
-        r * Math.sin(phi) * Math.cos(theta),
-        r * Math.cos(phi) * 0.44,
-        r * Math.sin(phi) * Math.sin(theta)
-      );
-    } else if (roll < 0.9) {
-      // Sweeping logarithmic spiral arms
-      const armIndex = i % arms;
-      const rNorm = Math.pow(Math.random(), 0.76);
-      const r = 0.35 + rNorm * (maxRadius * 0.96);
-      const armBase = (armIndex / arms) * Math.PI * 2;
-      const spin = rNorm * 3.7;
-      const spread = (Math.random() - 0.5) * (0.32 + rNorm * 0.72);
-      const angle = armBase + spin + spread;
-      const diskThickness = (1.0 - rNorm * 0.62) * 0.8;
-      p.set(
-        Math.cos(angle) * r,
-        (Math.random() - 0.5) * diskThickness * (0.4 + Math.random()),
-        Math.sin(angle) * r
-      );
-    } else {
-      // Outer cosmic halo stars
-      const r = maxRadius * (0.55 + Math.random() * 0.8);
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
-      p.set(
-        r * Math.sin(phi) * Math.cos(theta),
-        r * Math.cos(phi) * 0.65,
-        r * Math.sin(phi) * Math.sin(theta)
-      );
-    }
-
-    p.applyEuler(tilt);
-    positions.push(p);
+  // 8. Top Over-Head Stabilizer Arch Strap
+  const topStrapCurve = new THREE.CubicBezierCurve3(
+    new THREE.Vector3(0, 1.12, 0.48),
+    new THREE.Vector3(0, 2.52, -0.45),
+    new THREE.Vector3(0, 2.32, -2.35),
+    new THREE.Vector3(0, 0.44, -3.38)
+  );
+  const topStrapCount = count(165);
+  for (let i = 0; i < topStrapCount; i++) {
+    const u = Math.random();
+    const pos = topStrapCurve.getPoint(u);
+    const widthHalf = 0.27;
+    const xOff = (Math.random() * 2 - 1) * widthHalf;
+    const thickOff = (Math.random() - 0.5) * 0.1;
+    pushPoint(pos.x + xOff, pos.y + thickOff, pos.z, pickCosmic(), 0.68 + Math.random() * 0.42);
   }
 
-  return positions;
-}
+  // 9. Rear Curved Head Cradle Pad / Cushion Ring
+  const cradleCount = count(220);
+  for (let i = 0; i < cradleCount; i++) {
+    const t = Math.random() * Math.PI * 2;
+    const radial = i < cradleCount * 0.58 ? 0.88 + Math.random() * 0.12 : Math.sqrt(Math.random());
+    const x = Math.cos(t) * 1.54 * radial;
+    const y = -0.14 + Math.sin(t) * 0.72 * radial;
+    const z = -3.48 + 0.18 * x * x + (Math.random() - 0.5) * 0.14;
+    pushPoint(x, y, z, pickCosmic(), 0.66 + Math.random() * 0.44);
+  }
 
-function loadGLB(loader, url) {
-  return new Promise((resolve, reject) => {
-    loader.load(url, resolve, undefined, reject);
-  });
+  // 10. Side Audio/Hinge Dial Rings + Top-Right Digital Crown
+  for (const side of [-1, 1]) {
+    const dialCount = count(28);
+    for (let i = 0; i < dialCount; i++) {
+      const a = (i / dialCount) * Math.PI * 2;
+      const y = 0.08 + Math.sin(a) * 0.30;
+      const z = 0.25 + Math.cos(a) * 0.30;
+      pushPoint(side * 2.42, y, z, '#ffffff', 0.8 + Math.random() * 0.3);
+    }
+  }
+  const crownCount = count(22);
+  for (let i = 0; i < crownCount; i++) {
+    const a = (i / crownCount) * Math.PI * 2;
+    pushPoint(1.70 + Math.cos(a) * 0.17, 1.18, 0.78 + Math.sin(a) * 0.17, '#66ffff', 0.82);
+  }
+
+  // Center pivot slightly inside the headset volume so gentle 3D rotation feels natural
+  const centerOffsetZ = 0.78;
+  for (let i = 0; i < points.length; i++) {
+    points[i].x *= scaleFactor;
+    points[i].y *= scaleFactor;
+    points[i].z = (points[i].z + centerOffsetZ) * scaleFactor;
+  }
+
+  return points;
 }
 
 // =============================================================================
@@ -345,8 +418,6 @@ function loadGLB(loader, url) {
 export function initGalaxyStarfield(options = {}) {
   const {
     canvas = document.getElementById('holo-particles-canvas'),
-    modelUrl = MODEL_URL,
-    scrollContainer = null,
     starScale = STAR_SCALE,
     glowIntensity = GLOW_INTENSITY,
     entranceDuration = ENTRANCE_DURATION,
@@ -358,13 +429,16 @@ export function initGalaxyStarfield(options = {}) {
   } = options;
 
   if (!canvas) {
-    console.warn('[GalaxyStarfield] Canvas element not found. Initialization skipped.');
-    return { dispose() {}, restartEntrance() {}, setScrollProgress() {} };
+    console.warn('[VRStarfield] Canvas element not found. Initialization skipped.');
+    return { dispose() {}, restartEntrance() {} };
   }
 
   const prefersReducedMotion =
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isMobile = () => window.innerWidth < 768;
+
+  const introStage = document.getElementById('vr-intro-stage');
+  const scrollCue = document.getElementById('vr-scroll-cue');
 
   // ---------------------------------------------------------------------------
   // 1. RENDERER, SCENE, CAMERA & POST-PROCESSING
@@ -385,8 +459,8 @@ export function initGalaxyStarfield(options = {}) {
       powerPreference: 'high-performance',
     });
   } catch (err) {
-    console.error('[GalaxyStarfield] WebGL renderer initialization failed:', err);
-    return { dispose() {}, restartEntrance() {}, setScrollProgress() {} };
+    console.error('[VRStarfield] WebGL renderer initialization failed:', err);
+    return { dispose() {}, restartEntrance() {} };
   }
 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -399,10 +473,9 @@ export function initGalaxyStarfield(options = {}) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#000000');
 
-  const camera = new THREE.PerspectiveCamera(52, initW / initH, 0.1, 180);
-  camera.position.set(0, 0.25, 16.5);
+  const camera = new THREE.PerspectiveCamera(46, initW / initH, 0.1, 180);
+  camera.position.set(0, 0.55, 11.4);
 
-  // Subtle HDR UnrealBloomPass for radiant hot-white inner cores
   let composer = null;
   let bloomPass = null;
   if (enableBloom) {
@@ -423,14 +496,14 @@ export function initGalaxyStarfield(options = {}) {
       composer.addPass(bloomPass);
       composer.addPass(new OutputPass());
     } catch (err) {
-      console.warn('[GalaxyStarfield] Post-processing bloom unavailable, using direct render:', err);
+      console.warn('[VRStarfield] Post-processing bloom unavailable, using direct render:', err);
       composer = null;
       bloomPass = null;
     }
   }
 
-  // Gravitational singularity ring quad (blends seamlessly via bloom)
-  const rippleGeo = new THREE.PlaneGeometry(5.6, 5.6);
+  // Gravitational singularity ring quad
+  const rippleGeo = new THREE.PlaneGeometry(4.8, 4.8);
   const rippleMat = new THREE.ShaderMaterial({
     vertexShader: RIPPLE_VERTEX_SHADER,
     fragmentShader: RIPPLE_FRAGMENT_SHADER,
@@ -448,52 +521,157 @@ export function initGalaxyStarfield(options = {}) {
   scene.add(rippleMesh);
 
   // ---------------------------------------------------------------------------
-  // 2. LOADERS (GLTFLoader + DRACOLoader)
+  // 2. BUILD SINGLE-DRAW INSTANCED PARTICLE FIELD FROM VR HEADSET FACES
   // ---------------------------------------------------------------------------
-  const dracoLoader = new DRACOLoader();
-  dracoLoader.setDecoderPath(DRACO_DECODER_PATH);
-  dracoLoader.preload();
+  const vrPoints = generateVRHeadsetParticles(palette, isMobile());
+  const starCount = vrPoints.length;
 
-  const gltfLoader = new GLTFLoader();
-  gltfLoader.setDRACOLoader(dracoLoader);
+  const starGeometry = new THREE.IcosahedronGeometry(1, 1);
+
+  const basePos = new Float32Array(starCount * 3);
+  const scatterDir = new Float32Array(starCount * 3);
+  const curPos = new Float32Array(starCount * 3);
+  const vel = new Float32Array(starCount * 3);
+  const driftPos = new Float32Array(starCount * 3);
+  const driftVel = new Float32Array(starCount * 3);
+
+  const entranceDelay = new Float32Array(starCount);
+  const entranceDur = new Float32Array(starCount);
+  const sizeMult = new Float32Array(starCount);
+  const speedMult = new Float32Array(starCount);
+  const swirlMult = new Float32Array(starCount);
+  const phaseArr = new Float32Array(starCount);
+
+  const stateArray = new Float32Array(starCount * 2);
+  const fxArray = new Float32Array(starCount * 2);
+
+  function getDriftBounds() {
+    const aspect = camera.aspect || 16 / 9;
+    const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * camera.position.z * 1.24;
+    const halfW = halfH * aspect * 1.18;
+    return { halfW, halfH, halfZ: 7.0 };
+  }
+
+  const initBounds = getDriftBounds();
+  const timeScale = entranceDuration / 3.1;
+  const jitter = new THREE.Vector3();
+  const outDir = new THREE.Vector3();
+
+  // Shuffle appearance order completely randomly across ALL faces of the VR headset
+  const order = Array.from({ length: starCount }, (_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = order[i];
+    order[i] = order[j];
+    order[j] = tmp;
+  }
+
+  for (let i = 0; i < starCount; i++) {
+    const i3 = i * 3;
+    const i2 = i * 2;
+    const pt = vrPoints[i];
+
+    basePos[i3] = pt.x;
+    basePos[i3 + 1] = pt.y;
+    basePos[i3 + 2] = pt.z;
+
+    curPos[i3] = pt.x;
+    curPos[i3 + 1] = pt.y;
+    curPos[i3 + 2] = pt.z;
+
+    // Outward scatter vector: normalize(basePosition + randomJitter)
+    jitter.set(
+      (Math.random() - 0.5) * 4.2,
+      (Math.random() - 0.5) * 4.2,
+      (Math.random() - 0.5) * 4.2
+    );
+    outDir.set(pt.x, pt.y, pt.z).add(jitter);
+    if (outDir.lengthSq() < 1e-4) {
+      outDir.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5);
+    }
+    outDir.normalize();
+
+    scatterDir[i3] = outDir.x;
+    scatterDir[i3 + 1] = outDir.y;
+    scatterDir[i3 + 2] = outDir.z;
+
+    // Even random staggered appearance across all faces (0.0 -> ~2.3s delay, 0.55..0.95s ease-out)
+    const rank = order[i] / Math.max(1, starCount - 1);
+    entranceDelay[i] = rank * 2.25 * timeScale;
+    entranceDur[i] = (0.52 + Math.random() * 0.42) * timeScale;
+    sizeMult[i] = pt.size;
+
+    speedMult[i] = 0.65 + Math.random() * 1.15;
+    swirlMult[i] = (Math.random() - 0.5) * 2.0;
+    phaseArr[i] = Math.random() * Math.PI * 2;
+
+    // Drifting deep-space star coordinates across full viewport
+    driftPos[i3] = (Math.random() * 2 - 1) * initBounds.halfW;
+    driftPos[i3 + 1] = (Math.random() * 2 - 1) * initBounds.halfH;
+    driftPos[i3 + 2] = (Math.random() * 2 - 1) * initBounds.halfZ - 1.5;
+
+    // CLEARLY VISIBLE drift velocities (gliding smoothly upward & gently diagonally)
+    const depthSpeed = 0.72 + Math.random() * 1.15;
+    driftVel[i3] = (Math.random() - 0.42) * 0.78 * depthSpeed;
+    driftVel[i3 + 1] = (0.95 + Math.random() * 1.35) * depthSpeed;
+    driftVel[i3 + 2] = (Math.random() - 0.5) * 0.35;
+
+    stateArray[i2] = 0;
+    stateArray[i2 + 1] = 0;
+    fxArray[i2] = 1.0;
+    fxArray[i2 + 1] = phaseArr[i];
+  }
+
+  const starPosAttr = new THREE.InstancedBufferAttribute(curPos, 3);
+  starPosAttr.setUsage(THREE.DynamicDrawUsage);
+  const starStateAttr = new THREE.InstancedBufferAttribute(stateArray, 2);
+  starStateAttr.setUsage(THREE.DynamicDrawUsage);
+  const starFxAttr = new THREE.InstancedBufferAttribute(fxArray, 2);
+  starFxAttr.setUsage(THREE.DynamicDrawUsage);
+
+  starGeometry.setAttribute('aStarPos', starPosAttr);
+  starGeometry.setAttribute('aStarState', starStateAttr);
+  starGeometry.setAttribute('aStarFx', starFxAttr);
+
+  const starMaterial = new THREE.ShaderMaterial({
+    vertexShader: STAR_VERTEX_SHADER,
+    fragmentShader: STAR_FRAGMENT_SHADER,
+    uniforms: {
+      uStarScale: { value: starScale },
+      uGlowIntensity: { value: glowIntensity },
+    },
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    toneMapped: false,
+  });
+
+  const starMesh = new THREE.InstancedMesh(starGeometry, starMaterial, starCount);
+  starMesh.frustumCulled = false;
+
+  const identity = new THREE.Matrix4();
+  const color = new THREE.Color();
+  for (let i = 0; i < starCount; i++) {
+    starMesh.setMatrixAt(i, identity);
+    color.set(vrPoints[i].colorHex);
+    starMesh.setColorAt(i, color);
+  }
+  starMesh.instanceMatrix.needsUpdate = true;
+  if (starMesh.instanceColor) starMesh.instanceColor.needsUpdate = true;
+
+  scene.add(starMesh);
 
   // ---------------------------------------------------------------------------
-  // 3. INTERACTION STATE (Scroll, Gravity Well, Gyro, Parallax, Preloader)
+  // 3. INTERACTION STATE (Scroll, Gravity, Gyro, Preloader, Intro Visibility)
   // ---------------------------------------------------------------------------
-  let starMesh = null;
-  let starGeometry = null;
-  let starMaterial = null;
-  let starCount = 0;
-
-  // Per-star typed arrays for zero-GC CPU physics (single buffer upload per frame)
-  let isAmbient = null;     // Uint8Array: 1 = always-gliding background star, 0 = galaxy star
-  let basePos = null;       // Float32Array (x, y, z)
-  let scatterDir = null;    // Float32Array (x, y, z)
-  let curPos = null;        // Float32Array (x, y, z) -> uploaded to GPU aStarPos
-  let vel = null;           // Float32Array (vx, vy, vz)
-  let glidePos = null;      // Float32Array (x, y, z) -> free-gliding window coordinates
-  let glideSpeed = null;    // Float32Array (vx, vy, vz)
-  let entranceDelay = null; // Float32Array
-  let entranceDur = null;   // Float32Array
-  let sizeMult = null;      // Float32Array
-  let speedMult = null;     // Float32Array
-  let swirlMult = null;     // Float32Array
-  let phaseArr = null;      // Float32Array
-  let starStateAttr = null; // BufferAttribute vec2 (scale, alpha)
-  let starPosAttr = null;   // BufferAttribute vec3 (world position)
-  let starFxAttr = null;    // BufferAttribute vec2 (brightness, phase)
-
   let isDisposed = false;
   let rafId = null;
 
-  // Scroll tracking & impulse
-  let targetScroll = 0;
-  let smoothScroll = 0;
-  let manualScrollOverride = null;
+  let targetIntroProgress = 0;
+  let smoothIntroProgress = 0;
   let lastScrollY = window.scrollY || window.pageYOffset || 0;
   let pendingScrollDelta = 0;
 
-  // Pointer & left-click gravitational singularity
   let mouseNdcX = 0;
   let mouseNdcY = 0;
   let smoothPointerX = 0;
@@ -502,6 +680,7 @@ export function initGalaxyStarfield(options = {}) {
   let clickGravityPulse = 0;
   let gravityRipplePhase = 0;
   const cursorWorld = new THREE.Vector3(0, 0, 0);
+  const pointerVec = new THREE.Vector2(0, 0);
   const raycaster = new THREE.Raycaster();
   const interactionPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
 
@@ -524,34 +703,41 @@ export function initGalaxyStarfield(options = {}) {
   let preloaderObserver = null;
   let preloaderTimeout = null;
 
-  function computeScrollProgress() {
-    if (manualScrollOverride !== null) {
-      return clamp(manualScrollOverride, 0, 1);
-    }
-    if (scrollContainer) {
-      const rect = scrollContainer.getBoundingClientRect();
-      const maxScroll = Math.max(1, scrollContainer.offsetHeight - window.innerHeight);
-      return clamp(-rect.top / maxScroll, 0, 1);
-    }
-    const maxScroll = Math.max(
-      1,
-      document.documentElement.scrollHeight - window.innerHeight
-    );
-    return clamp((window.scrollY || window.pageYOffset || 0) / maxScroll, 0, 1);
+  // Compute normalized scroll across the VR intro runway (0.0 top -> 1.0 entering #home)
+  function computeIntroProgress() {
+    const sy = window.scrollY || window.pageYOffset || 0;
+    const runway = introStage
+      ? Math.max(window.innerHeight * 0.85, introStage.offsetHeight * 0.92)
+      : window.innerHeight * 0.95;
+    return clamp(sy / runway, 0, 1);
   }
 
-  function updateHeroScrollParallax(scrollY) {
+  function syncIntroUI(sy, progress) {
+    // Keep screen pure black + VR headset only at the very top (hide header/hud until scrolling into hero)
+    const inIntro = introStage ? progress < 0.56 : false;
+    document.body.classList.toggle('vr-intro-active', inIntro);
+
+    if (scrollCue) {
+      const ready = entranceElapsed >= entranceDuration * 0.78;
+      const cueVisible = ready && progress < 0.14;
+      scrollCue.classList.toggle('is-visible', cueVisible);
+    }
+
+    // Subtle 3D hero headline parallax once entering #home
     const heroIntroContainer = document.getElementById('hero-intro-container');
-    if (!heroIntroContainer || prefersReducedMotion) return;
     const heroSection = document.getElementById('home');
-    const heroH = heroSection ? Math.max(480, heroSection.offsetHeight) : window.innerHeight;
-    const p = clamp(scrollY / (heroH * 0.95), 0, 1);
-    const tiltX = p * 12;
-    const shiftZ = -p * 100;
-    const shiftY = p * 32;
-    const fade = clamp(1 - p * 0.92, 0.15, 1);
-    heroIntroContainer.style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, ${shiftZ.toFixed(1)}px) rotateX(${tiltX.toFixed(2)}deg)`;
-    heroIntroContainer.style.opacity = fade.toFixed(3);
+    if (heroIntroContainer && !prefersReducedMotion && heroSection) {
+      const rect = heroSection.getBoundingClientRect();
+      const heroH = Math.max(480, heroSection.offsetHeight);
+      // 0 while #home is at or entering top, rising to 1 as user scrolls past #home
+      const p = clamp(-rect.top / (heroH * 0.95), 0, 1);
+      const tiltX = p * 12;
+      const shiftZ = -p * 100;
+      const shiftY = p * 32;
+      const fade = clamp(1 - p * 0.92, 0.15, 1);
+      heroIntroContainer.style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, ${shiftZ.toFixed(1)}px) rotateX(${tiltX.toFixed(2)}deg)`;
+      heroIntroContainer.style.opacity = fade.toFixed(3);
+    }
   }
 
   function updateCursorNdc(clientX, clientY) {
@@ -563,8 +749,8 @@ export function initGalaxyStarfield(options = {}) {
     const sy = window.scrollY || window.pageYOffset || 0;
     pendingScrollDelta += sy - lastScrollY;
     lastScrollY = sy;
-    targetScroll = computeScrollProgress();
-    updateHeroScrollParallax(sy);
+    targetIntroProgress = computeIntroProgress();
+    syncIntroUI(sy, targetIntroProgress);
   }
 
   function handleMouseMove(e) {
@@ -611,7 +797,7 @@ export function initGalaxyStarfield(options = {}) {
     isLeftMouseDown = false;
   }
 
-  // Mobile Gyroscope setup (preserves original orientation parallax)
+  // Mobile Gyroscope setup
   function getScreenAngle() {
     if (window.screen && window.screen.orientation && typeof window.screen.orientation.angle === 'number') {
       return window.screen.orientation.angle;
@@ -692,7 +878,8 @@ export function initGalaxyStarfield(options = {}) {
     if (bloomPass) {
       bloomPass.resolution.set(width, height);
     }
-    updateHeroScrollParallax(window.scrollY || window.pageYOffset || 0);
+    targetIntroProgress = computeIntroProgress();
+    syncIntroUI(window.scrollY || 0, targetIntroProgress);
   }
 
   window.addEventListener('scroll', handleScroll, { passive: true });
@@ -706,17 +893,18 @@ export function initGalaxyStarfield(options = {}) {
   window.addEventListener('touchmove', handleTouchMove, { passive: true });
   window.addEventListener('touchend', handleTouchEnd, { passive: true });
 
-  targetScroll = computeScrollProgress();
-  smoothScroll = targetScroll;
-  updateHeroScrollParallax(lastScrollY);
+  // Sync initial scroll state (handles hash deep-links straight to #about, #project-space, etc.)
+  targetIntroProgress = computeIntroProgress();
+  smoothIntroProgress = targetIntroProgress;
+  syncIntroUI(lastScrollY, targetIntroProgress);
 
   function beginEntranceIfReady() {
     if (entranceStarted) return;
     entranceStarted = true;
-    entranceElapsed = prefersReducedMotion ? entranceDuration : 0;
+    entranceElapsed = prefersReducedMotion || targetIntroProgress > 0.35 ? entranceDuration : 0;
   }
 
-  if (!waitForPreloader || prefersReducedMotion) {
+  if (!waitForPreloader || prefersReducedMotion || targetIntroProgress > 0.35) {
     beginEntranceIfReady();
   } else {
     const preloader = document.getElementById('preloader');
@@ -747,222 +935,8 @@ export function initGalaxyStarfield(options = {}) {
     }
   }
 
-  // Visible world bounds helper for seamless window gliding
-  function getGlideBounds() {
-    const aspect = camera.aspect || 16 / 9;
-    const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * camera.position.z * 1.18;
-    const halfW = halfH * aspect * 1.14;
-    return { halfW, halfH, halfZ: 6.5 };
-  }
-
   // ---------------------------------------------------------------------------
-  // 4. BUILD SINGLE-DRAW INSTANCED STARFIELD (Galaxy + Deep-Space Glide Field)
-  // ---------------------------------------------------------------------------
-  function buildStarMesh(galaxyPositions) {
-    if (isDisposed || galaxyPositions.length === 0) return;
-
-    const ambientCount = isMobile() ? Math.floor(AMBIENT_GLIDE_STARS * 0.65) : AMBIENT_GLIDE_STARS;
-    const gCount = galaxyPositions.length;
-    starCount = gCount + ambientCount;
-
-    starGeometry = new THREE.IcosahedronGeometry(1, 1);
-
-    isAmbient = new Uint8Array(starCount);
-    basePos = new Float32Array(starCount * 3);
-    scatterDir = new Float32Array(starCount * 3);
-    curPos = new Float32Array(starCount * 3);
-    vel = new Float32Array(starCount * 3);
-    glidePos = new Float32Array(starCount * 3);
-    glideSpeed = new Float32Array(starCount * 3);
-
-    entranceDelay = new Float32Array(starCount);
-    entranceDur = new Float32Array(starCount);
-    sizeMult = new Float32Array(starCount);
-    speedMult = new Float32Array(starCount);
-    swirlMult = new Float32Array(starCount);
-    phaseArr = new Float32Array(starCount);
-
-    const stateArray = new Float32Array(starCount * 2);
-    const fxArray = new Float32Array(starCount * 2);
-
-    const { halfW, halfH, halfZ } = getGlideBounds();
-    const timeScale = entranceDuration / 3.5;
-    const jitter = new THREE.Vector3();
-    const outDir = new THREE.Vector3();
-
-    // Subtle right-hand shift on wide desktops so the galaxy shines brightly beside hero text
-    const heroOffsetX = window.innerWidth >= 1024 ? 2.4 : 0;
-
-    for (let i = 0; i < starCount; i++) {
-      const i3 = i * 3;
-      const i2 = i * 2;
-      const ambient = i >= gCount;
-      isAmbient[i] = ambient ? 1 : 0;
-
-      if (!ambient) {
-        const p = galaxyPositions[i];
-        const bx = p.x + heroOffsetX;
-        const by = p.y;
-        const bz = p.z;
-
-        basePos[i3] = bx;
-        basePos[i3 + 1] = by;
-        basePos[i3 + 2] = bz;
-
-        curPos[i3] = bx;
-        curPos[i3 + 1] = by;
-        curPos[i3 + 2] = bz;
-
-        // Precompute outward scatter vector: normalize(basePosition + randomJitter)
-        jitter.set(
-          (Math.random() - 0.5) * 4.5,
-          (Math.random() - 0.5) * 4.5,
-          (Math.random() - 0.5) * 4.5
-        );
-        outDir.set(p.x, p.y, p.z).add(jitter);
-        if (outDir.lengthSq() < 1e-4) {
-          outDir.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5);
-        }
-        outDir.normalize();
-
-        scatterDir[i3] = outDir.x;
-        scatterDir[i3 + 1] = outDir.y;
-        scatterDir[i3 + 2] = outDir.z;
-
-        // Stage 1: random staggered delay (0..2.5s) and duration (0.8..1.4s)
-        entranceDelay[i] = Math.random() * 2.5 * timeScale;
-        entranceDur[i] = (0.8 + Math.random() * 0.6) * timeScale;
-        sizeMult[i] = Math.random() < 0.13
-          ? 1.2 + Math.random() * 0.55
-          : 0.58 + Math.random() * 0.68;
-
-        speedMult[i] = 0.55 + Math.random() * 1.15;
-        swirlMult[i] = (Math.random() - 0.5) * 2.2;
-        phaseArr[i] = Math.random() * Math.PI * 2;
-
-        // Free-gliding coordinates initialized across window for seamless transition
-        glidePos[i3] = (Math.random() - 0.5) * halfW * 2;
-        glidePos[i3 + 1] = (Math.random() - 0.5) * halfH * 2;
-        glidePos[i3 + 2] = (Math.random() - 0.5) * halfZ * 2;
-
-        glideSpeed[i3] = (Math.random() - 0.5) * 0.45;
-        glideSpeed[i3 + 1] = 0.55 + Math.random() * 1.15; // gentle upward glide across window
-        glideSpeed[i3 + 2] = (Math.random() - 0.5) * 0.25;
-      } else {
-        // Ambient background stars gliding through the window right from page load
-        const gx = (Math.random() - 0.5) * halfW * 2;
-        const gy = (Math.random() - 0.5) * halfH * 2;
-        const gz = -2.5 - Math.random() * 9.5;
-
-        curPos[i3] = gx;
-        curPos[i3 + 1] = gy;
-        curPos[i3 + 2] = gz;
-        glidePos[i3] = gx;
-        glidePos[i3 + 1] = gy;
-        glidePos[i3 + 2] = gz;
-        basePos[i3] = gx;
-        basePos[i3 + 1] = gy;
-        basePos[i3 + 2] = gz;
-
-        glideSpeed[i3] = (Math.random() - 0.5) * 0.32;
-        glideSpeed[i3 + 1] = 0.45 + Math.random() * 0.95;
-        glideSpeed[i3 + 2] = 0;
-
-        entranceDelay[i] = 0;
-        entranceDur[i] = 0.6;
-        sizeMult[i] = 0.48 + Math.random() * 0.65;
-        speedMult[i] = 0.8 + Math.random() * 0.6;
-        swirlMult[i] = 0;
-        phaseArr[i] = Math.random() * Math.PI * 2;
-      }
-
-      stateArray[i2] = ambient ? sizeMult[i] : 0;
-      stateArray[i2 + 1] = ambient ? 0.68 : 0;
-      fxArray[i2] = 1.0;
-      fxArray[i2 + 1] = phaseArr[i];
-    }
-
-    starPosAttr = new THREE.InstancedBufferAttribute(curPos, 3);
-    starPosAttr.setUsage(THREE.DynamicDrawUsage);
-    starStateAttr = new THREE.InstancedBufferAttribute(stateArray, 2);
-    starStateAttr.setUsage(THREE.DynamicDrawUsage);
-    starFxAttr = new THREE.InstancedBufferAttribute(fxArray, 2);
-    starFxAttr.setUsage(THREE.DynamicDrawUsage);
-
-    starGeometry.setAttribute('aStarPos', starPosAttr);
-    starGeometry.setAttribute('aStarState', starStateAttr);
-    starGeometry.setAttribute('aStarFx', starFxAttr);
-
-    starMaterial = new THREE.ShaderMaterial({
-      vertexShader: STAR_VERTEX_SHADER,
-      fragmentShader: STAR_FRAGMENT_SHADER,
-      uniforms: {
-        uStarScale: { value: starScale },
-        uGlowIntensity: { value: glowIntensity },
-      },
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      toneMapped: false,
-    });
-
-    starMesh = new THREE.InstancedMesh(starGeometry, starMaterial, starCount);
-    starMesh.frustumCulled = false;
-
-    const identity = new THREE.Matrix4();
-    const color = new THREE.Color();
-    const paletteColors = palette.map((hex) => new THREE.Color(hex));
-
-    for (let i = 0; i < starCount; i++) {
-      starMesh.setMatrixAt(i, identity);
-      color.copy(paletteColors[Math.floor(Math.random() * paletteColors.length)]);
-      starMesh.setColorAt(i, color);
-    }
-
-    starMesh.instanceMatrix.needsUpdate = true;
-    if (starMesh.instanceColor) {
-      starMesh.instanceColor.needsUpdate = true;
-    }
-
-    scene.add(starMesh);
-  }
-
-  // ---------------------------------------------------------------------------
-  // 5. LOAD `/galaxy_stars.glb` (with graceful empty/missing fallback)
-  // ---------------------------------------------------------------------------
-  async function loadVertexCloud() {
-    try {
-      const gltf = await loadGLB(gltfLoader, modelUrl);
-      if (isDisposed) return;
-
-      const extracted = extractVerticesFromScene(gltf.scene);
-      if (extracted.length > 0) {
-        buildStarMesh(normalizePositions(extracted, TARGET_MODEL_RADIUS));
-        return;
-      }
-
-      console.warn(
-        `[GalaxyStarfield] Loaded "${modelUrl}" but found 0 mesh/point vertices (empty node only). ` +
-          'Re-export the vertex cloud from Blender with realized mesh vertices/loose points. ' +
-          `Using procedural spiral galaxy fallback (${PROCEDURAL_FALLBACK_COUNT} stars) + gliding starfield.`
-      );
-    } catch {
-      if (isDisposed) return;
-      console.warn(
-        `[GalaxyStarfield] Could not load "${modelUrl}". ` +
-          `Using procedural spiral galaxy fallback (${PROCEDURAL_FALLBACK_COUNT} stars) + gliding starfield.`
-      );
-    }
-
-    if (!isDisposed) {
-      buildStarMesh(generateFallbackGalaxy(PROCEDURAL_FALLBACK_COUNT));
-    }
-  }
-
-  loadVertexCloud();
-
-  // ---------------------------------------------------------------------------
-  // 6. MAIN ANIMATION LOOP (Stage 1 -> Scatter -> Glide + Gravity Well)
+  // 4. MAIN ANIMATION LOOP
   // ---------------------------------------------------------------------------
   function animate(now) {
     if (isDisposed) return;
@@ -972,13 +946,13 @@ export function initGalaxyStarfield(options = {}) {
     prevTimestamp = now;
     totalTime += dt;
 
-    if (entranceStarted && entranceElapsed < entranceDuration + 2.0) {
+    if (entranceStarted && entranceElapsed < entranceDuration + 1.5) {
       entranceElapsed += dt;
     }
 
-    // Frame-rate compensated damping
     const damp = 1.0 - Math.pow(1.0 - clamp(scrollDamping, 0.01, 0.99), dt * 60);
-    smoothScroll += (targetScroll - smoothScroll) * damp;
+    smoothIntroProgress += (targetIntroProgress - smoothIntroProgress) * damp;
+    syncIntroUI(window.scrollY || 0, targetIntroProgress);
 
     smoothPointerX += (mouseNdcX - smoothPointerX) * damp;
     smoothPointerY += (mouseNdcY - smoothPointerY) * damp;
@@ -987,11 +961,10 @@ export function initGalaxyStarfield(options = {}) {
     smoothGyroX = lerp(smoothGyroX, gyroNormX, gyroLerp * 0.45);
     smoothGyroY = lerp(smoothGyroY, gyroNormY, gyroLerp * 0.45);
 
-    // Subtle scroll-velocity impulse (preserved from old starfield)
-    const scrollImpulse = clamp(pendingScrollDelta, -120, 120) * 0.016;
+    const scrollImpulse = clamp(pendingScrollDelta, -120, 120) * 0.022;
     pendingScrollDelta = 0;
 
-    // Gravitational pull intensity & expanding ripple animation
+    // Gravitational pull & ripple ring animation
     if (!isLeftMouseDown && clickGravityPulse > 0) {
       clickGravityPulse = Math.max(0, clickGravityPulse - dt * 1.4);
     }
@@ -1001,213 +974,191 @@ export function initGalaxyStarfield(options = {}) {
       gravityRipplePhase = (gravityRipplePhase + dt * 1.65) % 1.0;
     }
 
-    // Subtle camera parallax matching cursor & gyro
-    camera.position.x = smoothPointerX * 0.55 + (gyroActive ? smoothGyroX * 0.85 : 0);
-    camera.position.y = 0.25 + smoothPointerY * 0.35 + (gyroActive ? smoothGyroY * 0.6 : 0);
+    // Gentle camera parallax
+    camera.position.x = smoothPointerX * 0.48 + (gyroActive ? smoothGyroX * 0.72 : 0);
+    camera.position.y = 0.55 + smoothPointerY * 0.34 + (gyroActive ? smoothGyroY * 0.5 : 0);
     camera.lookAt(0, 0, 0);
 
     // Project cursor onto z=0 plane for 3D gravitational singularity
-    raycaster.setFromCamera({ x: mouseNdcX, y: mouseNdcY }, camera);
+    pointerVec.set(mouseNdcX, mouseNdcY);
+    raycaster.setFromCamera(pointerVec, camera);
     raycaster.ray.intersectPlane(interactionPlane, cursorWorld);
 
-    rippleMesh.position.set(cursorWorld.x, cursorWorld.y, 0.2);
+    rippleMesh.position.set(cursorWorld.x, cursorWorld.y, 0.25);
     rippleMat.uniforms.uIntensity.value = gravityActive ? gravityIntensity : 0;
     rippleMat.uniforms.uRipple.value = gravityRipplePhase;
 
-    if (starMesh && starPosAttr && starStateAttr && starFxAttr) {
-      const { halfW, halfH, halfZ } = getGlideBounds();
+    const { halfW, halfH, halfZ } = getDriftBounds();
 
-      // Scatter phase ramps up cleanly from scroll 0 -> 0.28
-      const scatterPhase = smoothstep(0.0, 0.28, smoothScroll);
-      // Free-gliding window blend ramps in smoothly after scatter (scroll 0.20 -> 0.58)
-      const glideBlend = smoothstep(0.20, 0.58, smoothScroll);
+    // Scatter outward as intro scroll goes 0.0 -> 0.72
+    const scatterPhase = smoothstep(0.0, 0.72, smoothIntroProgress);
+    // Smoothly transition scattered particles into visible continuously drifting background stars (0.42 -> 1.0)
+    const driftBlend = smoothstep(0.42, 1.0, smoothIntroProgress);
 
-      // Gentle galactic idle rotation around its center when assembled
-      const heroOffsetX = window.innerWidth >= 1024 ? 2.4 : 0;
-      const galRotY = prefersReducedMotion ? 0 : totalTime * 0.055 + smoothPointerX * 0.14;
-      const galRotX = prefersReducedMotion ? 0 : -smoothPointerY * 0.09;
-      const cosY = Math.cos(galRotY);
-      const sinY = Math.sin(galRotY);
-      const cosX = Math.cos(galRotX);
-      const sinX = Math.sin(galRotX);
+    // Slow, elegant 3D showcase rotation so visor, nose bridge, dual lenses & straps shine
+    const rotY = prefersReducedMotion
+      ? 0.24
+      : Math.sin(totalTime * 0.36) * 0.52 + smoothPointerX * 0.32;
+    const rotX = prefersReducedMotion
+      ? 0.06
+      : 0.06 + Math.cos(totalTime * 0.27) * 0.11 - smoothPointerY * 0.18;
+    const cosY = Math.cos(rotY);
+    const sinY = Math.sin(rotY);
+    const cosX = Math.cos(rotX);
+    const sinX = Math.sin(rotX);
 
-      const states = starStateAttr.array;
-      const fxs = starFxAttr.array;
-      const springRelax = 1.0 - Math.exp(-6.2 * dt);
+    const states = starStateAttr.array;
+    const fxs = starFxAttr.array;
+    const springRelax = 1.0 - Math.exp(-6.2 * dt);
 
-      for (let i = 0; i < starCount; i++) {
-        const i3 = i * 3;
-        const i2 = i * 2;
-        const ambient = isAmbient[i] === 1;
-        const phase = phaseArr[i];
-        const spd = speedMult[i];
+    for (let i = 0; i < starCount; i++) {
+      const i3 = i * 3;
+      const i2 = i * 2;
+      const phase = phaseArr[i];
+      const spd = speedMult[i];
 
-        // Advance continuous gliding coordinates (used by ambient stars always &
-        // galaxy stars once scattered past the hero section)
-        if (!prefersReducedMotion) {
-          glidePos[i3] += (glideSpeed[i3] + Math.sin(totalTime * 0.35 + phase) * 0.18) * dt;
-          glidePos[i3 + 1] += glideSpeed[i3 + 1] * dt;
-          glidePos[i3 + 2] += glideSpeed[i3 + 2] * dt;
-        }
-        if (scrollImpulse !== 0) {
-          const depthFactor = clamp(0.65 + (glidePos[i3 + 2] + halfZ) / (halfZ * 2) * 0.6, 0.35, 1.3);
-          glidePos[i3 + 1] += scrollImpulse * depthFactor;
-        }
-        if (gyroActive) {
-          glidePos[i3] += smoothGyroX * 2.2 * dt;
-          glidePos[i3 + 1] += smoothGyroY * 1.6 * dt;
-        }
+      // Continuously advance visible background drift coordinates
+      if (!prefersReducedMotion) {
+        driftPos[i3] += (driftVel[i3] + Math.sin(totalTime * 0.55 + phase) * 0.28) * dt;
+        driftPos[i3 + 1] += driftVel[i3 + 1] * dt;
+        driftPos[i3 + 2] += driftVel[i3 + 2] * dt;
+      }
+      if (scrollImpulse !== 0) {
+        const depthFactor = clamp(0.65 + (driftPos[i3 + 2] + halfZ) / (halfZ * 2) * 0.65, 0.35, 1.35);
+        driftPos[i3 + 1] += scrollImpulse * depthFactor;
+      }
+      if (gyroActive) {
+        driftPos[i3] += smoothGyroX * 2.4 * dt;
+        driftPos[i3 + 1] += smoothGyroY * 1.8 * dt;
+      }
 
-        // Seamless wraparound across the viewport window
-        if (glidePos[i3] < -halfW) glidePos[i3] += halfW * 2;
-        else if (glidePos[i3] > halfW) glidePos[i3] -= halfW * 2;
-        if (glidePos[i3 + 1] < -halfH) glidePos[i3 + 1] += halfH * 2;
-        else if (glidePos[i3 + 1] > halfH) glidePos[i3 + 1] -= halfH * 2;
-        if (glidePos[i3 + 2] < -halfZ) glidePos[i3 + 2] += halfZ * 2;
-        else if (glidePos[i3 + 2] > halfZ) glidePos[i3 + 2] -= halfZ * 2;
+      // Seamless viewport wraparound for drifting stars
+      if (driftPos[i3] < -halfW) driftPos[i3] += halfW * 2;
+      else if (driftPos[i3] > halfW) driftPos[i3] -= halfW * 2;
+      if (driftPos[i3 + 1] < -halfH) driftPos[i3 + 1] += halfH * 2;
+      else if (driftPos[i3 + 1] > halfH) driftPos[i3 + 1] -= halfH * 2;
+      if (driftPos[i3 + 2] < -halfZ - 1.5) driftPos[i3 + 2] += halfZ * 2;
+      else if (driftPos[i3 + 2] > halfZ - 1.5) driftPos[i3 + 2] -= halfZ * 2;
 
-        let targetX;
-        let targetY;
-        let targetZ;
-        let alpha;
-        let finalSize;
-        let brightness;
+      // ---- Stage 1: Random staggered appearance across VR headset faces ----
+      const rawEnt = clamp((entranceElapsed - entranceDelay[i]) / Math.max(0.001, entranceDur[i]), 0, 1);
+      const entrance = 1.0 - Math.pow(1.0 - rawEnt, 3.0);
 
-        if (ambient) {
-          targetX = glidePos[i3];
-          targetY = glidePos[i3 + 1];
-          targetZ = glidePos[i3 + 2];
-          const twinkle = prefersReducedMotion ? 1.0 : 0.85 + 0.15 * Math.sin(totalTime * 1.3 + phase);
-          alpha = 0.65;
-          finalSize = sizeMult[i] * (0.94 + 0.06 * twinkle);
-          brightness = twinkle * 0.92;
+      // Base VR headset point
+      const bx = basePos[i3];
+      const by = basePos[i3 + 1];
+      const bz = basePos[i3 + 2];
+
+      // ---- Stage 2: Outward scatter in random 3D directions with swirl & curl ----
+      const swirlAngle = scatterPhase * swirlMult[i] * 0.68 * (prefersReducedMotion ? 0.25 : 1.0);
+      const cs = Math.cos(swirlAngle);
+      const sn = Math.sin(swirlAngle);
+      const sx0 = bx * cs - bz * sn;
+      const sz0 = bx * sn + bz * cs;
+
+      const turbAmp = prefersReducedMotion ? 0 : scatterPhase * 0.85;
+      const ex = sx0 + scatterDir[i3] * (scatterPhase * scatterDistance * spd) + Math.sin(by * 0.65 + totalTime * 0.6 + phase) * turbAmp;
+      const ey = by + scatterDir[i3 + 1] * (scatterPhase * scatterDistance * spd) + Math.cos(bz * 0.65 + totalTime * 0.52 + phase * 1.3) * turbAmp;
+      const ez = sz0 + scatterDir[i3 + 2] * (scatterPhase * scatterDistance * spd) + Math.sin(bx * 0.65 + totalTime * 0.58 + phase * 0.7) * turbAmp;
+
+      // Apply VR showcase rotation
+      const rx = ex * cosY + ez * sinY;
+      const rz1 = -ex * sinY + ez * cosY;
+      const ry = ey * cosX - rz1 * sinX;
+      const rz = ey * sinX + rz1 * cosX;
+
+      // Smoothly morph from scattered VR headset -> clearly visible drifting stars
+      const targetX = lerp(rx, driftPos[i3], driftBlend);
+      const targetY = lerp(ry, driftPos[i3 + 1], driftBlend);
+      const targetZ = lerp(rz, driftPos[i3 + 2], driftBlend);
+
+      // Subtle living twinkle + size shift from crisp VR vertices -> glowing drifting stars
+      const twinkle = prefersReducedMotion
+        ? 1.0
+        : 0.86 + 0.14 * Math.sin(totalTime * (1.2 + spd * 0.9) + phase);
+      const modeScale = lerp(1.0, DRIFT_SCALE_MULT, driftBlend);
+      const finalSize = sizeMult[i] * entrance * modeScale * (0.94 + 0.06 * twinkle);
+      const alpha = entrance * lerp(1.0, 0.76, driftBlend);
+      const brightness = twinkle * (1.0 + scatterPhase * 0.18);
+
+      // ---- Gravitational Pull (Left-Click / Touch-Hold) ----
+      let px = curPos[i3];
+      let py = curPos[i3 + 1];
+      let pz = curPos[i3 + 2];
+      let vx = vel[i3];
+      let vy = vel[i3 + 1];
+      let vz = vel[i3 + 2];
+
+      if (gravityActive) {
+        const dx = cursorWorld.x - px;
+        const dy = cursorWorld.y - py;
+        const dz = -pz * 0.4;
+        const dist = Math.hypot(dx, dy) || 0.001;
+        const invDist = 1.0 / dist;
+
+        const force = gravityIntensity * (22.0 + 95.0 / (dist + 1.3));
+        const dirX = dx * invDist;
+        const dirY = dy * invDist;
+        const tangX = -dirY;
+        const tangY = dirX;
+
+        const weight = 0.65 + (i % 5) * 0.12;
+        vx += (dirX * force + tangX * force * 0.36) * dt * weight;
+        vy += (dirY * force + tangY * force * 0.36) * dt * weight;
+        vz += dz * force * 0.18 * dt;
+
+        if (dist < 1.25) {
+          vx *= 0.88;
+          vy *= 0.88;
+          vz *= 0.88;
         } else {
-          // ---- Stage 1: Staggered Initial Entrance ----
-          const rawEnt = clamp((entranceElapsed - entranceDelay[i]) / Math.max(0.001, entranceDur[i]), 0, 1);
-          const entrance = 1.0 - Math.pow(1.0 - rawEnt, 3.0);
-
-          // Rotate galaxy locally around its center (preserves exact .glb shape at scroll=0)
-          const lx = basePos[i3] - heroOffsetX;
-          const ly = basePos[i3 + 1];
-          const lz = basePos[i3 + 2];
-
-          // Stage 2: Scroll-driven helical swirl + outward scatter vector
-          const swirlAngle = scatterPhase * swirlMult[i] * 0.72 * (prefersReducedMotion ? 0.25 : 1.0);
-          const cs = Math.cos(swirlAngle);
-          const sn = Math.sin(swirlAngle);
-          const slx = lx * cs - lz * sn;
-          const slz = lx * sn + lz * cs;
-
-          // Subtle curl/turbulence drift scaled by scatter progress
-          const turbAmp = prefersReducedMotion ? 0 : scatterPhase * 0.75;
-          const tx = slx + scatterDir[i3] * (scatterPhase * scatterDistance * spd) + Math.sin(ly * 0.55 + totalTime * 0.45 + phase) * turbAmp;
-          const ty = ly + scatterDir[i3 + 1] * (scatterPhase * scatterDistance * spd) + Math.cos(lz * 0.55 + totalTime * 0.38 + phase * 1.3) * turbAmp;
-          const tz = slz + scatterDir[i3 + 2] * (scatterPhase * scatterDistance * spd) + Math.sin(lx * 0.55 + totalTime * 0.42 + phase * 0.7) * turbAmp;
-
-          // Apply gentle idle galaxy tilt (fades out as stars transition to free-glide)
-          const rx = tx * cosY + tz * sinY;
-          const rz1 = -tx * sinY + tz * cosY;
-          const ry = ty * cosX - rz1 * sinX;
-          const rz = ty * sinX + rz1 * cosX;
-
-          const gx = rx + heroOffsetX;
-          const gy = ry;
-          const gz = rz;
-
-          // Blend smoothly from galaxy scatter -> continuous window-gliding stars
-          targetX = lerp(gx, glidePos[i3], glideBlend);
-          targetY = lerp(gy, glidePos[i3 + 1], glideBlend);
-          targetZ = lerp(gz, glidePos[i3 + 2], glideBlend);
-
-          const twinkle = prefersReducedMotion ? 1.0 : 0.88 + 0.12 * Math.sin(totalTime * (1.1 + spd * 0.8) + phase);
-          const scatterScale = 1.0 + scatterPhase * (0.28 * Math.sin(phase * 3.0) + 0.14);
-          finalSize = sizeMult[i] * entrance * scatterScale * lerp(1.0, 0.88, glideBlend) * (0.94 + 0.06 * twinkle);
-          alpha = entrance * lerp(1.0, 0.78, glideBlend);
-          brightness = twinkle * (1.0 + scatterPhase * 0.25 * (0.5 + 0.5 * Math.cos(phase * 2.0 + totalTime * 0.7)));
+          vx *= 0.965;
+          vy *= 0.965;
+          vz *= 0.96;
         }
 
-        // ---- Interactive Gravity Well (Left-Click / Touch-Hold) ----
-        let px = curPos[i3];
-        let py = curPos[i3 + 1];
-        let pz = curPos[i3 + 2];
-        let vx = vel[i3];
-        let vy = vel[i3 + 1];
-        let vz = vel[i3 + 2];
-
-        if (gravityActive) {
-          const dx = cursorWorld.x - px;
-          const dy = cursorWorld.y - py;
-          const dz = -pz * 0.4;
-          const dist = Math.hypot(dx, dy) || 0.001;
-          const invDist = 1.0 / dist;
-
-          // Swirling black-hole accretion force (matches old vr-hologram-hero.js feel)
-          const force = gravityIntensity * (22.0 + 95.0 / (dist + 1.4));
-          const dirX = dx * invDist;
-          const dirY = dy * invDist;
-          const tangX = -dirY;
-          const tangY = dirX;
-
-          const weight = 0.65 + (i % 5) * 0.12;
-          vx += (dirX * force + tangX * force * 0.36) * dt * weight;
-          vy += (dirY * force + tangY * force * 0.36) * dt * weight;
-          vz += dz * force * 0.18 * dt;
-
-          // Gentle damping inside singularity core so stars orbit cleanly
-          if (dist < 1.35) {
-            vx *= 0.88;
-            vy *= 0.88;
-            vz *= 0.88;
-          } else {
-            vx *= 0.965;
-            vy *= 0.965;
-            vz *= 0.96;
-          }
-
+        px += vx * dt;
+        py += vy * dt;
+        pz += vz * dt;
+      } else {
+        if (Math.abs(vx) > 0.001 || Math.abs(vy) > 0.001 || Math.abs(vz) > 0.001) {
           px += vx * dt;
           py += vy * dt;
           pz += vz * dt;
-        } else {
-          // Smoothly glide back to galaxy target (or free-glide stream) after release
-          if (Math.abs(vx) > 0.001 || Math.abs(vy) > 0.001 || Math.abs(vz) > 0.001) {
-            px += vx * dt;
-            py += vy * dt;
-            pz += vz * dt;
-            vx *= Math.exp(-5.0 * dt);
-            vy *= Math.exp(-5.0 * dt);
-            vz *= Math.exp(-5.0 * dt);
-          }
-
-          // When gliding across window, snap across wraparound seam instead of streaking across screen
-          if (ambient || glideBlend > 0.85) {
-            if (Math.abs(targetX - px) > halfW || Math.abs(targetY - py) > halfH) {
-              px = targetX;
-              py = targetY;
-              pz = targetZ;
-            }
-          }
-
-          px = lerp(px, targetX, springRelax);
-          py = lerp(py, targetY, springRelax);
-          pz = lerp(pz, targetZ, springRelax);
+          vx *= Math.exp(-5.0 * dt);
+          vy *= Math.exp(-5.0 * dt);
+          vz *= Math.exp(-5.0 * dt);
         }
 
-        curPos[i3] = px;
-        curPos[i3 + 1] = py;
-        curPos[i3 + 2] = pz;
-        vel[i3] = vx;
-        vel[i3 + 1] = vy;
-        vel[i3 + 2] = vz;
+        // Snap cleanly across wraparound edge when drifting so stars never streak backward
+        if (driftBlend > 0.72) {
+          if (Math.abs(targetX - px) > halfW || Math.abs(targetY - py) > halfH) {
+            px = targetX;
+            py = targetY;
+            pz = targetZ;
+          }
+        }
 
-        states[i2] = finalSize;
-        states[i2 + 1] = alpha;
-        fxs[i2] = brightness;
+        px = lerp(px, targetX, springRelax);
+        py = lerp(py, targetY, springRelax);
+        pz = lerp(pz, targetZ, springRelax);
       }
 
-      starPosAttr.needsUpdate = true;
-      starStateAttr.needsUpdate = true;
-      starFxAttr.needsUpdate = true;
+      curPos[i3] = px;
+      curPos[i3 + 1] = py;
+      curPos[i3 + 2] = pz;
+      vel[i3] = vx;
+      vel[i3 + 1] = vy;
+      vel[i3 + 2] = vz;
+
+      states[i2] = finalSize;
+      states[i2 + 1] = alpha;
+      fxs[i2] = brightness;
     }
+
+    starPosAttr.needsUpdate = true;
+    starStateAttr.needsUpdate = true;
+    starFxAttr.needsUpdate = true;
 
     if (composer) {
       composer.render();
@@ -1219,26 +1170,23 @@ export function initGalaxyStarfield(options = {}) {
   rafId = requestAnimationFrame(animate);
 
   // ---------------------------------------------------------------------------
-  // 7. PUBLIC API & COMPLETE RESOURCE DISPOSAL
+  // 5. PUBLIC API & COMPLETE RESOURCE DISPOSAL
   // ---------------------------------------------------------------------------
   return {
     restartEntrance() {
       entranceStarted = true;
       entranceElapsed = 0;
     },
-    setScrollProgress(progress) {
-      manualScrollOverride = progress === null ? null : clamp(progress, 0, 1);
-      targetScroll = computeScrollProgress();
-    },
     dispose() {
       if (isDisposed) return;
       isDisposed = true;
+
+      document.body.classList.remove('vr-intro-active');
 
       if (rafId !== null) {
         cancelAnimationFrame(rafId);
         rafId = null;
       }
-
       if (preloaderObserver) {
         preloaderObserver.disconnect();
         preloaderObserver = null;
@@ -1263,35 +1211,21 @@ export function initGalaxyStarfield(options = {}) {
         gyroListenerAttached = false;
       }
 
-      if (starMesh) {
-        scene.remove(starMesh);
-        starMesh.dispose?.();
-        starMesh = null;
-      }
-      if (starGeometry) {
-        starGeometry.dispose();
-        starGeometry = null;
-      }
-      if (starMaterial) {
-        starMaterial.dispose();
-        starMaterial = null;
-      }
+      scene.remove(starMesh);
+      starMesh.dispose?.();
+      starGeometry.dispose();
+      starMaterial.dispose();
+
       scene.remove(rippleMesh);
       rippleGeo.dispose();
       rippleMat.dispose();
 
-      if (bloomPass) {
-        bloomPass.dispose?.();
-        bloomPass = null;
-      }
+      if (bloomPass) bloomPass.dispose?.();
       if (composer) {
         composer.renderTarget1?.dispose();
         composer.renderTarget2?.dispose();
         composer.dispose?.();
-        composer = null;
       }
-
-      dracoLoader.dispose();
       renderer.dispose();
     },
   };

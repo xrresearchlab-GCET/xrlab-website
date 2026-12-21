@@ -742,6 +742,65 @@ button {
   display: block;
 }
 
+/* Stage 1 VR Headset Intro Runway (Pure black void -> scroll to scatter into hero) */
+.vr-intro-stage {
+  position: relative;
+  width: 100%;
+  height: 120vh;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.vr-scroll-cue {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(22px, 4vh, 42px);
+  transform: translate3d(-50%, 10px, 0);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 6;
+  transition: opacity 0.6s var(--cin-ease), transform 0.6s var(--cin-ease);
+}
+
+.vr-scroll-cue.is-visible {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0);
+}
+
+.vr-scroll-cue svg {
+  animation: vrCueFloat 1.8s ease-in-out infinite;
+}
+
+@keyframes vrCueFloat {
+  0%, 100% { transform: translateY(0); opacity: 0.65; }
+  50% { transform: translateY(5px); opacity: 1; }
+}
+
+/* Keep screen pure black with VR headset only until user scrolls into hero */
+body.vr-intro-active .cin-header {
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+}
+
+body.vr-intro-active .noomo-scroll-hud {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.noomo-scroll-hud {
+  transition: opacity 0.55s var(--cin-ease);
+}
+
 .cin-intro-section {
   position: relative;
   z-index: 5;
