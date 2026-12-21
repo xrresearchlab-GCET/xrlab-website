@@ -1,7 +1,7 @@
 /**
  * Real-Time 3D Interactive Galaxy Starfield (Three.js ES Module)
  * -----------------------------------------------------------------------------
- * Loads a vertex-cloud `.glb` asset (`/models/galaxy_stars.glb`, with Draco
+ * Loads a vertex-cloud `.glb` asset (`/galaxy_stars.glb`, with Draco
  * compression support) and renders every vertex as a glowing 3D star sphere
  * in a single `THREE.InstancedMesh` draw call using a custom additive
  * inner-core + outer-halo `ShaderMaterial` and subtle `UnrealBloomPass`.
@@ -39,8 +39,8 @@ export const SCATTER_DISTANCE = 18.0;     // Maximum outward scatter distance at
 export const SCROLL_DAMPING = 0.08;       // Scroll interpolation damping factor (0..1 per 60fps frame)
 
 // Asset & Scene Tuning
-const MODEL_URL = '/models/galaxy_stars.glb';
-const FALLBACK_MODEL_URL = '/galaxy_stars.glb';
+const MODEL_URL = '/galaxy_stars.glb';
+const FALLBACK_MODEL_URL = null;
 const DRACO_DECODER_PATH = 'https://www.gstatic.com/draco/versioned/decoders/1.5.7/';
 const TARGET_MODEL_RADIUS = 7.5;          // Normalized bounding radius for loaded .glb galaxies
 const MAX_STARS = 3000;                   // Upper cap to keep single-draw performance silky
@@ -298,7 +298,7 @@ function normalizePositions(positions, targetRadius = TARGET_MODEL_RADIUS) {
 
 /**
  * Generates a realistic 3D barred/spiral galaxy vertex cloud (~2,200 stars)
- * as a graceful fallback if `/models/galaxy_stars.glb` is missing or empty.
+ * as a graceful fallback if `/galaxy_stars.glb` is missing or empty.
  */
 function generateFallbackGalaxy(count = PROCEDURAL_FALLBACK_COUNT) {
   const positions = [];
@@ -711,7 +711,7 @@ export function initGalaxyStarfield(options = {}) {
   }
 
   // ---------------------------------------------------------------------------
-  // 5. LOAD `/models/galaxy_stars.glb` (with graceful empty/missing fallback)
+  // 5. LOAD `/galaxy_stars.glb` (with graceful empty/missing fallback)
   // ---------------------------------------------------------------------------
   async function loadVertexCloud() {
     const candidateUrls = [modelUrl];
