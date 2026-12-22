@@ -505,7 +505,7 @@ export function initGalaxyStarfield(options = {}) {
   }
 
   // Small crisp circular gravity indicator ring
-  const rippleGeo = new THREE.PlaneGeometry(1.75, 1.75);
+  const rippleGeo = new THREE.PlaneGeometry(1.15, 1.15);
   const rippleMat = new THREE.ShaderMaterial({
     vertexShader: RIPPLE_VERTEX_SHADER,
     fragmentShader: RIPPLE_FRAGMENT_SHADER,
@@ -992,18 +992,18 @@ export function initGalaxyStarfield(options = {}) {
 
     const { halfW, halfH, halfZ } = getDriftBounds();
 
-    // Scatter outward as intro scroll goes 0.0 -> 0.72
-    const scatterPhase = smoothstep(0.0, 0.72, smoothIntroProgress);
-    // Smoothly transition scattered particles into visible continuously drifting background stars (0.42 -> 1.0)
-    const driftBlend = smoothstep(0.42, 1.0, smoothIntroProgress);
+    // Scatter outward cleanly as intro scroll goes 0.0 -> 0.58
+    const scatterPhase = smoothstep(0.0, 0.58, smoothIntroProgress);
+    // Fully transition into spacious, visibly drifting background stars as hero arrives (0.30 -> 0.85)
+    const driftBlend = smoothstep(0.30, 0.85, smoothIntroProgress);
 
-    // Slow, elegant 3D showcase rotation so visor, nose bridge, dual lenses & straps shine
+    // Gentle front-3/4 showcase rotation so visor, nose bridge & dual lenses stay unmistakable
     const rotY = prefersReducedMotion
-      ? 0.24
-      : Math.sin(totalTime * 0.36) * 0.52 + smoothPointerX * 0.32;
+      ? 0.20
+      : Math.sin(totalTime * 0.36) * 0.42 + smoothPointerX * 0.28;
     const rotX = prefersReducedMotion
       ? 0.06
-      : 0.06 + Math.cos(totalTime * 0.27) * 0.11 - smoothPointerY * 0.18;
+      : 0.06 + Math.cos(totalTime * 0.27) * 0.09 - smoothPointerY * 0.14;
     const cosY = Math.cos(rotY);
     const sinY = Math.sin(rotY);
     const cosX = Math.cos(rotX);
@@ -1086,7 +1086,7 @@ export function initGalaxyStarfield(options = {}) {
       const alpha = entrance * lerp(1.0, 0.72, driftBlend) * driftKeep;
       let brightness = twinkle * (1.0 + scatterPhase * 0.14);
 
-      // ---- Gravitational Pull (Left-Click / Touch-Hold) ----
+      // ---- Galaxy-Physics Gravitational Well (Left-Click / Touch-Hold) ----
       let px = curPos[i3];
       let py = curPos[i3 + 1];
       let pz = curPos[i3 + 2];
@@ -1094,48 +1094,60 @@ export function initGalaxyStarfield(options = {}) {
       let vy = vel[i3 + 1];
       let vz = vel[i3 + 2];
 
-      if (gravityActive && driftKeep > 0.05) {
-        const dx = cursorWorld.x - px;
-        const dy = cursorWorld.y - py;
-        const dz = -pz * 0.4;
-        const dist = Math.hypot(dx, dy) || 0.001;
-        const invDist = 1.0 / dist;
+      const PULL_RADIUS = 5.4;
+      const dx = cursorWorld.x - px;
+      const dy = cursorWorld.y - py;
+      const dz = -pz * 0.35;
+      const dist = Math.hypot(dx, dy) || 0.001;
 
+      if (gravityActive && driftKeep > 0.05 && dist < PULL_RADIUS) {
+        const invDist = 1.0 / dist;
         const dirX = dx * invDist;
         const dirY = dy * invDist;
         const tangX = -dirY;
         const tangY = dirX;
 
-        const weight = 0.65 + (i % 5) * 0.12;
-        const orbitR = 0.62;
+        // Smooth finite falloff so only nearby stars curve in — outer stars keep drifting naturally
+        const normDist = dist / PULL_RADIUS;
+        const falloff = (1.0 - normDist) * (1.0 - normDist);
+        const softening = 1.2;
+        const radialG = gravityIntensity * falloff * (26.0 / (dist * dist + softening * softening));
 
-        if (dist > orbitR) {
-          const force = gravityIntensity * (16.0 + 48.0 / (dist + 1.4));
-          vx += (dirX * force + tangX * force * 0.42) * dt * weight;
-          vy += (dirY * force + tangY * force * 0.42) * dt * weight;
-          vz += dz * force * 0.14 * dt;
-          vx *= 0.955;
-          vy *= 0.955;
-          vz *= 0.95;
-        } else {
-          // Soft outward repulsion + clean swirl keeps stars in a ring instead of a bright white blob
-          const push = gravityIntensity * (orbitR - dist) * 28.0;
-          const swirl = gravityIntensity * 14.0;
-          vx += (-dirX * push + tangX * swirl) * dt * weight;
-          vy += (-dirY * push + tangY * swirl) * dt * weight;
-          vz += dz * 2.0 * dt;
-          vx *= 0.88;
-          vy *= 0.88;
-          vz *= 0.88;
+        // Organic per-star orbital speed variance (creates natural galaxy spiral arms, never a tube/ring)
+        const orbitFactor = 0.55 + (i % 7) * 0.09;
+        const swirlG = gravityIntensity * falloff * (11.5 / (dist + 1.1)) * orbitFactor;
+        const weight = 0.72 + (i % 5) * 0.11;
+
+        vx += (dirX * radialG + tangX * swirlG) * dt * weight;
+        vy += (dirY * radialG + tangY * swirlG) * dt * weight;
+        vz += dz * falloff * gravityIntensity * 1.4 * dt;
+
+        // Soft velocity cap prevents fast horizontal streaks/cylinders
+        const maxSpeed = 4.2;
+        const speedSq = vx * vx + vy * vy + vz * vz;
+        if (speedSq > maxSpeed * maxSpeed) {
+          const s = maxSpeed / Math.sqrt(speedSq);
+          vx *= s;
+          vy *= s;
+          vz *= s;
         }
 
-        // Prevent additive HDR blowout when many stars swirl tightly near the cursor
-        const proxFade = clamp(0.24 + (dist / 2.2) * 0.76, 0.24, 1.0);
-        brightness *= lerp(1.0, proxFade, gravityIntensity);
+        // Gentle cosmic drag + subtle tether to target so stars stay spread organically like a galaxy
+        const drag = Math.exp(-2.1 * dt);
+        vx *= drag;
+        vy *= drag;
+        vz *= drag;
 
         px += vx * dt;
         py += vy * dt;
         pz += vz * dt;
+        px = lerp(px, targetX, springRelax * 0.12);
+        py = lerp(py, targetY, springRelax * 0.12);
+        pz = lerp(pz, targetZ, springRelax * 0.12);
+
+        // Keep stars colored & crisp near the cursor without additive HDR whiteout
+        const proxFade = clamp(0.45 + (dist / 2.6) * 0.55, 0.45, 1.0);
+        brightness *= lerp(1.0, proxFade, gravityIntensity * falloff);
       } else {
         if (Math.abs(vx) > 0.001 || Math.abs(vy) > 0.001 || Math.abs(vz) > 0.001) {
           px += vx * dt;
