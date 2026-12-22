@@ -58,9 +58,9 @@ const COSMIC_PALETTE = [
 const LENS_PALETTE = ['#66ffff', '#4da6ff', '#ffffff'];
 
 // Post-Processing Bloom Tuning
-const BLOOM_STRENGTH = 0.42;
-const BLOOM_RADIUS = 0.56;
-const BLOOM_THRESHOLD = 0.28;
+const BLOOM_STRENGTH = 0.26;
+const BLOOM_RADIUS = 0.40;
+const BLOOM_THRESHOLD = 0.44;
 
 // =============================================================================
 // CUSTOM GLSL SHADERS (Inner White Core + Outer Colored Additive Halo)
@@ -158,19 +158,21 @@ const RIPPLE_FRAGMENT_SHADER = /* glsl */ `
   void main() {
     if (uIntensity <= 0.005) discard;
     vec2 centered = vUv - 0.5;
-    float d = length(centered) * 2.0;
+    float d = length(centered) * 2.0; // 0 at center -> 1 at circle edge
+    if (d > 1.0) discard;
 
-    float core = exp(-d * 4.2) * 0.36;
-    float ringPos = 0.14 + uRipple * 0.72;
-    float ringWidth = 0.032;
-    float ring = exp(-pow((d - ringPos) / ringWidth, 2.0)) * (1.0 - uRipple) * 0.85;
+    // Small crisp subtle circular ring (no bright milky glow or square wash)
+    float ringPos = 0.28 + uRipple * 0.56;
+    float ringWidth = 0.028;
+    float ring = exp(-pow((d - ringPos) / ringWidth, 2.0)) * (1.0 - uRipple * 0.72);
+    float centerDot = exp(-pow(d / 0.10, 2.0)) * 0.35;
 
-    float outerFade = 1.0 - smoothstep(0.85, 1.0, d);
-    vec3 col = mix(vec3(0.76, 0.72, 1.0), vec3(1.0, 0.78, 0.92), smoothstep(0.0, 0.65, d));
-    float a = (core + ring) * outerFade * uIntensity;
+    float outerFade = 1.0 - smoothstep(0.84, 1.0, d);
+    vec3 col = mix(vec3(0.70, 0.86, 1.0), vec3(0.82, 0.72, 1.0), d);
+    float a = (ring * 0.34 + centerDot * 0.22) * outerFade * uIntensity;
     if (a <= 0.002) discard;
 
-    gl_FragColor = vec4(col * (1.0 + ring * 0.6), a);
+    gl_FragColor = vec4(col * 0.55, a);
   }
 `;
 
@@ -502,8 +504,8 @@ export function initGalaxyStarfield(options = {}) {
     }
   }
 
-  // Gravitational singularity ring quad
-  const rippleGeo = new THREE.PlaneGeometry(4.8, 4.8);
+  // Small crisp circular gravity indicator ring
+  const rippleGeo = new THREE.PlaneGeometry(1.75, 1.75);
   const rippleMat = new THREE.ShaderMaterial({
     vertexShader: RIPPLE_VERTEX_SHADER,
     fragmentShader: RIPPLE_FRAGMENT_SHADER,
@@ -1072,14 +1074,17 @@ export function initGalaxyStarfield(options = {}) {
       const targetY = lerp(ry, driftPos[i3 + 1], driftBlend);
       const targetZ = lerp(rz, driftPos[i3 + 2], driftBlend);
 
+      // Reduce post-explosion drifting stars by half while keeping 100% density on the VR headset
+      const driftKeep = (i % 2 === 0) ? 1.0 : (1.0 - driftBlend);
+
       // Subtle living twinkle + size shift from crisp VR vertices -> glowing drifting stars
       const twinkle = prefersReducedMotion
         ? 1.0
         : 0.86 + 0.14 * Math.sin(totalTime * (1.2 + spd * 0.9) + phase);
       const modeScale = lerp(1.0, DRIFT_SCALE_MULT, driftBlend);
-      const finalSize = sizeMult[i] * entrance * modeScale * (0.94 + 0.06 * twinkle);
-      const alpha = entrance * lerp(1.0, 0.76, driftBlend);
-      const brightness = twinkle * (1.0 + scatterPhase * 0.18);
+      const finalSize = sizeMult[i] * entrance * modeScale * driftKeep * (0.94 + 0.06 * twinkle);
+      const alpha = entrance * lerp(1.0, 0.72, driftBlend) * driftKeep;
+      let brightness = twinkle * (1.0 + scatterPhase * 0.14);
 
       // ---- Gravitational Pull (Left-Click / Touch-Hold) ----
       let px = curPos[i3];
@@ -1089,33 +1094,44 @@ export function initGalaxyStarfield(options = {}) {
       let vy = vel[i3 + 1];
       let vz = vel[i3 + 2];
 
-      if (gravityActive) {
+      if (gravityActive && driftKeep > 0.05) {
         const dx = cursorWorld.x - px;
         const dy = cursorWorld.y - py;
         const dz = -pz * 0.4;
         const dist = Math.hypot(dx, dy) || 0.001;
         const invDist = 1.0 / dist;
 
-        const force = gravityIntensity * (22.0 + 95.0 / (dist + 1.3));
         const dirX = dx * invDist;
         const dirY = dy * invDist;
         const tangX = -dirY;
         const tangY = dirX;
 
         const weight = 0.65 + (i % 5) * 0.12;
-        vx += (dirX * force + tangX * force * 0.36) * dt * weight;
-        vy += (dirY * force + tangY * force * 0.36) * dt * weight;
-        vz += dz * force * 0.18 * dt;
+        const orbitR = 0.62;
 
-        if (dist < 1.25) {
+        if (dist > orbitR) {
+          const force = gravityIntensity * (16.0 + 48.0 / (dist + 1.4));
+          vx += (dirX * force + tangX * force * 0.42) * dt * weight;
+          vy += (dirY * force + tangY * force * 0.42) * dt * weight;
+          vz += dz * force * 0.14 * dt;
+          vx *= 0.955;
+          vy *= 0.955;
+          vz *= 0.95;
+        } else {
+          // Soft outward repulsion + clean swirl keeps stars in a ring instead of a bright white blob
+          const push = gravityIntensity * (orbitR - dist) * 28.0;
+          const swirl = gravityIntensity * 14.0;
+          vx += (-dirX * push + tangX * swirl) * dt * weight;
+          vy += (-dirY * push + tangY * swirl) * dt * weight;
+          vz += dz * 2.0 * dt;
           vx *= 0.88;
           vy *= 0.88;
           vz *= 0.88;
-        } else {
-          vx *= 0.965;
-          vy *= 0.965;
-          vz *= 0.96;
         }
+
+        // Prevent additive HDR blowout when many stars swirl tightly near the cursor
+        const proxFade = clamp(0.24 + (dist / 2.2) * 0.76, 0.24, 1.0);
+        brightness *= lerp(1.0, proxFade, gravityIntensity);
 
         px += vx * dt;
         py += vy * dt;
