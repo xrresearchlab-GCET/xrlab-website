@@ -543,6 +543,15 @@ export function initGalaxyStarfield(options = {}) {
   const speedMult = new Float32Array(starCount);
   const swirlMult = new Float32Array(starCount);
   const phaseArr = new Float32Array(starCount);
+  // Exact final 14 (81ce58e) air-particle physics seeds & attributes
+  const airSeedX = new Float32Array(starCount);
+  const airSeedY = new Float32Array(starCount);
+  const airDriftSpeed = new Float32Array(starCount);
+  const airDepth = new Float32Array(starCount);
+  const airX = new Float32Array(starCount); // screen-space px X (exact final 14 sim)
+  const airY = new Float32Array(starCount); // screen-space px Y (exact final 14 sim)
+  const airVx = new Float32Array(starCount);
+  const airVy = new Float32Array(starCount);
 
   const stateArray = new Float32Array(starCount * 2);
   const fxArray = new Float32Array(starCount * 2);
@@ -617,6 +626,16 @@ export function initGalaxyStarfield(options = {}) {
     driftVel[i3] = (Math.random() - 0.42) * 0.78 * depthSpeed;
     driftVel[i3 + 1] = (0.95 + Math.random() * 1.35) * depthSpeed;
     driftVel[i3 + 2] = (Math.random() - 0.5) * 0.35;
+
+    // Exact final 14 (81ce58e) initial air-particle physics state
+    airSeedX[i] = Math.random() * 100;
+    airSeedY[i] = Math.random() * 100;
+    airDriftSpeed[i] = 72 + Math.random() * 95;
+    airDepth[i] = 0.55 + Math.random() * 0.9;
+    airX[i] = Math.random() * initW;
+    airY[i] = Math.random() * initH;
+    airVx[i] = (Math.random() - 0.5) * 180;
+    airVy[i] = (Math.random() - 0.5) * 180;
 
     stateArray[i2] = 0;
     stateArray[i2 + 1] = 0;
@@ -1013,34 +1032,111 @@ export function initGalaxyStarfield(options = {}) {
     const fxs = starFxAttr.array;
     const springRelax = 1.0 - Math.exp(-6.2 * dt);
 
+    // Exact final 14 (81ce58e) screen-space <-> 3D world mapping
+    const winW = Math.max(1, window.innerWidth);
+    const winH = Math.max(1, window.innerHeight);
+    const visibleH = 2.0 * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * camera.position.z;
+    const visibleW = visibleH * (camera.aspect || winW / winH);
+    const mousePxX = (mouseNdcX * 0.5 + 0.5) * winW;
+    const mousePxY = (-mouseNdcY * 0.5 + 0.5) * winH;
+    const scrollPxImpulse = clamp(scrollImpulse / 0.022, -100, 100);
+    const airDrag = Math.pow(0.992, dt * 60);
+    const airMaxSpeed = gravityActive ? 1950 : 960;
+    const airMargin = 5;
+
     for (let i = 0; i < starCount; i++) {
       const i3 = i * 3;
       const i2 = i * 2;
       const phase = phaseArr[i];
       const spd = speedMult[i];
 
-      // Continuously advance visible background drift coordinates
+      // ---- Exact final 14 (81ce58e) particle physics simulation ----
       if (!prefersReducedMotion) {
-        driftPos[i3] += (driftVel[i3] + Math.sin(totalTime * 0.55 + phase) * 0.28) * dt;
-        driftPos[i3 + 1] += driftVel[i3 + 1] * dt;
-        driftPos[i3 + 2] += driftVel[i3 + 2] * dt;
-      }
-      if (scrollImpulse !== 0) {
-        const depthFactor = clamp(0.65 + (driftPos[i3 + 2] + halfZ) / (halfZ * 2) * 0.65, 0.35, 1.35);
-        driftPos[i3 + 1] += scrollImpulse * depthFactor;
-      }
-      if (gyroActive) {
-        driftPos[i3] += smoothGyroX * 2.4 * dt;
-        driftPos[i3 + 1] += smoothGyroY * 1.8 * dt;
-      }
+        let ax = airX[i];
+        let ay = airY[i];
+        let avx = airVx[i];
+        let avy = airVy[i];
+        const adepth = airDepth[i];
 
-      // Seamless viewport wraparound for drifting stars
-      if (driftPos[i3] < -halfW) driftPos[i3] += halfW * 2;
-      else if (driftPos[i3] > halfW) driftPos[i3] -= halfW * 2;
-      if (driftPos[i3 + 1] < -halfH) driftPos[i3 + 1] += halfH * 2;
-      else if (driftPos[i3 + 1] > halfH) driftPos[i3 + 1] -= halfH * 2;
-      if (driftPos[i3 + 2] < -halfZ - 1.5) driftPos[i3 + 2] += halfZ * 2;
-      else if (driftPos[i3 + 2] > halfZ - 1.5) driftPos[i3 + 2] -= halfZ * 2;
+        // 1. High-energy air-current turbulence + micro kinetic jitter
+        const flowAngle =
+          Math.sin(ax * 0.0038 + totalTime * 0.9 + airSeedX[i]) * Math.PI +
+          Math.cos(ay * 0.0038 - totalTime * 0.78 + airSeedY[i]) * Math.PI * 0.75;
+        avx += (Math.cos(flowAngle) * airDriftSpeed[i] + (Math.random() - 0.5) * 230) * dt;
+        avy += (Math.sin(flowAngle) * airDriftSpeed[i] + (Math.random() - 0.5) * 230) * dt;
+
+        // 2. Mobile gyroscope proportional orientation force
+        if (gyroActive) {
+          avx += smoothGyroX * 980 * adepth * dt;
+          avy += smoothGyroY * 980 * adepth * dt;
+        }
+
+        // 3. Scroll breeze
+        if (scrollPxImpulse !== 0) {
+          avy -= scrollPxImpulse * 0.36 * adepth;
+        }
+
+        // 4. High-power left-click gravitational pull toward mouse cursor
+        if (gravityActive) {
+          const gdx = mousePxX - ax;
+          const gdy = mousePxY - ay;
+          const gdist = Math.hypot(gdx, gdy) || 1;
+          const invDist = 1 / gdist;
+
+          const force = gravityIntensity * (2200 + 260000 / (gdist + 55));
+          const dirX = gdx * invDist;
+          const dirY = gdy * invDist;
+          const tangX = -dirY;
+          const tangY = dirX;
+
+          avx += (dirX * force + tangX * force * 0.36) * dt * (0.8 + adepth * 0.45);
+          avy += (dirY * force + tangY * force * 0.36) * dt * (0.8 + adepth * 0.45);
+
+          if (gdist < 48) {
+            avx *= 0.91;
+            avy *= 0.91;
+          }
+        }
+
+        // 5. Air drag & speed clamp
+        avx *= airDrag;
+        avy *= airDrag;
+        const speedSq = avx * avx + avy * avy;
+        if (speedSq > airMaxSpeed * airMaxSpeed) {
+          const s = airMaxSpeed / Math.sqrt(speedSq);
+          avx *= s;
+          avy *= s;
+        }
+
+        ax += avx * dt;
+        ay += avy * dt;
+
+        // 6. Screen container boundary bounce
+        if (ax < airMargin) {
+          ax = airMargin;
+          avx = Math.abs(avx) * 0.88 + 18;
+        } else if (ax > winW - airMargin) {
+          ax = winW - airMargin;
+          avx = -Math.abs(avx) * 0.88 - 18;
+        }
+        if (ay < airMargin) {
+          ay = airMargin;
+          avy = Math.abs(avy) * 0.88 + 18;
+        } else if (ay > winH - airMargin) {
+          ay = winH - airMargin;
+          avy = -Math.abs(avy) * 0.88 - 18;
+        }
+
+        airX[i] = ax;
+        airY[i] = ay;
+        airVx[i] = avx;
+        airVy[i] = avy;
+
+        // Map screen-space px into 3D world space for rendering
+        driftPos[i3] = (ax / winW - 0.5) * visibleW;
+        driftPos[i3 + 1] = -(ay / winH - 0.5) * visibleH;
+        driftPos[i3 + 2] = (adepth - 1.0) * 2.2;
+      }
 
       // ---- Stage 1: Random staggered appearance across VR headset faces ----
       const rawEnt = clamp((entranceElapsed - entranceDelay[i]) / Math.max(0.001, entranceDur[i]), 0, 1);
@@ -1069,15 +1165,14 @@ export function initGalaxyStarfield(options = {}) {
       const ry = ey * cosX - rz1 * sinX;
       const rz = ey * sinX + rz1 * cosX;
 
-      // Smoothly morph from scattered VR headset -> clearly visible drifting stars
+      // Smoothly morph from scattered VR headset -> final 14 free-air physics stars
       const targetX = lerp(rx, driftPos[i3], driftBlend);
       const targetY = lerp(ry, driftPos[i3 + 1], driftBlend);
       const targetZ = lerp(rz, driftPos[i3 + 2], driftBlend);
 
-      // Reduce post-explosion drifting stars by half while keeping 100% density on the VR headset
+      // Reduce post-explosion background stars by half while keeping 100% density on VR headset
       const driftKeep = (i % 2 === 0) ? 1.0 : (1.0 - driftBlend);
 
-      // Subtle living twinkle + size shift from crisp VR vertices -> glowing drifting stars
       const twinkle = prefersReducedMotion
         ? 1.0
         : 0.86 + 0.14 * Math.sin(totalTime * (1.2 + spd * 0.9) + phase);
@@ -1086,98 +1181,24 @@ export function initGalaxyStarfield(options = {}) {
       const alpha = entrance * lerp(1.0, 0.72, driftBlend) * driftKeep;
       let brightness = twinkle * (1.0 + scatterPhase * 0.14);
 
-      // ---- Galaxy-Physics Gravitational Well (Left-Click / Touch-Hold) ----
-      let px = curPos[i3];
-      let py = curPos[i3 + 1];
-      let pz = curPos[i3 + 2];
-      let vx = vel[i3];
-      let vy = vel[i3 + 1];
-      let vz = vel[i3 + 2];
-
-      const PULL_RADIUS = 5.4;
-      const dx = cursorWorld.x - px;
-      const dy = cursorWorld.y - py;
-      const dz = -pz * 0.35;
-      const dist = Math.hypot(dx, dy) || 0.001;
-
-      if (gravityActive && driftKeep > 0.05 && dist < PULL_RADIUS) {
-        const invDist = 1.0 / dist;
-        const dirX = dx * invDist;
-        const dirY = dy * invDist;
-        const tangX = -dirY;
-        const tangY = dirX;
-
-        // Smooth finite falloff so only nearby stars curve in — outer stars keep drifting naturally
-        const normDist = dist / PULL_RADIUS;
-        const falloff = (1.0 - normDist) * (1.0 - normDist);
-        const softening = 1.2;
-        const radialG = gravityIntensity * falloff * (26.0 / (dist * dist + softening * softening));
-
-        // Organic per-star orbital speed variance (creates natural galaxy spiral arms, never a tube/ring)
-        const orbitFactor = 0.55 + (i % 7) * 0.09;
-        const swirlG = gravityIntensity * falloff * (11.5 / (dist + 1.1)) * orbitFactor;
-        const weight = 0.72 + (i % 5) * 0.11;
-
-        vx += (dirX * radialG + tangX * swirlG) * dt * weight;
-        vy += (dirY * radialG + tangY * swirlG) * dt * weight;
-        vz += dz * falloff * gravityIntensity * 1.4 * dt;
-
-        // Soft velocity cap prevents fast horizontal streaks/cylinders
-        const maxSpeed = 4.2;
-        const speedSq = vx * vx + vy * vy + vz * vz;
-        if (speedSq > maxSpeed * maxSpeed) {
-          const s = maxSpeed / Math.sqrt(speedSq);
-          vx *= s;
-          vy *= s;
-          vz *= s;
-        }
-
-        // Gentle cosmic drag + subtle tether to target so stars stay spread organically like a galaxy
-        const drag = Math.exp(-2.1 * dt);
-        vx *= drag;
-        vy *= drag;
-        vz *= drag;
-
-        px += vx * dt;
-        py += vy * dt;
-        pz += vz * dt;
-        px = lerp(px, targetX, springRelax * 0.12);
-        py = lerp(py, targetY, springRelax * 0.12);
-        pz = lerp(pz, targetZ, springRelax * 0.12);
-
-        // Keep stars colored & crisp near the cursor without additive HDR whiteout
-        const proxFade = clamp(0.45 + (dist / 2.6) * 0.55, 0.45, 1.0);
-        brightness *= lerp(1.0, proxFade, gravityIntensity * falloff);
-      } else {
-        if (Math.abs(vx) > 0.001 || Math.abs(vy) > 0.001 || Math.abs(vz) > 0.001) {
-          px += vx * dt;
-          py += vy * dt;
-          pz += vz * dt;
-          vx *= Math.exp(-5.0 * dt);
-          vy *= Math.exp(-5.0 * dt);
-          vz *= Math.exp(-5.0 * dt);
-        }
-
-        // Snap cleanly across wraparound edge when drifting so stars never streak backward
-        if (driftBlend > 0.72) {
-          if (Math.abs(targetX - px) > halfW || Math.abs(targetY - py) > halfH) {
-            px = targetX;
-            py = targetY;
-            pz = targetZ;
-          }
-        }
-
-        px = lerp(px, targetX, springRelax);
-        py = lerp(py, targetY, springRelax);
-        pz = lerp(pz, targetZ, springRelax);
+      // Keep stars colored & crisp near cursor without blinding HDR square blowout
+      if (gravityActive && driftKeep > 0.05) {
+        const gdistPx = Math.hypot(mousePxX - airX[i], mousePxY - airY[i]);
+        const proxFade = clamp(0.28 + (gdistPx / 130) * 0.72, 0.28, 1.0);
+        brightness *= lerp(1.0, proxFade, gravityIntensity);
       }
 
-      curPos[i3] = px;
-      curPos[i3 + 1] = py;
-      curPos[i3 + 2] = pz;
-      vel[i3] = vx;
-      vel[i3 + 1] = vy;
-      vel[i3 + 2] = vz;
+      // Snap directly to exact final 14 physics once settled in hero/lower sections,
+      // and smoothly lerp back into VR headset when scrolling up to intro
+      if (driftBlend > 0.92) {
+        curPos[i3] = targetX;
+        curPos[i3 + 1] = targetY;
+        curPos[i3 + 2] = targetZ;
+      } else {
+        curPos[i3] = lerp(curPos[i3], targetX, springRelax);
+        curPos[i3 + 1] = lerp(curPos[i3 + 1], targetY, springRelax);
+        curPos[i3 + 2] = lerp(curPos[i3 + 2], targetZ, springRelax);
+      }
 
       states[i2] = finalSize;
       states[i2 + 1] = alpha;
